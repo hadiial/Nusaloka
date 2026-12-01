@@ -1,0 +1,8 @@
+.env
+src/.env
+src/vendor/
+src/node_modules/
+src/public/storage
+src/storage/*.key
+.DS_Store
+Thumbs.db

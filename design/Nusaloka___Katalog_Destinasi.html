@@ -1,0 +1,832 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nusaloka — Katalog Destinasi Wisata Indonesia</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d4cd30a9b58b5eff===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-teal': '#0F766E',
+        'brand-amber': '#F59E0B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'light-primary': '#0F766E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CCFBF1',
+        'light-on-primary-container': '#115E59',
+        'light-secondary': '#F59E0B',
+        'light-on-secondary': '#2A1700',
+        'light-secondary-container': '#FEF3C7',
+        'light-on-secondary-container': '#78350F',
+        'light-tertiary': '#0284C7',
+        'light-on-tertiary': '#131313',
+        'light-tertiary-container': '#E0F2FE',
+        'light-on-tertiary-container': '#075985',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0F172A',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#5EEAD4',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Navbar Utama (Identik dengan Beranda) -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <!-- Brand Mark -->
+        <a href="../beranda-katalog/BerandaKatalog.html" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">travel_explore</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-primary leading-none">Nusaloka</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant leading-none mt-0.5">Wisata Nusantara</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6">
+          <a href="../beranda-katalog/BerandaKatalog.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-5">Beranda</a>
+          <a href="#katalog-destinasi" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-5">Destinasi</a>
+          <a href="../beranda-katalog/BerandaKatalog.html#paket-wisata" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-5">Paket Wisata</a>
+        </nav>
+
+        <!-- Auth Actions -->
+        <div class="hidden md:flex items-center gap-3 shrink-0">
+          <button type="button" onclick="openAuthModal('masuk')" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Login</span>
+          </button>
+          <button type="button" onclick="openAuthModal('daftar')" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary shadow-sm hover:opacity-95 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Daftar</span>
+          </button>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button type="button" id="mobile-menu-btn" aria-label="Buka menu navigasi" aria-expanded="false" onclick="toggleMobileMenu()" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-light-surface-container-low text-light-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <!-- Mobile Drawer Menu -->
+      <div id="mobile-menu" class="hidden md:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-4 py-4">
+        <nav class="flex flex-col gap-3">
+          <a href="../beranda-katalog/BerandaKatalog.html" class="font-label text-label-lg text-light-on-surface-variant py-1.5">Beranda</a>
+          <a href="#katalog-destinasi" class="font-label text-label-lg text-light-primary py-1.5">Destinasi</a>
+          <a href="../beranda-katalog/BerandaKatalog.html#paket-wisata" class="font-label text-label-lg text-light-on-surface-variant py-1.5">Paket Wisata</a>
+          <div class="pt-3 border-t border-light-outline-variant grid grid-cols-2 gap-3">
+            <button type="button" onclick="openAuthModal('masuk')" class="px-4 py-2.5 rounded-DEFAULT border border-light-outline-variant text-light-primary font-label text-label-lg">Login</button>
+            <button type="button" onclick="openAuthModal('daftar')" class="px-4 py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg">Daftar</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="katalog-destinasi" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
+      <!-- Breadcrumbs & Header -->
+      <div class="flex flex-col gap-2">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-light-on-surface-variant">
+          <a href="../beranda-katalog/BerandaKatalog.html" class="font-label text-label-md hover:text-light-primary">Beranda</a>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+          <span class="font-label text-label-md text-light-on-surface" aria-current="page">Katalog Destinasi</span>
+        </nav>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+              Katalog Destinasi Wisata
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Temukan destinasi regional Indonesia sesuai kota, kategori, fasilitas, dan anggaran HTM Anda.
+            </p>
+          </div>
+
+          <!-- Mobile Filter Toggle -->
+          <button type="button" onclick="toggleMobileFilter()" class="lg:hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg self-start">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+            <span>Filter Pencarian</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Layout: Sidebar Filter + Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Sidebar Filter -->
+        <aside id="filter-sidebar" class="hidden lg:block lg:col-span-3 bg-light-surface-container-lowest rounded-md border border-light-outline-variant shadow-sm p-5 flex flex-col gap-5">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-light-outline-variant">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-light-primary text-title-md" aria-hidden="true">filter_alt</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Filter Destinasi</h2>
+            </div>
+            <button type="button" onclick="resetFilters()" class="font-label text-label-md text-light-primary hover:underline">
+              Reset
+            </button>
+          </div>
+
+          <!-- Kata Kunci -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Kata Kunci</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-light-outline pointer-events-none text-title-md" aria-hidden="true">search</span>
+              <input id="filter-keyword" type="search" oninput="applyFilters()" placeholder="Nama destinasi..." class="w-full pl-10 pr-3 py-2 rounded-DEFAULT bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary-container outline-none">
+            </div>
+          </label>
+
+          <!-- Kota Dropdown -->
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Kota / Kabupaten</span>
+            <select id="filter-city" onchange="applyFilters()" class="w-full px-3 py-2 rounded-DEFAULT bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary-container outline-none">
+              <option value="Semua">Semua Kota</option>
+              <option value="Labuan Bajo">Labuan Bajo</option>
+              <option value="Gianyar">Gianyar (Ubud)</option>
+              <option value="Probolinggo">Probolinggo (Bromo)</option>
+              <option value="Samosir">Samosir (Toba)</option>
+              <option value="Magelang">Magelang</option>
+              <option value="Wakatobi">Wakatobi</option>
+            </select>
+          </label>
+
+          <!-- Kategori Checkbox -->
+          <fieldset class="flex flex-col gap-2">
+            <legend data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface mb-1">Kategori</legend>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" value="Bahari" onchange="applyFilters()" class="cat-check rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Wisata Bahari</span>
+            </label>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" value="Pegunungan" onchange="applyFilters()" class="cat-check rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Pegunungan</span>
+            </label>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" value="Budaya" onchange="applyFilters()" class="cat-check rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Budaya &amp; Sejarah</span>
+            </label>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" value="Ekowisata" onchange="applyFilters()" class="cat-check rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Ekowisata</span>
+            </label>
+          </fieldset>
+
+          <!-- Fasilitas Checkbox -->
+          <fieldset class="flex flex-col gap-2 pt-3 border-t border-light-outline-variant">
+            <legend data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface mb-1">Fasilitas</legend>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" value="Parkir" onchange="applyFilters()" class="fac-check rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Area Parkir Luas</span>
+            </label>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" value="Toilet" onchange="applyFilters()" class="fac-check rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Toilet Bersih</span>
+            </label>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" value="Mushola" onchange="applyFilters()" class="fac-check rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Mushola</span>
+            </label>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" value="Pemandu" onchange="applyFilters()" class="fac-check rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Pemandu Lokal</span>
+            </label>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" value="Kuliner" onchange="applyFilters()" class="fac-check rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Pusat Kuliner</span>
+            </label>
+          </fieldset>
+
+          <!-- Range HTM (Min - Max) -->
+          <div class="flex flex-col gap-2 pt-3 border-t border-light-outline-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Rentang HTM (Rp)</span>
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="filter-htm-min" type="number" min="0" step="10000" oninput="applyFilters()" placeholder="Min" aria-label="HTM minimum dalam Rupiah" class="w-full px-3 py-2 rounded-DEFAULT bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary-container outline-none">
+              <input id="filter-htm-max" type="number" min="0" step="10000" oninput="applyFilters()" placeholder="Maks" aria-label="HTM maksimum dalam Rupiah" class="w-full px-3 py-2 rounded-DEFAULT bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary-container outline-none">
+            </div>
+          </div>
+
+          <!-- Rating Minimum -->
+          <label class="flex flex-col gap-1.5 pt-3 border-t border-light-outline-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Rating Minimum</span>
+            <select id="filter-rating" onchange="applyFilters()" class="w-full px-3 py-2 rounded-DEFAULT bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary-container outline-none">
+              <option value="0">Semua Rating</option>
+              <option value="4.5">4.5 ke atas</option>
+              <option value="4.8">4.8 ke atas</option>
+              <option value="4.9">4.9 ke atas</option>
+            </select>
+          </label>
+        </aside>
+
+        <!-- Right Catalog Content -->
+        <div class="lg:col-span-9 flex flex-col gap-6">
+          <!-- Toolbar: Count & Sorting -->
+          <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Menampilkan <span id="visible-count" class="font-label text-light-on-surface tabular-nums">6</span> dari <span class="font-label text-light-on-surface tabular-nums">6</span> destinasi
+            </p>
+
+            <div class="flex items-center gap-2.5">
+              <label for="sort-select" class="font-label text-label-md text-light-on-surface-variant shrink-0">Urutkan:</label>
+              <select id="sort-select" onchange="sortDestinations()" class="px-3 py-1.5 rounded-DEFAULT bg-light-surface border border-light-outline-variant font-label text-label-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary-container outline-none">
+                <option value="rating">Rating Tertinggi</option>
+                <option value="htm-asc">HTM Terendah</option>
+                <option value="newest">Terbaru</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Destination Grid -->
+          <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
+
+            <!-- Destinasi 1: Taman Nasional Komodo -->
+            <article data-city="Labuan Bajo" data-category="Bahari" data-facilities="Pemandu,Toilet" data-htm="150000" data-rating="4.9" data-newest="6" data-title="Taman Nasional Komodo Labuan Bajo" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="destination-card bg-light-surface-container-lowest rounded-md border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-state-change overflow-hidden flex flex-col justify-between h-full">
+              <div class="flex flex-col">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5I-1367TDqp1TWR0v4PhLyLWA7TeGpP6iW6Zj0_-ZdTnvB2TagsLylHiUIJUSfHQnxlwwDetDuxmAxg775XUhH02PeghAc2pn4q1_SvRG4Lm1aVG4n58q0kWNNjc8cggS8pUpR6F-cMADV8rkAfcKyrTwlkcyyCrM3PjjUbsfPYzX_nCz2vuFWRn9MOcyxxtviJrSCyJELs5tUDL2sYAPxG7oko6j_-qacmpQ1X5ux3Lvd5MrJvr6NQ" alt="Pemandangan bukit Pulau Padar di Taman Nasional Komodo dengan tiga teluk" class="w-full h-full object-cover" data-stitch-original-src="6c66cd764375ad6f===../../images/dest_labuan_bajo.jpg">
+                  <div class="absolute top-3 left-3">
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-light-surface-container-lowest/95 text-light-primary shadow-sm">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Bahari</span>
+                    </span>
+                  </div>
+                  <div class="absolute top-3 right-3">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface">
+                      <span class="material-symbols-outlined text-label-md text-light-secondary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">4.9</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-5 flex flex-col gap-2">
+                  <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+                    <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">location_on</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Labuan Bajo</span>
+                  </div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">
+                    Taman Nasional Komodo
+                  </h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Habitat asli komodo dengan panorama bukit Pulau Padar dan pantai pasir merah muda.
+                  </p>
+                </div>
+              </div>
+
+              <footer class="px-5 py-4 border-t border-light-outline-variant flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">HTM</span>
+                  <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary tabular-nums">Rp 150.000</span>
+                </div>
+                <button type="button" onclick="showToast('Membuka detail destinasi Taman Nasional Komodo')" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change shrink-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Detail</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Destinasi 2: Terasering Tegallalang Ubud -->
+            <article data-city="Gianyar" data-category="Budaya" data-facilities="Parkir,Toilet,Kuliner" data-htm="50000" data-rating="4.8" data-newest="4" data-title="Terasering Tegallalang Ubud Gianyar" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="destination-card bg-light-surface-container-lowest rounded-md border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-state-change overflow-hidden flex flex-col justify-between h-full">
+              <div class="flex flex-col">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDw8ryag0QqpEmjD2YXH_ogmzH6gk172iIDQbZ6jSs6Ssfjr7533BbepwhFw7UmAtgMweYYV6aD2wWWqB2FhDI6F7NM6bNGCUDE78-piwSk3dRxfFJ7AoZGwKuEf2tN-zjAiL1v3wTyUv5wEo4FwaQJvRCOnrPMTCfZ6kzml02IV_Doil0YbuqJebkp7xm0uzrsOkyhokzVpxMGK97bc0eEeoDiGw73thIqYOvLiq8iiGD7iDotkg" alt="Terasering sawah hijau Tegallalang di Ubud Bali saat pagi hari" class="w-full h-full object-cover" data-stitch-original-src="15e230086ea549e3===../../images/dest_ubud_bali.jpg">
+                  <div class="absolute top-3 left-3">
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-light-surface-container-lowest/95 text-light-primary shadow-sm">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Budaya</span>
+                    </span>
+                  </div>
+                  <div class="absolute top-3 right-3">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface">
+                      <span class="material-symbols-outlined text-label-md text-light-secondary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">4.8</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-5 flex flex-col gap-2">
+                  <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+                    <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">location_on</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Gianyar</span>
+                  </div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">
+                    Terasering Tegallalang Ubud
+                  </h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Lanskap sawah berundak dengan sistem irigasi subak tradisional yang asri dan sejuk.
+                  </p>
+                </div>
+              </div>
+
+              <footer class="px-5 py-4 border-t border-light-outline-variant flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">HTM</span>
+                  <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary tabular-nums">Rp 50.000</span>
+                </div>
+                <button type="button" onclick="showToast('Membuka detail destinasi Terasering Tegallalang')" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change shrink-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Detail</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Destinasi 3: Kawah Gunung Bromo -->
+            <article data-city="Probolinggo" data-category="Pegunungan" data-facilities="Parkir,Toilet,Mushola,Pemandu" data-htm="54000" data-rating="4.9" data-newest="5" data-title="Kawah Gunung Bromo Probolinggo" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="destination-card bg-light-surface-container-lowest rounded-md border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-state-change overflow-hidden flex flex-col justify-between h-full">
+              <div class="flex flex-col">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrB0L1_9WfqCTYsD5DW9sZz3CfXVJURsODThB4mOuAiyBxh6VDLKDlp35-D6kmUBaoaj88C5fgFBZmVcZ8L4Vza32OA6BKZPjDvPtCJvOGGYhUbq9R8YZbJ03WxE38FQG-Qo0tEH3YLGJxgZFtlfsX4N5cL4hn4DFEVfT2YzAVxUjoSTpF9f0-oYXwYl4Pq7zCgYp8nQ6DdV9T0_sbKFl9TAOUYjL4euZxq8In3W14cH1vWtEFOZ9OvT" alt="Kawah Gunung Bromo dan kaldera Tengger berkabut saat matahari terbit di Jawa Timur" class="w-full h-full object-cover" data-stitch-original-src="a26f18e17b855670===../../images/dest_bromo_jatim.jpg">
+                  <div class="absolute top-3 left-3">
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-light-surface-container-lowest/95 text-light-primary shadow-sm">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Pegunungan</span>
+                    </span>
+                  </div>
+                  <div class="absolute top-3 right-3">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface">
+                      <span class="material-symbols-outlined text-label-md text-light-secondary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">4.9</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-5 flex flex-col gap-2">
+                  <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+                    <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">location_on</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Probolinggo</span>
+                  </div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">
+                    Kawah Gunung Bromo
+                  </h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Kaldera vulkanik ikonik dengan lautan pasir luas dan pemandangan matahari terbit terbaik.
+                  </p>
+                </div>
+              </div>
+
+              <footer class="px-5 py-4 border-t border-light-outline-variant flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">HTM</span>
+                  <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary tabular-nums">Rp 54.000</span>
+                </div>
+                <button type="button" onclick="showToast('Membuka detail destinasi Kawah Gunung Bromo')" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change shrink-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Detail</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Destinasi 4: Danau Toba & Samosir -->
+            <article data-city="Samosir" data-category="Ekowisata" data-facilities="Parkir,Toilet,Kuliner,Pemandu" data-htm="25000" data-rating="4.7" data-newest="3" data-title="Danau Toba Pulau Samosir" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="destination-card bg-light-surface-container-lowest rounded-md border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-state-change overflow-hidden flex flex-col justify-between h-full">
+              <div class="flex flex-col">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCKzT00_kdIgb2ksRxZeLTFuhX9FLPQIHMGoVsCXN6u6HZ2Yl8AlEk-IKVQ37unKSvm8JkCsFAQCItRFlD2K5_buJhQkMhN4xlE3Az0aRnq9o7f7MG2XezlE4U9zVEZNqs_oRbei_MQIjkah2S-FqaNFQiKQZwI-9eDYJwlGVIpnn0J7YiXRPryeCkNgeTSc6rwYFxBmYnr7Sm5W7r5fKcwTN2CWSLpcuPTezV4DFp_OoN2xLqEDRg" alt="Danau Toba yang tenang dengan perbukitan hijau Pulau Samosir di Sumatra Utara" class="w-full h-full object-cover" data-stitch-original-src="7d26cda7154117b3===../../images/dest_danau_toba.jpg">
+                  <div class="absolute top-3 left-3">
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-light-surface-container-lowest/95 text-light-primary shadow-sm">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Ekowisata</span>
+                    </span>
+                  </div>
+                  <div class="absolute top-3 right-3">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface">
+                      <span class="material-symbols-outlined text-label-md text-light-secondary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">4.7</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-5 flex flex-col gap-2">
+                  <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+                    <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">location_on</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Samosir</span>
+                  </div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">
+                    Danau Toba &amp; Samosir
+                  </h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Danau vulkanik terbesar di Asia Tenggara yang dikelilingi perbukitan hijau dan budaya Batak.
+                  </p>
+                </div>
+              </div>
+
+              <footer class="px-5 py-4 border-t border-light-outline-variant flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">HTM</span>
+                  <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary tabular-nums">Rp 25.000</span>
+                </div>
+                <button type="button" onclick="showToast('Membuka detail destinasi Danau Toba')" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change shrink-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Detail</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Destinasi 5: Candi Borobudur -->
+            <article data-city="Magelang" data-category="Budaya" data-facilities="Parkir,Toilet,Mushola,Kuliner,Pemandu" data-htm="50000" data-rating="4.8" data-newest="2" data-title="Candi Borobudur Magelang" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="destination-card bg-light-surface-container-lowest rounded-md border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-state-change overflow-hidden flex flex-col justify-between h-full">
+              <div class="flex flex-col">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCdtvlNew1rKSPTsLJxJm2_qjen6XDDEC_dA9QRezlMJUB5dNrwGWO9s9l3weiGyQQhvAHM3x0vjSp9q2kECHsULO7d3NS_whbQKgNLS7v6Z1XCWJ7raOWmHdb3VXjkyumZNYP6EI0mhBQ_PznCmYLjD1VGHQRolEhRYk_MKOK0SyARlSS3aYrZdjkgO8-APAUKFWTPlkC6C93euv_JKpn0YiVAgl8nf0uyf9brh5QNU4to4BBR" alt="Stupa Candi Borobudur di Magelang Jawa Tengah bermandikan cahaya matahari pagi" class="w-full h-full object-cover" data-stitch-original-src="3c6c25759e5b1480===../../images/dest_borobudur.jpg">
+                  <div class="absolute top-3 left-3">
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-light-surface-container-lowest/95 text-light-primary shadow-sm">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Budaya</span>
+                    </span>
+                  </div>
+                  <div class="absolute top-3 right-3">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface">
+                      <span class="material-symbols-outlined text-label-md text-light-secondary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">4.8</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-5 flex flex-col gap-2">
+                  <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+                    <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">location_on</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Magelang</span>
+                  </div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">
+                    Candi Borobudur
+                  </h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Situs warisan dunia UNESCO dengan ratusan stupa dan relief bersejarah abad ke-8.
+                  </p>
+                </div>
+              </div>
+
+              <footer class="px-5 py-4 border-t border-light-outline-variant flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">HTM</span>
+                  <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary tabular-nums">Rp 50.000</span>
+                </div>
+                <button type="button" onclick="showToast('Membuka detail destinasi Candi Borobudur')" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change shrink-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Detail</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Destinasi 6: Taman Nasional Wakatobi -->
+            <article data-city="Wakatobi" data-category="Bahari" data-facilities="Toilet,Mushola,Pemandu" data-htm="120000" data-rating="4.9" data-newest="1" data-title="Taman Nasional Wakatobi Sulawesi" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="destination-card bg-light-surface-container-lowest rounded-md border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-state-change overflow-hidden flex flex-col justify-between h-full">
+              <div class="flex flex-col">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrD2j-0FmK5LVXCev1tVBJqKjaCSLDhi7G73JfU58ccJU_zpq6pIfJC4zfub542oROZOYSQTc-V4Fi0uuUVwyStd6KS_69MQPVFvaHqidKBCndfskypNoVfGXOeW43W_mZharUNF1fh_cxjCBHfo-UYCV3kdaW8qHg9N38ZFO4YKzNyUSMD3PeR7x83m0HV9ta8uSX2DJK8hwMnBXAf_ooIysgguW2YdgVUCFWDOfajIJHSUSomx" alt="Perahu kayu di atas perairan jernih dan terumbu karang Taman Nasional Wakatobi" class="w-full h-full object-cover" data-stitch-original-src="fe6b3ad85dd418bf===../../images/dest_wakatobi.jpg">
+                  <div class="absolute top-3 left-3">
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-light-surface-container-lowest/95 text-light-primary shadow-sm">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Bahari</span>
+                    </span>
+                  </div>
+                  <div class="absolute top-3 right-3">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface">
+                      <span class="material-symbols-outlined text-label-md text-light-secondary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">4.9</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-5 flex flex-col gap-2">
+                  <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+                    <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">location_on</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Wakatobi</span>
+                  </div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">
+                    Taman Nasional Wakatobi
+                  </h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Surga penyelaman kelas dunia dengan keanekaragaman hayati terumbu karang tertinggi.
+                  </p>
+                </div>
+              </div>
+
+              <footer class="px-5 py-4 border-t border-light-outline-variant flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">HTM</span>
+                  <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary tabular-nums">Rp 120.000</span>
+                </div>
+                <button type="button" onclick="showToast('Membuka detail destinasi Taman Nasional Wakatobi')" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change shrink-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Detail</span>
+                </button>
+              </footer>
+            </article>
+
+          </div>
+
+          <!-- Empty State: Destinasi tidak ditemukan -->
+          <div id="empty-state" class="hidden bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-12 flex flex-col items-center justify-center text-center gap-3">
+            <div class="w-14 h-14 rounded-full bg-light-surface-container-low text-light-outline flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">explore_off</span>
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">
+              Destinasi tidak ditemukan
+            </h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-md">
+              Tidak ada destinasi yang sesuai dengan kombinasi filter Anda. Coba ubah kata kunci atau reset filter untuk melihat semua destinasi.
+            </p>
+            <button type="button" onclick="resetFilters()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="mt-2 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary shadow-sm hover:opacity-95 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Reset Semua Filter</span>
+            </button>
+          </div>
+
+          <!-- Pagination -->
+          <nav aria-label="Navigasi halaman katalog" class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-light-outline-variant">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Halaman <span class="font-label text-light-on-surface tabular-nums">1</span> dari <span class="font-label text-light-on-surface tabular-nums">3</span>
+            </p>
+            <div class="flex items-center gap-1.5">
+              <button type="button" disabled class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-low text-light-outline cursor-not-allowed" aria-label="Halaman sebelumnya">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+              </button>
+              <button type="button" aria-current="page" class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md tabular-nums">1</button>
+              <button type="button" onclick="showToast('Menampilkan halaman 2 katalog destinasi')" class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md tabular-nums">2</button>
+              <button type="button" onclick="showToast('Menampilkan halaman 3 katalog destinasi')" class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md tabular-nums">3</button>
+              <button type="button" onclick="showToast('Menampilkan halaman 2 katalog destinasi')" class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low" aria-label="Halaman berikutnya">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          </nav>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer (Identik dengan Beranda) -->
+    <footer class="bg-light-inverse-surface text-light-inverse-on-surface py-10 border-t border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-12 gap-8">
+        <div class="md:col-span-5 flex flex-col gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">travel_explore</span>
+            </div>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-inverse-on-surface">Nusaloka</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-inverse-on-surface/80 max-w-sm">
+            Portal katalog destinasi wisata dan pemesanan paket tur regional terpercaya di seluruh Indonesia.
+          </p>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-2.5">
+          <h4 data-design-text-token="label-lg" class="font-label text-label-lg text-light-inverse-on-surface">Tautan Cepat</h4>
+          <a href="../beranda-katalog/BerandaKatalog.html" class="font-body text-body-md text-light-inverse-on-surface/80 hover:text-light-inverse-on-surface">Beranda</a>
+          <a href="#katalog-destinasi" class="font-body text-body-md text-light-inverse-on-surface/80 hover:text-light-inverse-on-surface">Destinasi</a>
+          <a href="../beranda-katalog/BerandaKatalog.html#paket-wisata" class="font-body text-body-md text-light-inverse-on-surface/80 hover:text-light-inverse-on-surface">Paket Wisata</a>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-2.5">
+          <h4 data-design-text-token="label-lg" class="font-label text-label-lg text-light-inverse-on-surface">Kontak &amp; Akun</h4>
+          <button type="button" onclick="openAuthModal('masuk')" class="text-left font-body text-body-md text-light-inverse-on-surface/80 hover:text-light-inverse-on-surface">Login Wisatawan</button>
+          <button type="button" onclick="openAuthModal('pengelola')" class="text-left font-body text-body-md text-light-inverse-on-surface/80 hover:text-light-inverse-on-surface">Portal Pengelola</button>
+          <span class="font-body text-body-md text-light-inverse-on-surface/70">halo@nusaloka.id · +62 21 5098 4410</span>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t border-light-outline/30 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p data-design-text-token="label-md" class="font-label text-label-md text-light-inverse-on-surface/70">
+          © 2026 Nusaloka. Hak cipta dilindungi undang-undang.
+        </p>
+        <p data-design-text-token="label-md" class="font-label text-label-md text-light-inverse-on-surface/70">
+          Bahasa Indonesia · IDR (Rp)
+        </p>
+      </div>
+    </footer>
+
+    <!-- Modal Login -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-scrim/60" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div class="w-full max-w-md bg-light-surface-container-lowest rounded-md shadow-xl border border-light-outline-variant p-6 flex flex-col gap-5">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h3 id="auth-modal-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Login untuk Melanjutkan</h3>
+            <p id="auth-modal-subtitle" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Silakan login sebagai Wisatawan untuk memesan paket wisata pilihan Anda.
+            </p>
+          </div>
+          <button type="button" onclick="closeAuthModal()" aria-label="Tutup jendela login" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form onsubmit="handleModalSubmit(event)" class="flex flex-col gap-4">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Alamat Surel</span>
+            <input type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-md bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary-container outline-none">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Kata Sandi</span>
+            <input type="password" required placeholder="Masukkan kata sandi" class="w-full px-3.5 py-2.5 rounded-md bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary-container outline-none">
+          </label>
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary shadow-sm hover:opacity-95 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Login Sekarang</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-light-inverse-surface text-light-inverse-on-surface px-4 py-3 rounded-md shadow-lg flex items-center gap-3" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-light-secondary" aria-hidden="true">info</span>
+      <span id="toast-message" data-design-text-token="body-md" class="font-body text-body-md">Pemberitahuan</span>
+    </div>
+
+  </div>
+
+  <script>
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      const isHidden = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(isHidden));
+    }
+
+    function toggleMobileFilter() {
+      document.getElementById('filter-sidebar').classList.toggle('hidden');
+    }
+
+    function applyFilters() {
+      const kw = (document.getElementById('filter-keyword').value || '').toLowerCase();
+      const city = document.getElementById('filter-city').value;
+      const minHtm = parseInt(document.getElementById('filter-htm-min').value || '0', 10);
+      const maxHtm = parseInt(document.getElementById('filter-htm-max').value || '999999999', 10);
+      const minRating = parseFloat(document.getElementById('filter-rating').value || '0');
+
+      const selectedCats = Array.from(document.querySelectorAll('.cat-check:checked')).map(c => c.value);
+      const selectedFacs = Array.from(document.querySelectorAll('.fac-check:checked')).map(f => f.value);
+
+      const cards = document.querySelectorAll('.destination-card');
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const title = (card.dataset.title || '').toLowerCase();
+        const cardCity = card.dataset.city;
+        const cardCat = card.dataset.category;
+        const cardFacs = (card.dataset.facilities || '').split(',');
+        const htm = parseInt(card.dataset.htm, 10);
+        const rating = parseFloat(card.dataset.rating);
+
+        const matchKw = !kw || title.includes(kw);
+        const matchCity = city === 'Semua' || cardCity === city;
+        const matchCat = selectedCats.length === 0 || selectedCats.includes(cardCat);
+        const matchFac = selectedFacs.every(f => cardFacs.includes(f));
+        const matchHtm = htm >= minHtm && htm <= maxHtm;
+        const matchRating = rating >= minRating;
+
+        const visible = matchKw && matchCity && matchCat && matchFac && matchHtm && matchRating;
+        card.classList.toggle('hidden', !visible);
+        if (visible) visibleCount++;
+      });
+
+      document.getElementById('visible-count').textContent = visibleCount;
+      document.getElementById('catalog-grid').classList.toggle('hidden', visibleCount === 0);
+      document.getElementById('empty-state').classList.toggle('hidden', visibleCount > 0);
+    }
+
+    function sortDestinations() {
+      const sortBy = document.getElementById('sort-select').value;
+      const grid = document.getElementById('catalog-grid');
+      const cards = Array.from(grid.querySelectorAll('.destination-card'));
+
+      cards.sort((a, b) => {
+        if (sortBy === 'htm-asc') return parseInt(a.dataset.htm, 10) - parseInt(b.dataset.htm, 10);
+        if (sortBy === 'newest') return parseInt(b.dataset.newest, 10) - parseInt(a.dataset.newest, 10);
+        return parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating);
+      });
+
+      cards.forEach(card => grid.appendChild(card));
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-keyword').value = '';
+      document.getElementById('filter-city').value = 'Semua';
+      document.getElementById('filter-htm-min').value = '';
+      document.getElementById('filter-htm-max').value = '';
+      document.getElementById('filter-rating').value = '0';
+      document.querySelectorAll('.cat-check, .fac-check').forEach(el => el.checked = false);
+      applyFilters();
+    }
+
+    function openAuthModal(mode) {
+      const title = document.getElementById('auth-modal-title');
+      const subtitle = document.getElementById('auth-modal-subtitle');
+      if (mode === 'daftar') {
+        title.textContent = 'Daftar Akun Wisatawan';
+        subtitle.textContent = 'Buat akun Nusaloka untuk memesan paket wisata dan memantau status perjalanan Anda.';
+      } else if (mode === 'pengelola') {
+        title.textContent = 'Login Portal Pengelola';
+        subtitle.textContent = 'Khusus akun Pengelola tunggal untuk mengelola destinasi, paket tur, dan pemesanan.';
+      } else {
+        title.textContent = 'Login ke Nusaloka';
+        subtitle.textContent = 'Login sebagai Wisatawan untuk melanjutkan pemesanan paket wisata.';
+      }
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function handleModalSubmit(e) {
+      e.preventDefault();
+      closeAuthModal();
+      showToast('Berhasil login! Anda dapat melanjutkan pemesanan paket.');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+  </script>
+
+
+</body></html>

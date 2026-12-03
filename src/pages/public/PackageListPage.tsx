@@ -1,0 +1,427 @@
+import React, { useMemo, useState } from 'react';
+import { PublicFooter } from '../../components/PublicFooter';
+import { PublicNavbar } from '../../components/PublicNavbar';
+import { SafeImage } from '../../components/SafeImage';
+import { useApp } from '../../context/AppContext';
+import { formatDateId, formatRupiah } from '../../utils/formatters';
+
+type PackageSort = 'date-asc' | 'price-asc' | 'quota-desc';
+
+export const PackageListPage: React.FC = () => {
+  const { packages, cities, getCity, getGuide, navigate } = useApp();
+
+  const [keyword, setKeyword] = useState('');
+  const [cityId, setCityId] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [sortBy, setSortBy] = useState<PackageSort>('date-asc');
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  const resetFilters = () => {
+    setKeyword('');
+    setCityId('');
+    setDateFrom('');
+    setDateTo('');
+    setMinPrice('');
+    setMaxPrice('');
+    setSortBy('date-asc');
+  };
+
+  const filtered = useMemo(() => {
+    const kw = keyword.trim().toLowerCase();
+    const minP = minPrice ? Number(minPrice) : null;
+    const maxP = maxPrice ? Number(maxPrice) : null;
+
+    const list = packages.filter((pkg) => {
+      const guide = getGuide(pkg.guideId);
+      const city = getCity(pkg.cityId);
+      if (kw) {
+        const hit =
+          pkg.title.toLowerCase().includes(kw) ||
+          pkg.subtitle.toLowerCase().includes(kw) ||
+          (guide?.name.toLowerCase().includes(kw) ?? false) ||
+          (city?.name.toLowerCase().includes(kw) ?? false);
+        if (!hit) return false;
+      }
+      if (cityId && pkg.cityId !== cityId) return false;
+      if (dateFrom && pkg.startDate < dateFrom) return false;
+      if (dateTo && pkg.startDate > dateTo) return false;
+      if (minP !== null && !Number.isNaN(minP) && pkg.pricePerPerson < minP) return false;
+      if (maxP !== null && !Number.isNaN(maxP) && pkg.pricePerPerson > maxP) return false;
+      return true;
+    });
+
+    return [...list].sort((a, b) => {
+      if (sortBy === 'date-asc') return a.startDate.localeCompare(b.startDate);
+      if (sortBy === 'price-asc') return a.pricePerPerson - b.pricePerPerson;
+      return b.remainingQuota - a.remainingQuota;
+    });
+  }, [packages, keyword, cityId, dateFrom, dateTo, minPrice, maxPrice, sortBy, getGuide, getCity]);
+
+  const filterPanel = (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between pb-3 border-b border-light-outline-variant/60">
+        <h2 className="text-title-md font-bold text-light-on-surface flex items-center gap-2">
+          <span className="material-symbols-outlined text-[19px] text-light-primary">
+            filter_alt
+          </span>
+          <span>Filter Paket</span>
+        </h2>
+        <button
+          type="button"
+          onClick={resetFilters}
+          className="text-label-md text-light-primary font-semibold hover:underline"
+        >
+          Reset
+        </button>
+      </div>
+
+      {/* Cari Paket atau Pemandu */}
+      <div>
+        <label className="block text-label-md font-semibold text-light-on-surface mb-1.5">
+          Cari Paket atau Pemandu
+        </label>
+        <div className="relative">
+          <span className="material-symbols-outlined text-[18px] text-light-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+            search
+          </span>
+          <input
+            type="text"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            placeholder="Nama paket, pemandu..."
+            className="w-full pl-9 pr-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
+          />
+        </div>
+      </div>
+
+      {/* Kota Tujuan */}
+      <div>
+        <label className="block text-label-md font-semibold text-light-on-surface mb-1.5">
+          Kota Tujuan
+        </label>
+        <div className="relative">
+          <select
+            value={cityId}
+            onChange={(e) => setCityId(e.target.value)}
+            className="w-full px-3 py-2 pr-8 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface appearance-none focus:outline-none focus:ring-2 focus:ring-light-primary"
+          >
+            <option value="">Semua Kota Tujuan</option>
+            {cities.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          <span className="material-symbols-outlined text-[18px] text-light-outline absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+            expand_more
+          </span>
+        </div>
+      </div>
+
+      {/* Rentang Tanggal Berangkat */}
+      <div className="space-y-2.5 pt-1">
+        <span className="block text-label-md font-semibold text-light-on-surface">
+          Rentang Tanggal Berangkat
+        </span>
+        <div>
+          <label className="block text-label-sm text-light-on-surface-variant mb-1">
+            Dari Tanggal
+          </label>
+          <input
+            type="date"
+            value={dateFrom}
+            onChange={(e) => setDateFrom(e.target.value)}
+            className="w-full px-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
+          />
+        </div>
+        <div>
+          <label className="block text-label-sm text-light-on-surface-variant mb-1">
+            Sampai Tanggal
+          </label>
+          <input
+            type="date"
+            value={dateTo}
+            onChange={(e) => setDateTo(e.target.value)}
+            className="w-full px-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
+          />
+        </div>
+      </div>
+
+      {/* Rentang Harga / Orang (Rp) */}
+      <div className="pt-1">
+        <span className="block text-label-md font-semibold text-light-on-surface mb-1.5">
+          Rentang Harga / Orang (Rp)
+        </span>
+        <div className="grid grid-cols-2 gap-2.5">
+          <input
+            type="number"
+            min={0}
+            step={100000}
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+            placeholder="Min"
+            className="w-full px-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-light-primary"
+          />
+          <input
+            type="number"
+            min={0}
+            step={100000}
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+            placeholder="Maks"
+            className="w-full px-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-light-primary"
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen flex flex-col bg-light-surface">
+      <PublicNavbar />
+
+      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <nav className="flex items-center gap-2 text-label-md text-light-outline mb-3">
+          <button
+            type="button"
+            onClick={() => navigate({ name: 'home' })}
+            className="hover:text-light-primary"
+          >
+            Beranda
+          </button>
+          <span>/</span>
+          <span className="text-light-on-surface font-semibold">Daftar Paket Wisata</span>
+        </nav>
+
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h1 className="text-headline-lg-mobile sm:text-headline-lg text-light-on-surface font-bold">
+              Daftar Paket Wisata
+            </h1>
+            <p className="text-body-md text-light-on-surface-variant mt-1">
+              Pilih jadwal keberangkatan, lihat sisa kuota kursi, dan pesan perjalanan Anda.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileFilterOpen(true)}
+            className="lg:hidden inline-flex items-center gap-2 px-4 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-label-lg font-semibold self-start"
+          >
+            <span className="material-symbols-outlined text-[19px] text-light-primary">
+              filter_alt
+            </span>
+            <span>Filter Paket</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <aside className="hidden lg:block lg:col-span-3 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-5 sticky top-24">
+            {filterPanel}
+          </aside>
+
+          {mobileFilterOpen && (
+            <div className="fixed inset-0 z-50 lg:hidden flex">
+              <div
+                className="fixed inset-0 bg-light-scrim/50"
+                onClick={() => setMobileFilterOpen(false)}
+              />
+              <div className="relative w-80 max-w-[85vw] bg-light-surface-container-lowest h-full overflow-y-auto p-5 z-10 shadow-2xl">
+                <div className="flex justify-end mb-2">
+                  <button
+                    type="button"
+                    onClick={() => setMobileFilterOpen(false)}
+                    className="p-1.5 rounded-md hover:bg-light-surface-container-low"
+                  >
+                    <span className="material-symbols-outlined">close</span>
+                  </button>
+                </div>
+                {filterPanel}
+                <button
+                  type="button"
+                  onClick={() => setMobileFilterOpen(false)}
+                  className="mt-6 w-full py-2.5 rounded-md bg-light-primary text-light-on-primary text-label-lg font-semibold"
+                >
+                  Tampilkan ({filtered.length})
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="lg:col-span-9 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-light-surface-container-lowest px-4 py-3 rounded-lg border border-light-outline-variant">
+              <p className="text-body-md text-light-on-surface-variant tabular-nums">
+                Ditemukan <strong className="text-light-on-surface">{filtered.length}</strong> paket
+                wisata
+              </p>
+              <div className="flex items-center gap-2">
+                <label className="text-label-md text-light-outline whitespace-nowrap">
+                  Urutkan:
+                </label>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as PackageSort)}
+                  className="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
+                >
+                  <option value="date-asc">Keberangkatan Terdekat</option>
+                  <option value="price-asc">Harga Terendah</option>
+                  <option value="quota-desc">Sisa Kuota Terbanyak</option>
+                </select>
+              </div>
+            </div>
+
+            {filtered.length === 0 ? (
+              <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-12 text-center space-y-3">
+                <span className="material-symbols-outlined text-5xl text-light-outline">
+                  luggage
+                </span>
+                <h3 className="text-title-lg font-bold">Paket Wisata Tidak Ditemukan</h3>
+                <p className="text-body-md text-light-on-surface-variant">
+                  Coba sesuaikan rentang tanggal, harga, atau kota tujuan.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="px-5 py-2.5 rounded-md bg-light-primary text-light-on-primary text-label-lg font-semibold"
+                >
+                  Reset Filter
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {filtered.map((pkg) => {
+                  const city = getCity(pkg.cityId);
+                  const guide = getGuide(pkg.guideId);
+                  const isFull = pkg.remainingQuota === 0;
+                  const usedPct = Math.round(
+                    ((pkg.totalQuota - pkg.remainingQuota) / Math.max(1, pkg.totalQuota)) * 100,
+                  );
+
+                  return (
+                    <article
+                      key={pkg.id}
+                      className={`bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col ${
+                        isFull ? 'opacity-85' : 'hover:shadow-md transition-shadow'
+                      }`}
+                    >
+                      <div className="relative aspect-[16/9] bg-light-surface-container-low overflow-hidden">
+                        <SafeImage
+                          src={pkg.coverUrl}
+                          alt={pkg.title}
+                          className={`w-full h-full object-cover ${isFull ? 'grayscale-[40%]' : ''}`}
+                        />
+                        <div className="absolute top-3 left-3 flex items-center gap-2">
+                          <span className="px-2.5 py-1 rounded bg-slate-900/80 text-white text-label-md font-semibold">
+                            {pkg.durationLabel}
+                          </span>
+                          <span className="px-2.5 py-1 rounded bg-light-surface-container-lowest/95 text-light-on-surface text-label-md font-semibold">
+                            {city?.name}
+                          </span>
+                        </div>
+                        {isFull && (
+                          <div className="absolute top-3 right-3">
+                            <span className="px-2.5 py-1 rounded bg-error text-on-error text-label-md font-bold">
+                              Penuh
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                        <div className="space-y-3">
+                          <div>
+                            <h3 className="text-title-lg font-bold text-light-on-surface">
+                              {pkg.title}
+                            </h3>
+                            <p className="text-body-md text-light-on-surface-variant mt-1 line-clamp-2">
+                              {pkg.subtitle}
+                            </p>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 text-label-md text-light-on-surface-variant">
+                            <div className="flex items-center gap-1.5">
+                              <span className="material-symbols-outlined text-[16px] text-light-primary">
+                                event
+                              </span>
+                              <span className="truncate">
+                                {formatDateId(pkg.startDate)} – {formatDateId(pkg.endDate)}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="material-symbols-outlined text-[16px] text-light-primary">
+                                badge
+                              </span>
+                              <span className="truncate">{guide?.name}</span>
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center justify-between text-label-md mb-1">
+                              <span className="text-light-outline">Sisa Kuota</span>
+                              <span
+                                className={`font-semibold tabular-nums ${
+                                  isFull
+                                    ? 'text-error'
+                                    : pkg.remainingQuota <= 3
+                                      ? 'text-warning'
+                                      : 'text-success'
+                                }`}
+                              >
+                                {isFull
+                                  ? '0 kursi tersisa (Penuh)'
+                                  : `${pkg.remainingQuota} dari ${pkg.totalQuota} kursi`}
+                              </span>
+                            </div>
+                            <div className="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${
+                                  isFull
+                                    ? 'bg-error'
+                                    : pkg.remainingQuota <= 3
+                                      ? 'bg-light-secondary'
+                                      : 'bg-light-primary'
+                                }`}
+                                style={{ width: `${Math.min(100, Math.max(8, usedPct))}%` }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-3">
+                          <div>
+                            <span className="block text-[11px] text-light-outline">
+                              Harga per Wisatawan
+                            </span>
+                            <span className="text-title-md font-extrabold text-light-primary tabular-nums">
+                              {formatRupiah(pkg.pricePerPerson)}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={isFull}
+                            onClick={() => navigate({ name: 'package-detail', id: pkg.id })}
+                            className={`px-4 py-2 rounded-md text-label-md font-semibold transition-colors whitespace-nowrap ${
+                              isFull
+                                ? 'bg-light-surface-container text-light-outline cursor-not-allowed'
+                                : 'bg-light-primary hover:bg-light-on-primary-container text-light-on-primary'
+                            }`}
+                          >
+                            {isFull ? 'Kuota Penuh' : 'Detail & Pesan'}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <PublicFooter />
+    </div>
+  );
+};

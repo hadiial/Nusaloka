@@ -2,6 +2,7 @@
 src/.env
 src/vendor/
 src/node_modules/
+node_modules/
 src/public/storage
 src/storage/*.key
 .DS_Store

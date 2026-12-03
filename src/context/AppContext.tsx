@@ -47,7 +47,7 @@ interface PersistedState {
   currentUserId: string | null;
 }
 
-const STORAGE_KEY = 'nusaloka_app_state_v5';
+const STORAGE_KEY = 'nusaloka_app_state_v10';
 
 function loadInitialState(): PersistedState {
   try {

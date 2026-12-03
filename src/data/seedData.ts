@@ -8,28 +8,28 @@ import {
   TourPackage,
   User,
 } from '../types';
+import labuanBajoImg from '../assets/images/labuan-bajo.jpg';
+import ubudBaliImg from '../assets/images/ubud-bali.jpg';
+import bromoJatimImg from '../assets/images/bromo-jatim.jpg';
+import danauTobaImg from '../assets/images/danau-toba.jpg';
+import borobudurImg from '../assets/images/borobudur.jpg';
+import wakatobiImg from '../assets/images/wakatobi.jpg';
+import pinkBeachImg from '../assets/images/pink-beach.jpg';
+import lohLiangKomodoImg from '../assets/images/loh-liang-komodo.jpg';
+import rajaAmpatImg from '../assets/images/raja-ampat.jpg';
+import komodoPinisiBayImg from '../assets/images/komodo-pinisi-bay.jpg';
 
 export const IMAGES = {
-  heroRajaAmpat:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBgSESnfHUx6egHsJjkhqjNwO9e-MOA45mDAwvrosbJu9X5dTGkJ1RYEeRgLOZLE-M_NJB3gWW9tk2Yp6gI8FbMXzq6BiVgoJiS3tUaUcHjB_bat_QBlrgXOP1n0sZ8XqWRkzRbTy3kBtrSCxF1hDDoFDKAGBg7IPpreDd0Uajk6GvWE4TDYkkrlsG-8kRA1caj3hzIWmD0AQLodX4QQuxsGlIP2SG24WLu9jQP0b9Qcggq509bIFc',
-  labuanBajo:
-    'https://lh3.googleusercontent.com/aida/ALJJyrB5I-1367TDqp1TWR0v4PhLyLWA7TeGpP6iW6Zj0_-ZdTnvB2TagsLylHiUIJUSfHQnxlwwDetDuxmAxg775XUhH02PeghAc2pn4q1_SvRG4Lm1aVG4n58q0kWNNjc8cggS8pUpR6F-cMADV8rkAfcKyrTwlkcyyCrM3PjjUbsfPYzX_nCz2vuFWRn9MOcyxxtviJrSCyJELs5tUDL2sYAPxG7oko6j_-qacmpQ1X5ux3Lvd5MrJvr6NQ',
-  ubudBali:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDw8ryag0QqpEmjD2YXH_ogmzH6gk172iIDQbZ6jSs6Ssfjr7533BbepwhFw7UmAtgMweYYV6aD2wWWqB2FhDI6F7NM6bNGCUDE78-piwSk3dRxfFJ7AoZGwKuEf2tN-zjAiL1v3wTyUv5wEo4FwaQJvRCOnrPMTCfZ6kzml02IV_Doil0YbuqJebkp7xm0uzrsOkyhokzVpxMGK97bc0eEeoDiGw73thIqYOvLiq8iiGD7iDotkg',
-  bromoJatim:
-    'https://lh3.googleusercontent.com/aida/ALJJyrB0L1_9WfqCTYsD5DW9sZz3CfXVJURsODThB4mOuAiyBxh6VDLKDlp35-D6kmUBaoaj88C5fgFBZmVcZ8L4Vza32OA6BKZPjDvPtCJvOGGYhUbq9R8YZbJ03WxE38FQG-Qo0tEH3YLGJxgZFtlfsX4N5cL4hn4DFEVfT2YzAVxUjoSTpF9f0-oYXwYl4Pq7zCgYp8nQ6DdV9T0_sbKFl9TAOUYjL4euZxq8In3W14cH1vWtEFOZ9OvT',
-  danauToba:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCKzT00_kdIgb2ksRxZeLTFuhX9FLPQIHMGoVsCXN6u6HZ2Yl8AlEk-IKVQ37unKSvm8JkCsFAQCItRFlD2K5_buJhQkMhN4xlE3Az0aRnq9o7f7MG2XezlE4U9zVEZNqs_oRbei_MQIjkah2S-FqaNFQiKQZwI-9eDYJwlGVIpnn0J7YiXRPryeCkNgeTSc6rwYFxBmYnr7Sm5W7r5fKcwTN2CWSLpcuPTezV4DFp_OoN2xLqEDRg',
-  borobudur:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCdtvlNew1rKSPTsLJxJm2_qjen6XDDEC_dA9QRezlMJUB5dNrwGWO9s9l3weiGyQQhvAHM3x0vjSp9q2kECHsULO7d3NS_whbQKgNLS7v6Z1XCWJ7raOWmHdb3VXjkyumZNYP6EI0mhBQ_PznCmYLjD1VGHQRolEhRYk_MKOK0SyARlSS3aYrZdjkgO8-APAUKFWTPlkC6C93euv_JKpn0YiVAgl8nf0uyf9brh5QNU4to4BBR',
-  wakatobi:
-    'https://lh3.googleusercontent.com/aida/ALJJyrD2j-0FmK5LVXCev1tVBJqKjaCSLDhi7G73JfU58ccJU_zpq6pIfJC4zfub542oROZOYSQTc-V4Fi0uuUVwyStd6KS_69MQPVFvaHqidKBCndfskypNoVfGXOeW43W_mZharUNF1fh_cxjCBHfo-UYCV3kdaW8qHg9N38ZFO4YKzNyUSMD3PeR7x83m0HV9ta8uSX2DJK8hwMnBXAf_ooIysgguW2YdgVUCFWDOfajIJHSUSomx',
-  komodoPinkBeach:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBhnPra-nhYlFbpADjAqEMfIGUxwIFgY3glBzdH-PJV4xdiAFPiEoK0efXBdERmRRJ_LkUm1EHg2ydaNtondMJaklv1qmAyf0NhuGtyHIDusCbX2ECzFz7VcuavNqA-psxcohCn8FhpzOq9g9jihoeDR7c7iOvjzT_0m9mtJ4PiVxH-WDaXzEl5Ho1RLnm9MUdiCscPF4uFVWbDpvbDPJExW-NFabjUznLbQnuxTM4T1cQzltaPWY2hRw',
-  komodoTrailView:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCczNIrbMqfChIQZPdqJjWR7BmoILtRJBZYBFocQfg-FOiX5hFPLQym9BHI9LQ6TW_3tLgxKJm0Aea0Z5Pqd0mukRiXBh-Um_OLa_kPZPZIAV5EH1F4XUjvE1oYt09E3dQ1Zwb8wOEGT3iDjXYK7H7KdQzh52aUhjmxI0gzak5jJPWDW7WRXLKfpsHlVe6peL0HtgVt9DpBrpPlinDQYs2ORCZwWGqtm_0iM30Pnzx3nMTj4JBzztKHxtI',
-  komodoPinisiBay:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDiOgJzyxjhKKwQzOuwT4U3ft-EXa8WHL2xmFbqHDJqnBwwkx3fnFToFR-1zcbWhibwGesRlVlgEDuncmOYq5gTjml1Gfxe9hzavb9BppfxNV9VQoIFcF3WU0SKBb_rg6_dLsgLPnya_CFgZmWhY7Xxin5w83zi5eCRe49jLscIMldxCbkL1qWThzwyTzucF4kmSsmH-CyignEpUER8D5kTM9cIm2ZIf6M_8aspjfuLyt7bAeCATeFocg',
+  heroRajaAmpat: rajaAmpatImg,
+  labuanBajo: labuanBajoImg,
+  ubudBali: ubudBaliImg,
+  bromoJatim: bromoJatimImg,
+  danauToba: danauTobaImg,
+  borobudur: borobudurImg,
+  wakatobi: wakatobiImg,
+  komodoPinkBeach: pinkBeachImg,
+  komodoTrailView: lohLiangKomodoImg,
+  komodoPinisiBay: komodoPinisiBayImg,
 };
 
 export const INITIAL_USERS: User[] = [

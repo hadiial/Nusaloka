@@ -1,5 +1,7 @@
 .env
 src/.env
+node_modules/
+dist/
 src/vendor/
 src/node_modules/
 node_modules/

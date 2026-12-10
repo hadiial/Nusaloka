@@ -12,13 +12,19 @@
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
     <header class="bg-teal-700 text-white shadow-sm">
-        <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
             <div class="flex items-center gap-6">
                 <a href="{{ route('home') }}" class="text-lg font-bold tracking-tight text-white">Nusaloka</a>
-                <nav class="flex items-center gap-4 text-sm font-medium">
+                <nav class="flex flex-wrap items-center gap-4 text-sm font-medium">
+                    <a href="{{ route('katalog.destinasi.index') }}" class="text-teal-100 hover:text-white">Destinasi</a>
+                    <a href="{{ route('katalog.paket.index') }}" class="text-teal-100 hover:text-white">Paket Wisata</a>
                     <a href="{{ route('wisatawan.dashboard') }}"
                        class="{{ request()->routeIs('wisatawan.dashboard') ? 'text-white underline underline-offset-4' : 'text-teal-100 hover:text-white' }}">
                         Dashboard
+                    </a>
+                    <a href="{{ route('wisatawan.reservasi.index') }}"
+                       class="{{ request()->routeIs('wisatawan.reservasi.*') ? 'text-white underline underline-offset-4' : 'text-teal-100 hover:text-white' }}">
+                        Reservasi Saya
                     </a>
                     <a href="{{ route('wisatawan.profil.edit') }}"
                        class="{{ request()->routeIs('wisatawan.profil.*') ? 'text-white underline underline-offset-4' : 'text-teal-100 hover:text-white' }}">
@@ -40,7 +46,18 @@
         </div>
     </header>
 
-    <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        @if (session('status'))
+            <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                {{ session('status') }}
+            </div>
+        @endif
+        @if (session('error'))
+            <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                {{ session('error') }}
+            </div>
+        @endif
+
         @yield('content')
     </main>
 </body>

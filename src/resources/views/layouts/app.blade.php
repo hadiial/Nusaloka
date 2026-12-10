@@ -162,6 +162,7 @@
             <a href="{{ route('home') }}" class="brand">Nusaloka</a>
             <nav class="nav-actions">
                 @auth
+                    <a href="{{ auth()->user()->isPengelola() ? route('pengelola.profil.edit') : route('wisatawan.profil.edit') }}" class="nav-link">Profil</a>
                     <span class="nav-link">{{ auth()->user()->nama }} ({{ auth()->user()->role }})</span>
                     <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
                         @csrf

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Pengelola\DashboardController as PengelolaDashboardController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Wisatawan\DashboardController as WisatawanDashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,9 @@ Route::prefix('pengelola')
     ->middleware(['auth', 'role:pengelola'])
     ->group(function (): void {
         Route::get('/dashboard', [PengelolaDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/profil', [ProfileController::class, 'edit'])->name('profil.edit');
+        Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
+        Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password.update');
     });
 
 Route::prefix('wisatawan')
@@ -33,4 +37,7 @@ Route::prefix('wisatawan')
     ->middleware(['auth', 'role:wisatawan'])
     ->group(function (): void {
         Route::get('/dashboard', [WisatawanDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/profil', [ProfileController::class, 'edit'])->name('profil.edit');
+        Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
+        Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password.update');
     });

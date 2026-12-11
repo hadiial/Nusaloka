@@ -7,14 +7,15 @@ import { IMAGES } from '../../data/seedData';
 export const RegisterPage: React.FC = () => {
   const { registerTourist, navigate } = useApp();
 
-  const [name, setName] = useState('');
+  const [nama, setNama] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [kontak, setKontak] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [showConfirmPass, setShowConfirmPass] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
 
@@ -32,31 +33,49 @@ export const RegisterPage: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
     const next: Record<string, string> = {};
-    if (!name.trim()) next.name = 'Nama lengkap wajib diisi.';
+    if (!nama.trim()) next.nama = 'Nama lengkap wajib diisi.';
     if (!username.trim() || username.trim().length < 3) {
       next.username = 'Username minimal 3 karakter.';
     }
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       next.email = 'Format email belum valid.';
     }
-    if (!phone.trim()) next.phone = 'Nomor HP/Kontak wajib diisi.';
-    if (password.length < 6) next.password = 'Kata sandi minimal 6 karakter.';
+    if (password.length < 8) next.password = 'Kata sandi minimal 8 karakter.';
     if (password !== confirmPassword) {
       next.confirmPassword = 'Konfirmasi kata sandi tidak cocok dengan kata sandi di atas.';
     }
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    const res = registerTourist({ name, username, email, phone, password });
-    if (!res.ok) {
-      setFormError(res.error ?? 'Pendaftaran gagal.');
-      return;
+    setSubmitting(true);
+    try {
+      const res = await registerTourist({
+        nama: nama.trim(),
+        username: username.trim(),
+        email: email.trim(),
+        kontak: kontak.trim() || null,
+        password,
+        password_confirmation: confirmPassword,
+      });
+      if (!res.ok) {
+        setFormError(res.error ?? 'Pendaftaran gagal.');
+        if (res.fieldErrors) {
+          const mapped: Record<string, string> = {};
+          Object.entries(res.fieldErrors).forEach(([key, msgs]) => {
+            if (msgs?.[0]) mapped[key] = msgs[0];
+          });
+          setErrors(mapped);
+        }
+        return;
+      }
+      navigate({ name: 'home' });
+    } finally {
+      setSubmitting(false);
     }
-    navigate({ name: 'home' });
   };
 
   return (
@@ -133,20 +152,20 @@ export const RegisterPage: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  value={name}
+                  value={nama}
                   onChange={(e) => {
-                    setName(e.target.value);
-                    if (errors.name) setErrors((p) => ({ ...p, name: '' }));
+                    setNama(e.target.value);
+                    if (errors.nama) setErrors((p) => ({ ...p, nama: '' }));
                   }}
-                  placeholder="Sinta Wijaya"
+                  placeholder="Budi Santoso"
                   className={`w-full px-3.5 py-2.5 rounded-lg border text-body-md text-light-on-surface bg-light-surface-container-lowest focus:outline-none focus:ring-2 ${
-                    errors.name
+                    errors.nama
                       ? 'border-error focus:ring-error/30'
                       : 'border-light-outline-variant focus:ring-light-primary'
                   }`}
                 />
-                {errors.name && (
-                  <p className="text-label-sm text-error mt-1">{errors.name}</p>
+                {errors.nama && (
+                  <p className="text-label-sm text-error mt-1">{errors.nama}</p>
                 )}
               </div>
 
@@ -200,24 +219,24 @@ export const RegisterPage: React.FC = () => {
 
               <div>
                 <label className="block text-label-md font-semibold text-light-on-surface mb-1.5">
-                  Kontak / No. HP
+                  Kontak / No. HP (Opsional)
                 </label>
                 <input
                   type="tel"
-                  value={phone}
+                  value={kontak}
                   onChange={(e) => {
-                    setPhone(e.target.value);
-                    if (errors.phone) setErrors((p) => ({ ...p, phone: '' }));
+                    setKontak(e.target.value);
+                    if (errors.kontak) setErrors((p) => ({ ...p, kontak: '' }));
                   }}
                   placeholder="081290441122"
                   className={`w-full px-3.5 py-2.5 rounded-lg border text-body-md text-light-on-surface bg-light-surface-container-lowest focus:outline-none focus:ring-2 ${
-                    errors.phone
+                    errors.kontak
                       ? 'border-error focus:ring-error/30'
                       : 'border-light-outline-variant focus:ring-light-primary'
                   }`}
                 />
-                {errors.phone && (
-                  <p className="text-label-sm text-error mt-1">{errors.phone}</p>
+                {errors.kontak && (
+                  <p className="text-label-sm text-error mt-1">{errors.kontak}</p>
                 )}
               </div>
             </div>
@@ -235,7 +254,7 @@ export const RegisterPage: React.FC = () => {
                     setPassword(e.target.value);
                     if (errors.password) setErrors((p) => ({ ...p, password: '' }));
                   }}
-                  placeholder="Minimal 6 karakter"
+                  placeholder="Minimal 8 karakter"
                   className={`w-full px-3.5 py-2.5 pr-10 rounded-lg border text-body-md text-light-on-surface bg-light-surface-container-lowest focus:outline-none focus:ring-2 ${
                     errors.password
                       ? 'border-error focus:ring-error/30'
@@ -308,9 +327,10 @@ export const RegisterPage: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full py-2.5 px-4 rounded-sm bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-bold transition-colors"
+              disabled={submitting}
+              className="w-full py-2.5 px-4 rounded-sm bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-bold transition-colors disabled:opacity-50"
             >
-              Daftar
+              {submitting ? 'Mendaftar...' : 'Daftar'}
             </button>
           </form>
 

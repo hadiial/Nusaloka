@@ -11,41 +11,19 @@ interface LoginPageProps {
 
 export const LoginPage: React.FC<LoginPageProps> = ({ redirectAfter }) => {
   const { login, quickLoginAs, navigate } = useApp();
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{ login?: string; password?: string }>({});
   const [formError, setFormError] = useState('');
 
-  const isValidEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
-
-  const handleEmailChange = (val: string) => {
-    setEmail(val);
-    if (fieldErrors.email) {
-      if (!val.trim()) {
-        setFieldErrors((prev) => ({
-          ...prev,
-          email: 'Email wajib diisi. Contoh: nama@gmail.com',
-        }));
-      } else if (!isValidEmail(val)) {
-        setFieldErrors((prev) => ({
-          ...prev,
-          email: 'Format email belum valid. Contoh: nama@gmail.com',
-        }));
-      } else {
-        setFieldErrors((prev) => ({ ...prev, email: undefined }));
-      }
-    }
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
-    const nextErr: { email?: string; password?: string } = {};
-    if (!email.trim()) {
-      nextErr.email = 'Email wajib diisi. Contoh: nama@gmail.com';
-    } else if (!isValidEmail(email)) {
-      nextErr.email = 'Format email belum valid. Contoh: nama@gmail.com';
+    const nextErr: { login?: string; password?: string } = {};
+    if (!identifier.trim()) {
+      nextErr.login = 'Email atau username wajib diisi.';
     }
     if (!password) {
       nextErr.password = 'Kata sandi wajib diisi.';
@@ -53,18 +31,29 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectAfter }) => {
     setFieldErrors(nextErr);
     if (Object.keys(nextErr).length > 0) return;
 
-    const res = login(email.trim(), password);
-    if (!res.ok) {
-      setFormError(res.error ?? 'Kredensial tidak valid.');
-      return;
-    }
+    setSubmitting(true);
+    try {
+      const res = await login(identifier.trim(), password);
+      if (!res.ok) {
+        setFormError(res.error ?? 'Kredensial tidak valid.');
+        if (res.fieldErrors) {
+          setFieldErrors({
+            login: res.fieldErrors.login?.[0],
+            password: res.fieldErrors.password?.[0],
+          });
+        }
+        return;
+      }
 
-    if (redirectAfter) {
-      navigate(redirectAfter);
-    } else if (res.user?.role === 'admin') {
-      navigate({ name: 'admin-dashboard' });
-    } else {
-      navigate({ name: 'home' });
+      if (redirectAfter) {
+        navigate(redirectAfter);
+      } else if (res.user?.role === 'pengelola') {
+        navigate({ name: 'admin-dashboard' });
+      } else {
+        navigate({ name: 'home' });
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -140,36 +129,33 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectAfter }) => {
 
             <div>
               <label className="block text-label-md font-semibold text-light-on-surface mb-1.5">
-                Email
+                Email atau Username
               </label>
               <div className="relative">
                 <span className="material-symbols-outlined text-[18px] text-light-outline absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
                   mail
                 </span>
                 <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => handleEmailChange(e.target.value)}
-                  onBlur={() => {
-                    if (email.trim() && !isValidEmail(email)) {
-                      setFieldErrors((prev) => ({
-                        ...prev,
-                        email: 'Format email belum valid. Contoh: nama@gmail.com',
-                      }));
+                  type="text"
+                  value={identifier}
+                  onChange={(e) => {
+                    setIdentifier(e.target.value);
+                    if (fieldErrors.login) {
+                      setFieldErrors((prev) => ({ ...prev, login: undefined }));
                     }
                   }}
-                  placeholder="contoh: nama@gmail.com"
+                  placeholder="pengelola@nusaloka.id atau budi_wisata"
                   className={`w-full pl-10 pr-3.5 py-2.5 rounded-lg border text-body-md text-light-on-surface bg-light-surface-container-lowest focus:outline-none focus:ring-2 ${
-                    fieldErrors.email
+                    fieldErrors.login
                       ? 'border-error focus:ring-error/30'
                       : 'border-light-outline-variant focus:ring-light-primary'
                   }`}
                 />
               </div>
-              {fieldErrors.email && (
+              {fieldErrors.login && (
                 <div className="mt-1.5 px-3 py-1.5 rounded-sm bg-error-container text-on-error-container text-label-md font-medium flex items-center gap-2">
                   <span className="material-symbols-outlined text-[16px] shrink-0">error</span>
-                  <span>{fieldErrors.email}</span>
+                  <span>{fieldErrors.login}</span>
                 </div>
               )}
             </div>
@@ -219,9 +205,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectAfter }) => {
 
             <button
               type="submit"
-              className="w-full py-2.5 px-4 rounded-sm bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-bold transition-colors"
+              disabled={submitting}
+              className="w-full py-2.5 px-4 rounded-sm bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-bold transition-colors disabled:opacity-50"
             >
-              Masuk
+              {submitting ? 'Memproses...' : 'Masuk'}
             </button>
           </form>
 
@@ -244,15 +231,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectAfter }) => {
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => quickLoginAs('wisatawan', redirectAfter)}
-                  className="px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container hover:border-light-primary text-label-md font-semibold text-light-on-surface transition-colors"
+                  disabled={submitting}
+                  onClick={() => void quickLoginAs('wisatawan', redirectAfter)}
+                  className="px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container hover:border-light-primary text-label-md font-semibold text-light-on-surface transition-colors disabled:opacity-50"
                 >
                   Masuk Wisatawan
                 </button>
                 <button
                   type="button"
-                  onClick={() => quickLoginAs('admin')}
-                  className="px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-secondary-container hover:border-light-secondary text-label-md font-semibold text-light-on-surface transition-colors"
+                  disabled={submitting}
+                  onClick={() => void quickLoginAs('pengelola')}
+                  className="px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-secondary-container hover:border-light-secondary text-label-md font-semibold text-light-on-surface transition-colors disabled:opacity-50"
                 >
                   Masuk Pengelola
                 </button>

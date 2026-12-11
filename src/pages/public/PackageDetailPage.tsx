@@ -3,7 +3,12 @@ import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { SafeImage } from '../../components/SafeImage';
 import { useApp } from '../../context/AppContext';
-import { formatDateId, formatRupiah, getInitials } from '../../utils/formatters';
+import {
+  formatDateId,
+  formatDurationFromDates,
+  formatRupiah,
+  getInitials,
+} from '../../utils/formatters';
 
 interface PackageDetailPageProps {
   packageId: string;
@@ -23,9 +28,9 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
 
   const pkg = getPackage(packageId);
 
-  const [visitDate, setVisitDate] = useState(pkg?.startDate ?? '');
+  const [visitDate, setVisitDate] = useState(pkg?.tanggal_mulai ?? '');
   const [peopleCount, setPeopleCount] = useState(1);
-  const [notes, setNotes] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
   if (!pkg) {
@@ -48,13 +53,18 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
     );
   }
 
-  const city = getCity(pkg.cityId);
-  const guide = getGuide(pkg.guideId);
-  const exceedsQuota = peopleCount > pkg.remainingQuota;
-  const isSoldOut = pkg.remainingQuota === 0;
-  const estimatedTotal = pkg.pricePerPerson * Math.max(1, peopleCount);
+  const firstDest = (pkg.destinasi ?? [])[0]
+    ? getDestination((pkg.destinasi ?? [])[0].tempat_wisata_id)
+    : undefined;
+  const city = firstDest ? getCity(firstDest.kota_id) : undefined;
+  const guide = getGuide(pkg.tour_guide_id);
+  const coverUrl = firstDest?.foto[0]?.url_foto;
+  const durationLabel = formatDurationFromDates(pkg.tanggal_mulai, pkg.tanggal_selesai);
+  const exceedsQuota = peopleCount > pkg.sisa_kuota;
+  const isSoldOut = pkg.sisa_kuota === 0;
+  const estimatedTotal = pkg.harga_satuan * Math.max(1, peopleCount);
 
-  const handleBook = (e: React.FormEvent) => {
+  const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError('');
     if (!currentUser) {
@@ -63,21 +73,25 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
     }
     if (exceedsQuota || isSoldOut) {
       setSubmitError(
-        `Jumlah peserta melebihi sisa kuota tersedia (${pkg.remainingQuota} kursi).`,
+        `Jumlah peserta melebihi sisa kuota tersedia (${pkg.sisa_kuota} kursi).`,
       );
       return;
     }
-    const res = createReservation({
-      packageId: pkg.id,
-      visitDate: visitDate || pkg.startDate,
-      peopleCount,
-      notes,
-    });
-    if (!res.ok || !res.reservation) {
-      setSubmitError(res.error ?? 'Gagal membuat reservasi.');
-      return;
+    setSubmitting(true);
+    try {
+      const res = await createReservation({
+        paket_wisata_id: pkg.id,
+        tanggal_kunjungan: visitDate || pkg.tanggal_mulai,
+        kuantitas: peopleCount,
+      });
+      if (!res.ok || !res.reservation) {
+        setSubmitError(res.error ?? 'Gagal membuat reservasi.');
+        return;
+      }
+      navigate({ name: 'checkout', reservationId: res.reservation.id });
+    } finally {
+      setSubmitting(false);
     }
-    navigate({ name: 'checkout', reservationId: res.reservation.id });
   };
 
   return (
@@ -103,7 +117,7 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
             Paket Wisata
           </button>
           <span>/</span>
-          <span className="text-light-on-surface font-semibold">{pkg.title}</span>
+          <span className="text-light-on-surface font-semibold">{pkg.nama_paket}</span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -111,13 +125,13 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
           <div className="lg:col-span-8 space-y-8">
             {/* Hero Image */}
             <div className="relative aspect-[16/9] rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-              <SafeImage src={pkg.coverUrl} alt={pkg.title} className="w-full h-full object-cover" />
+              <SafeImage src={coverUrl} alt={pkg.nama_paket} className="w-full h-full object-cover" />
               <div className="absolute top-4 left-4 flex flex-wrap gap-2">
                 <span className="px-3 py-1 rounded-md bg-slate-900/80 text-white text-label-md font-semibold">
-                  {pkg.durationLabel}
+                  {durationLabel}
                 </span>
                 <span className="px-3 py-1 rounded-md bg-light-primary text-light-on-primary text-label-md font-semibold">
-                  {city?.name}, {city?.province}
+                  {city?.nama_kota ?? 'Nusantara'}
                 </span>
               </div>
             </div>
@@ -125,17 +139,16 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
             {/* Title & Description */}
             <div className="space-y-3">
               <h1 className="text-headline-lg-mobile sm:text-headline-lg font-extrabold text-light-on-surface">
-                {pkg.title}
+                {pkg.nama_paket}
               </h1>
-              <p className="text-title-md text-light-on-surface-variant">{pkg.subtitle}</p>
               <div className="flex flex-wrap items-center gap-4 pt-1 text-body-md text-light-on-surface-variant">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-[18px] text-light-primary">
                     date_range
                   </span>
                   <span>
-                    Periode: <strong>{formatDateId(pkg.startDate)}</strong> –{' '}
-                    <strong>{formatDateId(pkg.endDate)}</strong>
+                    Periode: <strong>{formatDateId(pkg.tanggal_mulai)}</strong> –{' '}
+                    <strong>{formatDateId(pkg.tanggal_selesai)}</strong>
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
@@ -143,13 +156,15 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
                     groups
                   </span>
                   <span className="tabular-nums">
-                    Kuota Total: <strong>{pkg.totalQuota} peserta</strong>
+                    Kuota Total: <strong>{pkg.kuota_total} peserta</strong>
                   </span>
                 </span>
               </div>
-              <p className="text-body-lg text-light-on-surface-variant leading-relaxed pt-2">
-                {pkg.description}
-              </p>
+              {pkg.deskripsi && (
+                <p className="text-body-lg text-light-on-surface-variant leading-relaxed pt-2">
+                  {pkg.deskripsi}
+                </p>
+              )}
             </div>
 
             {/* Tour Guide Card */}
@@ -160,80 +175,28 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
                 </h2>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="w-14 h-14 rounded-full bg-light-primary-container text-light-on-primary-container font-bold text-title-lg flex items-center justify-center shrink-0">
-                    {getInitials(guide.name)}
+                    {getInitials(guide.nama)}
                   </div>
                   <div className="flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-title-md font-bold text-light-on-surface">{guide.name}</h3>
-                      <span className="px-2.5 py-0.5 rounded bg-light-tertiary-container text-light-on-tertiary-container text-label-sm font-semibold">
-                        {guide.experienceYears} Tahun Pengalaman
-                      </span>
-                    </div>
-                    <p className="text-label-md text-light-primary font-semibold">
-                      {guide.specialty} • Bahasa: {guide.languages}
-                    </p>
-                    <p className="text-body-md text-light-on-surface-variant">{guide.bio}</p>
-                    <div className="flex flex-wrap gap-4 pt-1 text-label-md text-light-outline">
-                      <span className="inline-flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[16px]">call</span>
-                        {guide.phone}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[16px]">mail</span>
-                        {guide.email}
-                      </span>
-                    </div>
+                    <h3 className="text-title-md font-bold text-light-on-surface">{guide.nama}</h3>
+                    {guide.kontak && (
+                      <div className="flex flex-wrap gap-4 pt-1 text-label-md text-light-outline">
+                        <span className="inline-flex items-center gap-1">
+                          <span className="material-symbols-outlined text-[16px]">call</span>
+                          {guide.kontak}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </section>
             )}
 
-            {/* Inclusions & Exclusions */}
-            <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-5 space-y-3">
-                <h3 className="text-title-md font-bold text-light-on-surface flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[20px] text-success">
-                    check_circle
-                  </span>
-                  <span>Termasuk dalam Paket</span>
-                </h3>
-                <ul className="space-y-2 text-body-md text-light-on-surface-variant">
-                  {pkg.inclusions.map((inc, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <span className="material-symbols-outlined text-[17px] text-success mt-0.5 shrink-0">
-                        check
-                      </span>
-                      <span>{inc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-5 space-y-3">
-                <h3 className="text-title-md font-bold text-light-on-surface flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[20px] text-light-outline">
-                    cancel
-                  </span>
-                  <span>Tidak Termasuk</span>
-                </h3>
-                <ul className="space-y-2 text-body-md text-light-on-surface-variant">
-                  {pkg.exclusions.map((exc, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <span className="material-symbols-outlined text-[17px] text-light-outline mt-0.5 shrink-0">
-                        remove
-                      </span>
-                      <span>{exc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-
-            {/* Itinerary Timeline */}
+            {/* Itinerary Timeline (paket_wisata_destinasi) */}
             <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 space-y-5">
               <div>
                 <h2 className="text-headline-sm font-bold text-light-on-surface">
-                  Rencana Perjalanan (Itinerary)
+                  Rencana Perjalanan (Urutan Destinasi)
                 </h2>
                 <p className="text-body-md text-light-on-surface-variant mt-1">
                   Urutan destinasi wisata yang akan dikunjungi selama perjalanan berlangsung.
@@ -241,30 +204,21 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
               </div>
 
               <div className="space-y-4">
-                {pkg.itinerary.map((stop, idx) => {
-                  const dest = getDestination(stop.destinationId);
-                  const destCity = dest ? getCity(dest.cityId) : city;
-                  const shortProvince =
-                    destCity?.province === 'Nusa Tenggara Timur'
-                      ? 'NTT'
-                      : destCity?.province;
-                  const locationLabel = destCity
-                    ? `${destCity.name}${shortProvince ? `, ${shortProvince}` : ''}`
-                    : 'Nusantara';
-                  const stopTitle = stop.spotTitle ?? dest?.name ?? 'Destinasi Wisata';
-                  const stopPhoto =
-                    stop.photoUrl ??
-                    dest?.photos[idx % Math.max(1, dest.photos.length)]?.url ??
-                    pkg.coverUrl;
+                {(pkg.destinasi ?? []).map((stop, idx) => {
+                  const dest = getDestination(stop.tempat_wisata_id);
+                  const destCity = dest ? getCity(dest.kota_id) : city;
+                  const locationLabel = destCity?.nama_kota ?? 'Nusantara';
+                  const stopTitle = dest?.nama ?? `Destinasi #${stop.tempat_wisata_id}`;
+                  const stopPhoto = dest?.foto[0]?.url_foto ?? coverUrl;
 
                   return (
-                    <div key={idx} className="flex items-stretch gap-4">
+                    <div key={`${stop.tempat_wisata_id}-${idx}`} className="flex items-stretch gap-4">
                       {/* Left Number & Vertical Line */}
                       <div className="flex flex-col items-center shrink-0 pt-1">
                         <div className="w-8 h-8 rounded-full bg-light-primary text-light-on-primary text-label-md font-bold flex items-center justify-center shrink-0 tabular-nums shadow-xs">
-                          {idx + 1}
+                          {stop.urutan}
                         </div>
-                        {idx < pkg.itinerary.length - 1 && (
+                        {idx < (pkg.destinasi ?? []).length - 1 && (
                           <div className="w-px flex-1 min-h-[2rem] bg-light-outline-variant my-2" />
                         )}
                       </div>
@@ -288,7 +242,7 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
 
                         <div className="min-w-0 flex-1 space-y-1">
                           <p className="text-label-md font-semibold text-light-primary">
-                            {stop.dayLabel} · Urutan ke-{idx + 1}
+                            Destinasi ke-{stop.urutan}
                           </p>
                           {dest ? (
                             <button
@@ -309,9 +263,11 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
                             </span>
                             <span>{locationLabel}</span>
                           </p>
-                          <p className="text-body-md text-light-on-surface-variant pt-1 leading-relaxed">
-                            {stop.activityNote}
-                          </p>
+                          {dest?.deskripsi && (
+                            <p className="text-body-md text-light-on-surface-variant pt-1 leading-relaxed line-clamp-2">
+                              {dest.deskripsi}
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -327,7 +283,7 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
               <div>
                 <span className="block text-label-md text-light-outline">Harga Paket</span>
                 <span className="text-headline-md font-extrabold text-light-primary tabular-nums">
-                  {formatRupiah(pkg.pricePerPerson)}
+                  {formatRupiah(pkg.harga_satuan)}
                 </span>
                 <span className="text-body-md text-light-outline"> / orang</span>
               </div>
@@ -335,12 +291,12 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
                 className={`px-2.5 py-1 rounded-md text-label-md font-semibold tabular-nums ${
                   isSoldOut
                     ? 'bg-error-container text-on-error-container'
-                    : pkg.remainingQuota <= 3
+                    : pkg.sisa_kuota <= 3
                       ? 'bg-warning-container text-on-warning-container'
                       : 'bg-success-container text-on-success-container'
                 }`}
               >
-                {isSoldOut ? 'Kuota Habis' : `Sisa ${pkg.remainingQuota} kursi`}
+                {isSoldOut ? 'Kuota Habis' : `Sisa ${pkg.sisa_kuota} kursi`}
               </span>
             </div>
 
@@ -352,14 +308,14 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
                 <input
                   type="date"
                   value={visitDate}
-                  min={pkg.startDate}
-                  max={pkg.endDate}
+                  min={pkg.tanggal_mulai}
+                  max={pkg.tanggal_selesai}
                   onChange={(e) => setVisitDate(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary"
                 />
                 <p className="text-[11px] text-light-outline mt-1">
-                  Jadwal keberangkatan tersedia: {formatDateId(pkg.startDate)} –{' '}
-                  {formatDateId(pkg.endDate)}
+                  Jadwal keberangkatan tersedia: {formatDateId(pkg.tanggal_mulai)} –{' '}
+                  {formatDateId(pkg.tanggal_selesai)}
                 </p>
               </div>
 
@@ -403,29 +359,16 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
                     {submitError ||
                       (isSoldOut
                         ? 'Maaf, seluruh kuota paket ini sudah penuh.'
-                        : `Jumlah peserta (${peopleCount}) melebihi sisa kuota tersedia (${pkg.remainingQuota} kursi).`)}
+                        : `Jumlah peserta (${peopleCount}) melebihi sisa kuota tersedia (${pkg.sisa_kuota} kursi).`)}
                   </span>
                 </div>
               )}
-
-              <div>
-                <label className="block text-label-md text-light-on-surface-variant mb-1.5">
-                  Catatan Khusus (Opsional)
-                </label>
-                <textarea
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Preferensi makanan, kebutuhan khusus, dll."
-                  className="w-full px-3.5 py-2 rounded-md border border-light-outline-variant text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary"
-                />
-              </div>
 
               {/* Read-only Total */}
               <div className="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant space-y-2">
                 <div className="flex items-center justify-between text-body-md text-light-on-surface-variant">
                   <span className="tabular-nums">
-                    {formatRupiah(pkg.pricePerPerson)} × {peopleCount} peserta
+                    {formatRupiah(pkg.harga_satuan)} × {peopleCount} peserta
                   </span>
                   <span className="tabular-nums font-semibold">{formatRupiah(estimatedTotal)}</span>
                 </div>
@@ -451,15 +394,15 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
               ) : (
                 <button
                   type="submit"
-                  disabled={exceedsQuota || isSoldOut}
+                  disabled={exceedsQuota || isSoldOut || submitting}
                   className={`w-full py-3 px-4 rounded-md text-label-lg font-semibold transition-colors inline-flex items-center justify-center gap-2 ${
-                    exceedsQuota || isSoldOut
+                    exceedsQuota || isSoldOut || submitting
                       ? 'bg-light-surface-container text-light-outline cursor-not-allowed'
                       : 'bg-light-primary hover:bg-light-on-primary-container text-light-on-primary'
                   }`}
                 >
                   <span className="material-symbols-outlined text-[19px]">confirmation_number</span>
-                  <span>Pesan Sekarang</span>
+                  <span>{submitting ? 'Memproses...' : 'Pesan Sekarang'}</span>
                 </button>
               )}
             </form>

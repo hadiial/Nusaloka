@@ -3,12 +3,12 @@ import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { SafeImage } from '../../components/SafeImage';
 import { useApp } from '../../context/AppContext';
-import { formatDateId, formatRupiah } from '../../utils/formatters';
+import { formatDateId, formatDurationFromDates, formatRupiah } from '../../utils/formatters';
 
 type PackageSort = 'date-asc' | 'price-asc' | 'quota-desc';
 
 export const PackageListPage: React.FC = () => {
-  const { packages, cities, getCity, getGuide, navigate } = useApp();
+  const { packages, cities, getCity, getGuide, getDestination, navigate } = useApp();
 
   const [keyword, setKeyword] = useState('');
   const [cityId, setCityId] = useState('');
@@ -35,30 +35,48 @@ export const PackageListPage: React.FC = () => {
     const maxP = maxPrice ? Number(maxPrice) : null;
 
     const list = packages.filter((pkg) => {
-      const guide = getGuide(pkg.guideId);
-      const city = getCity(pkg.cityId);
+      const guide = getGuide(pkg.tour_guide_id);
+      const pkgCities = (pkg.destinasi ?? [])
+        .map((s) => getDestination(s.tempat_wisata_id))
+        .filter(Boolean)
+        .map((d) => getCity(d!.kota_id))
+        .filter(Boolean);
+      const primaryCity = pkgCities[0];
       if (kw) {
         const hit =
-          pkg.title.toLowerCase().includes(kw) ||
-          pkg.subtitle.toLowerCase().includes(kw) ||
-          (guide?.name.toLowerCase().includes(kw) ?? false) ||
-          (city?.name.toLowerCase().includes(kw) ?? false);
+          pkg.nama_paket.toLowerCase().includes(kw) ||
+          (pkg.deskripsi ?? '').toLowerCase().includes(kw) ||
+          (guide?.nama.toLowerCase().includes(kw) ?? false) ||
+          pkgCities.some((c) => c!.nama_kota.toLowerCase().includes(kw));
         if (!hit) return false;
       }
-      if (cityId && pkg.cityId !== cityId) return false;
-      if (dateFrom && pkg.startDate < dateFrom) return false;
-      if (dateTo && pkg.startDate > dateTo) return false;
-      if (minP !== null && !Number.isNaN(minP) && pkg.pricePerPerson < minP) return false;
-      if (maxP !== null && !Number.isNaN(maxP) && pkg.pricePerPerson > maxP) return false;
+      if (cityId && !pkgCities.some((c) => c!.id === cityId)) return false;
+      if (dateFrom && pkg.tanggal_mulai < dateFrom) return false;
+      if (dateTo && pkg.tanggal_mulai > dateTo) return false;
+      if (minP !== null && !Number.isNaN(minP) && pkg.harga_satuan < minP) return false;
+      if (maxP !== null && !Number.isNaN(maxP) && pkg.harga_satuan > maxP) return false;
+      void primaryCity;
       return true;
     });
 
     return [...list].sort((a, b) => {
-      if (sortBy === 'date-asc') return a.startDate.localeCompare(b.startDate);
-      if (sortBy === 'price-asc') return a.pricePerPerson - b.pricePerPerson;
-      return b.remainingQuota - a.remainingQuota;
+      if (sortBy === 'date-asc') return a.tanggal_mulai.localeCompare(b.tanggal_mulai);
+      if (sortBy === 'price-asc') return a.harga_satuan - b.harga_satuan;
+      return b.sisa_kuota - a.sisa_kuota;
     });
-  }, [packages, keyword, cityId, dateFrom, dateTo, minPrice, maxPrice, sortBy, getGuide, getCity]);
+  }, [
+    packages,
+    keyword,
+    cityId,
+    dateFrom,
+    dateTo,
+    minPrice,
+    maxPrice,
+    sortBy,
+    getGuide,
+    getCity,
+    getDestination,
+  ]);
 
   const filterPanel = (
     <div className="space-y-4">
@@ -111,7 +129,7 @@ export const PackageListPage: React.FC = () => {
             <option value="">Semua Kota Tujuan</option>
             {cities.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name}
+                {c.nama_kota}
               </option>
             ))}
           </select>
@@ -292,11 +310,18 @@ export const PackageListPage: React.FC = () => {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {filtered.map((pkg) => {
-                  const city = getCity(pkg.cityId);
-                  const guide = getGuide(pkg.guideId);
-                  const isFull = pkg.remainingQuota === 0;
+                  const firstDest = (pkg.destinasi ?? [])[0]
+                    ? getDestination((pkg.destinasi ?? [])[0].tempat_wisata_id)
+                    : undefined;
+                  const city = firstDest ? getCity(firstDest.kota_id) : undefined;
+                  const guide = getGuide(pkg.tour_guide_id);
+                  const isFull = pkg.sisa_kuota === 0;
                   const usedPct = Math.round(
-                    ((pkg.totalQuota - pkg.remainingQuota) / Math.max(1, pkg.totalQuota)) * 100,
+                    ((pkg.kuota_total - pkg.sisa_kuota) / Math.max(1, pkg.kuota_total)) * 100,
+                  );
+                  const durationLabel = formatDurationFromDates(
+                    pkg.tanggal_mulai,
+                    pkg.tanggal_selesai,
                   );
 
                   return (
@@ -308,16 +333,16 @@ export const PackageListPage: React.FC = () => {
                     >
                       <div className="relative aspect-[16/9] bg-light-surface-container-low overflow-hidden">
                         <SafeImage
-                          src={pkg.coverUrl}
-                          alt={pkg.title}
+                          src={firstDest?.foto[0]?.url_foto}
+                          alt={pkg.nama_paket}
                           className={`w-full h-full object-cover ${isFull ? 'grayscale-[40%]' : ''}`}
                         />
                         <div className="absolute top-3 left-3 flex items-center gap-2">
                           <span className="px-2.5 py-1 rounded bg-slate-900/80 text-white text-label-md font-semibold">
-                            {pkg.durationLabel}
+                            {durationLabel}
                           </span>
                           <span className="px-2.5 py-1 rounded bg-light-surface-container-lowest/95 text-light-on-surface text-label-md font-semibold">
-                            {city?.name}
+                            {city?.nama_kota ?? 'Nusantara'}
                           </span>
                         </div>
                         {isFull && (
@@ -333,11 +358,13 @@ export const PackageListPage: React.FC = () => {
                         <div className="space-y-3">
                           <div>
                             <h3 className="text-title-lg font-bold text-light-on-surface">
-                              {pkg.title}
+                              {pkg.nama_paket}
                             </h3>
-                            <p className="text-body-md text-light-on-surface-variant mt-1 line-clamp-2">
-                              {pkg.subtitle}
-                            </p>
+                            {pkg.deskripsi && (
+                              <p className="text-body-md text-light-on-surface-variant mt-1 line-clamp-2">
+                                {pkg.deskripsi}
+                              </p>
+                            )}
                           </div>
 
                           <div className="grid grid-cols-2 gap-2 text-label-md text-light-on-surface-variant">
@@ -346,14 +373,15 @@ export const PackageListPage: React.FC = () => {
                                 event
                               </span>
                               <span className="truncate">
-                                {formatDateId(pkg.startDate)} – {formatDateId(pkg.endDate)}
+                                {formatDateId(pkg.tanggal_mulai)} –{' '}
+                                {formatDateId(pkg.tanggal_selesai)}
                               </span>
                             </div>
                             <div className="flex items-center gap-1.5">
                               <span className="material-symbols-outlined text-[16px] text-light-primary">
                                 badge
                               </span>
-                              <span className="truncate">{guide?.name}</span>
+                              <span className="truncate">{guide?.nama}</span>
                             </div>
                           </div>
 
@@ -364,14 +392,14 @@ export const PackageListPage: React.FC = () => {
                                 className={`font-semibold tabular-nums ${
                                   isFull
                                     ? 'text-error'
-                                    : pkg.remainingQuota <= 3
+                                    : pkg.sisa_kuota <= 3
                                       ? 'text-warning'
                                       : 'text-success'
                                 }`}
                               >
                                 {isFull
                                   ? '0 kursi tersisa (Penuh)'
-                                  : `${pkg.remainingQuota} dari ${pkg.totalQuota} kursi`}
+                                  : `${pkg.sisa_kuota} dari ${pkg.kuota_total} kursi`}
                               </span>
                             </div>
                             <div className="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
@@ -379,7 +407,7 @@ export const PackageListPage: React.FC = () => {
                                 className={`h-full rounded-full ${
                                   isFull
                                     ? 'bg-error'
-                                    : pkg.remainingQuota <= 3
+                                    : pkg.sisa_kuota <= 3
                                       ? 'bg-light-secondary'
                                       : 'bg-light-primary'
                                 }`}
@@ -395,7 +423,7 @@ export const PackageListPage: React.FC = () => {
                               Harga per Wisatawan
                             </span>
                             <span className="text-title-md font-extrabold text-light-primary tabular-nums">
-                              {formatRupiah(pkg.pricePerPerson)}
+                              {formatRupiah(pkg.harga_satuan)}
                             </span>
                           </div>
                           <button

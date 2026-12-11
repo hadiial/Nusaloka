@@ -7,10 +7,10 @@ export const AdminDashboardPage: React.FC = () => {
   const { destinations, packages, reservations, getPackage, navigate } = useApp();
   const [hoveredMonthIdx, setHoveredMonthIdx] = useState<number | null>(null);
 
-  const pendingCount = reservations.filter((r) => r.reservationStatus === 'Pending').length;
+  const pendingCount = reservations.filter((r) => r.status_reservasi === 'pending').length;
   const confirmedRevenue = reservations
-    .filter((r) => r.reservationStatus === 'Confirmed')
-    .reduce((sum, r) => sum + r.totalPrice, 0);
+    .filter((r) => r.status_reservasi === 'confirmed')
+    .reduce((sum, r) => sum + r.total, 0);
 
   const monthlySeries = useMemo(() => {
     const base = [
@@ -30,8 +30,8 @@ export const AdminDashboardPage: React.FC = () => {
     return packages
       .map((pkg) => {
         const booked = reservations
-          .filter((r) => r.packageId === pkg.id && r.reservationStatus !== 'Cancelled')
-          .reduce((s, r) => s + r.peopleCount, 0);
+          .filter((r) => r.paket_wisata_id === pkg.id && r.status_reservasi !== 'cancelled')
+          .reduce((s, r) => s + r.kuantitas, 0);
         return { pkg, booked };
       })
       .sort((a, b) => b.booked - a.booked)
@@ -44,8 +44,8 @@ export const AdminDashboardPage: React.FC = () => {
     return [...packages]
       .sort(
         (a, b) =>
-          a.remainingQuota / Math.max(1, a.totalQuota) -
-          b.remainingQuota / Math.max(1, b.totalQuota),
+          a.sisa_kuota / Math.max(1, a.kuota_total) -
+          b.sisa_kuota / Math.max(1, b.kuota_total),
       )
       .slice(0, 4);
   }, [packages]);
@@ -84,7 +84,7 @@ export const AdminDashboardPage: React.FC = () => {
               {packages.length}
             </div>
             <p className="text-label-sm text-light-outline">
-              {packages.filter((p) => p.remainingQuota > 0).length} tersedia kursi
+              {packages.filter((p) => p.sisa_kuota > 0).length} tersedia kursi
             </p>
           </div>
 
@@ -237,7 +237,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <div key={pkg.id} className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-label-md">
                       <span className="font-semibold text-light-on-surface truncate">
-                        {pkg.title}
+                        {pkg.nama_paket}
                       </span>
                       <span className="font-bold text-light-primary tabular-nums shrink-0">
                         {booked} peserta
@@ -283,28 +283,32 @@ export const AdminDashboardPage: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-light-outline-variant text-body-md">
                   {recentReservations.map((res) => {
-                    const pkg = getPackage(res.packageId);
+                    const pkg = getPackage(res.paket_wisata_id);
                     const badge =
-                      res.reservationStatus === 'Confirmed'
+                      res.status_reservasi === 'confirmed'
                         ? 'bg-success-container text-on-success-container'
-                        : res.reservationStatus === 'Pending'
+                        : res.status_reservasi === 'pending'
                           ? 'bg-warning-container text-on-warning-container'
                           : 'bg-error-container text-on-error-container';
                     return (
                       <tr key={res.id} className="hover:bg-light-surface-container-low/40">
                         <td className="py-3 px-4 font-mono text-label-md font-bold text-light-primary whitespace-nowrap">
-                          {res.bookingCode}
+                          #{res.id}
                         </td>
-                        <td className="py-3 px-4 font-medium">{res.touristName}</td>
+                        <td className="py-3 px-4 font-medium">
+                          {res.wisatawan?.nama ?? `Wisatawan #${res.wisatawan_id}`}
+                        </td>
                         <td className="py-3 px-4 text-light-on-surface-variant truncate max-w-[200px]">
-                          {pkg?.title ?? '-'}
+                          {pkg?.nama_paket ?? '-'}
                         </td>
                         <td className="py-3 px-4 font-bold tabular-nums whitespace-nowrap">
-                          {formatRupiah(res.totalPrice)}
+                          {formatRupiah(res.total)}
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
-                          <span className={`px-2.5 py-0.5 rounded text-label-sm font-bold ${badge}`}>
-                            {res.reservationStatus}
+                          <span
+                            className={`px-2.5 py-0.5 rounded text-label-sm font-bold capitalize ${badge}`}
+                          >
+                            {res.status_reservasi}
                           </span>
                         </td>
                       </tr>
@@ -332,9 +336,9 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="space-y-4">
               {lowQuotaPackages.map((pkg) => {
                 const usedPct = Math.round(
-                  ((pkg.totalQuota - pkg.remainingQuota) / Math.max(1, pkg.totalQuota)) * 100,
+                  ((pkg.kuota_total - pkg.sisa_kuota) / Math.max(1, pkg.kuota_total)) * 100,
                 );
-                const critical = pkg.remainingQuota <= 3;
+                const critical = pkg.sisa_kuota <= 3;
                 return (
                   <div
                     key={pkg.id}
@@ -343,28 +347,28 @@ export const AdminDashboardPage: React.FC = () => {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="text-label-lg font-bold text-light-on-surface line-clamp-1">
-                          {pkg.title}
+                          {pkg.nama_paket}
                         </div>
                         <div className="text-label-sm text-light-outline">
-                          Berangkat {formatDateId(pkg.startDate)}
+                          Berangkat {formatDateId(pkg.tanggal_mulai)}
                         </div>
                       </div>
                       <span
                         className={`px-2 py-0.5 rounded text-label-sm font-bold tabular-nums shrink-0 ${
-                          pkg.remainingQuota === 0
+                          pkg.sisa_kuota === 0
                             ? 'bg-error-container text-on-error-container'
                             : critical
                               ? 'bg-warning-container text-on-warning-container'
                               : 'bg-light-primary-container text-light-on-primary-container'
                         }`}
                       >
-                        Sisa {pkg.remainingQuota}
+                        Sisa {pkg.sisa_kuota}
                       </span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
                       <div
                         className={`h-full rounded-full ${
-                          pkg.remainingQuota === 0
+                          pkg.sisa_kuota === 0
                             ? 'bg-error'
                             : critical
                               ? 'bg-light-secondary'

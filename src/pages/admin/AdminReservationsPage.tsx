@@ -7,6 +7,9 @@ import { formatDateId, formatDateTimeId, formatRupiah } from '../../utils/format
 export const AdminReservationsPage: React.FC = () => {
   const {
     reservations,
+    reservationsLoading,
+    reservationsError,
+    refreshReservations,
     packages,
     getPackage,
     confirmReservationPayment,
@@ -19,17 +22,19 @@ export const AdminReservationsPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string>(reservations[0]?.id ?? '');
   const [cancelTarget, setCancelTarget] = useState<Reservation | null>(null);
+  const [processing, setProcessing] = useState(false);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return reservations.filter((r) => {
-      if (statusFilter !== 'Semua' && r.reservationStatus !== statusFilter) return false;
-      if (packageFilter && r.packageId !== packageFilter) return false;
-      if (dateFilter && r.visitDate !== dateFilter) return false;
+      if (statusFilter !== 'Semua' && r.status_reservasi !== statusFilter) return false;
+      if (packageFilter && r.paket_wisata_id !== packageFilter) return false;
+      if (dateFilter && r.tanggal_kunjungan !== dateFilter) return false;
       if (
         q &&
-        !r.bookingCode.toLowerCase().includes(q) &&
-        !r.touristName.toLowerCase().includes(q)
+        !String(r.id).includes(q) &&
+        !(r.wisatawan?.nama ?? '').toLowerCase().includes(q) &&
+        !(r.wisatawan?.email ?? '').toLowerCase().includes(q)
       ) {
         return false;
       }
@@ -43,11 +48,41 @@ export const AdminReservationsPage: React.FC = () => {
   );
 
   const badgeTone = (status: ReservationStatus) =>
-    status === 'Confirmed'
+    status === 'confirmed'
       ? 'bg-success-container text-on-success-container'
-      : status === 'Pending'
+      : status === 'pending'
         ? 'bg-warning-container text-on-warning-container'
         : 'bg-error-container text-on-error-container';
+
+  const paymentStatusLabel = (res: Reservation) => {
+    if (res.pembayaran_simulasi?.status_pembayaran === 'berhasil') return 'Berhasil';
+    if (res.pembayaran_simulasi?.status_pembayaran === 'gagal') return 'Gagal';
+    if (res.status_reservasi === 'cancelled') return 'Dibatalkan';
+    return 'Menunggu Pembayaran';
+  };
+
+  const handleConfirmPayment = async (res: Reservation) => {
+    setProcessing(true);
+    try {
+      await confirmReservationPayment(
+        res.id,
+        res.pembayaran_simulasi?.metode_simulasi ?? 'Transfer Bank',
+      );
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handleCancelConfirm = async () => {
+    if (!cancelTarget) return;
+    setProcessing(true);
+    try {
+      await cancelReservation(cancelTarget.id);
+    } finally {
+      setProcessing(false);
+      setCancelTarget(null);
+    }
+  };
 
   return (
     <AdminLayout
@@ -58,12 +93,12 @@ export const AdminReservationsPage: React.FC = () => {
         {/* Filter Bar */}
         <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
           <div>
-            <label className="block text-label-sm text-light-outline mb-1">Cari Kode / Nama</label>
+            <label className="block text-label-sm text-light-outline mb-1">Cari ID / Nama</label>
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="NLK-... atau Sinta"
+              placeholder="ID atau nama wisatawan..."
               className="w-full px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
             />
           </div>
@@ -75,9 +110,9 @@ export const AdminReservationsPage: React.FC = () => {
               className="w-full px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
             >
               <option value="Semua">Semua Status</option>
-              <option value="Pending">Pending</option>
-              <option value="Confirmed">Confirmed</option>
-              <option value="Cancelled">Cancelled</option>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="cancelled">Cancelled</option>
             </select>
           </div>
           <div>
@@ -90,7 +125,7 @@ export const AdminReservationsPage: React.FC = () => {
               <option value="">Semua Paket</option>
               {packages.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.title}
+                  {p.nama_paket}
                 </option>
               ))}
             </select>
@@ -120,13 +155,26 @@ export const AdminReservationsPage: React.FC = () => {
           </button>
         </div>
 
+        {reservationsError && (
+          <div className="p-3.5 rounded-lg bg-error-container/70 text-on-error-container text-body-md flex items-center justify-between gap-3">
+            <span>{reservationsError}</span>
+            <button
+              type="button"
+              onClick={() => void refreshReservations()}
+              className="px-3 py-1 rounded-md bg-error text-on-error text-label-md font-semibold whitespace-nowrap"
+            >
+              Muat Ulang
+            </button>
+          </div>
+        )}
+
         {/* Table */}
         <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead className="bg-light-surface-container-low border-b border-light-outline-variant text-label-md text-light-on-surface-variant">
                 <tr>
-                  <th className="py-3.5 px-4 font-semibold">Kode Booking</th>
+                  <th className="py-3.5 px-4 font-semibold">ID</th>
                   <th className="py-3.5 px-4 font-semibold">Wisatawan</th>
                   <th className="py-3.5 px-4 font-semibold">Paket Wisata</th>
                   <th className="py-3.5 px-4 font-semibold">Tgl Kunjungan</th>
@@ -137,7 +185,13 @@ export const AdminReservationsPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-light-outline-variant text-body-md">
-                {filtered.length === 0 ? (
+                {reservationsLoading && reservations.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="py-10 text-center text-light-outline">
+                      Memuat data reservasi dari server...
+                    </td>
+                  </tr>
+                ) : filtered.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-10 text-center text-light-outline">
                       Tidak ada data reservasi yang cocok.
@@ -145,7 +199,7 @@ export const AdminReservationsPage: React.FC = () => {
                   </tr>
                 ) : (
                   filtered.map((res) => {
-                    const pkg = getPackage(res.packageId);
+                    const pkg = getPackage(res.paket_wisata_id);
                     const isSelected = inspected?.id === res.id;
                     return (
                       <tr
@@ -158,27 +212,33 @@ export const AdminReservationsPage: React.FC = () => {
                         }`}
                       >
                         <td className="py-3.5 px-4 font-mono text-label-md font-bold text-light-primary whitespace-nowrap">
-                          {res.bookingCode}
+                          #{res.id}
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold">{res.touristName}</div>
-                          <div className="text-label-sm text-light-outline">{res.touristPhone}</div>
+                          <div className="font-semibold">
+                            {res.wisatawan?.nama ?? `Wisatawan #${res.wisatawan_id}`}
+                          </div>
+                          <div className="text-label-sm text-light-outline">
+                            {res.wisatawan?.kontak ?? res.wisatawan?.email ?? '-'}
+                          </div>
                         </td>
-                        <td className="py-3.5 px-4 max-w-[220px] truncate">{pkg?.title ?? '-'}</td>
+                        <td className="py-3.5 px-4 max-w-[220px] truncate">
+                          {pkg?.nama_paket ?? '-'}
+                        </td>
                         <td className="py-3.5 px-4 whitespace-nowrap tabular-nums">
-                          {formatDateId(res.visitDate)}
+                          {formatDateId(res.tanggal_kunjungan)}
                         </td>
-                        <td className="py-3.5 px-4 tabular-nums">{res.peopleCount} org</td>
+                        <td className="py-3.5 px-4 tabular-nums">{res.kuantitas} org</td>
                         <td className="py-3.5 px-4 font-bold tabular-nums whitespace-nowrap">
-                          {formatRupiah(res.totalPrice)}
+                          {formatRupiah(res.total)}
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <span
-                            className={`px-2.5 py-0.5 rounded text-label-sm font-bold ${badgeTone(
-                              res.reservationStatus,
+                            className={`px-2.5 py-0.5 rounded text-label-sm font-bold capitalize ${badgeTone(
+                              res.status_reservasi,
                             )}`}
                           >
-                            {res.reservationStatus}
+                            {res.status_reservasi}
                           </span>
                         </td>
                         <td
@@ -192,7 +252,7 @@ export const AdminReservationsPage: React.FC = () => {
                           >
                             Detail
                           </button>
-                          {res.reservationStatus !== 'Cancelled' && (
+                          {res.status_reservasi === 'pending' && (
                             <button
                               type="button"
                               onClick={() => setCancelTarget(res)}
@@ -220,32 +280,29 @@ export const AdminReservationsPage: React.FC = () => {
                   Panel Inspeksi Reservasi
                 </span>
                 <h2 className="text-title-lg font-bold text-light-on-surface font-mono">
-                  {inspected.bookingCode}
+                  Reservasi #{inspected.id}
                 </h2>
               </div>
               <div className="flex flex-wrap gap-2.5">
-                {inspected.reservationStatus === 'Pending' && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      confirmReservationPayment(
-                        inspected.id,
-                        inspected.paymentMethod ?? 'Transfer Bank',
-                      )
-                    }
-                    className="px-4 py-2 rounded-md bg-light-primary text-light-on-primary text-label-md font-semibold"
-                  >
-                    Tandai Lunas (Confirmed)
-                  </button>
-                )}
-                {inspected.reservationStatus !== 'Cancelled' && (
-                  <button
-                    type="button"
-                    onClick={() => setCancelTarget(inspected)}
-                    className="px-4 py-2 rounded-md border border-error/40 text-error hover:bg-error-container/40 text-label-md font-semibold"
-                  >
-                    Batalkan &amp; Kembalikan Kuota
-                  </button>
+                {inspected.status_reservasi === 'pending' && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={processing}
+                      onClick={() => void handleConfirmPayment(inspected)}
+                      className="px-4 py-2 rounded-md bg-light-primary text-light-on-primary text-label-md font-semibold disabled:opacity-50"
+                    >
+                      {processing ? 'Memproses...' : 'Tandai Lunas (Confirmed)'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={processing}
+                      onClick={() => setCancelTarget(inspected)}
+                      className="px-4 py-2 rounded-md border border-error/40 text-error hover:bg-error-container/40 text-label-md font-semibold disabled:opacity-50"
+                    >
+                      Batalkan &amp; Kembalikan Kuota
+                    </button>
+                  </>
                 )}
               </div>
             </div>
@@ -261,19 +318,17 @@ export const AdminReservationsPage: React.FC = () => {
                 </h3>
                 <div>
                   <span className="text-label-sm text-light-outline block">Nama Lengkap</span>
-                  <span className="font-semibold">{inspected.touristName}</span>
+                  <span className="font-semibold">
+                    {inspected.wisatawan?.nama ?? `Wisatawan #${inspected.wisatawan_id}`}
+                  </span>
                 </div>
                 <div>
                   <span className="text-label-sm text-light-outline block">Email</span>
-                  <span>{inspected.touristEmail}</span>
+                  <span>{inspected.wisatawan?.email ?? '-'}</span>
                 </div>
                 <div>
-                  <span className="text-label-sm text-light-outline block">No. Telepon</span>
-                  <span>{inspected.touristPhone}</span>
-                </div>
-                <div>
-                  <span className="text-label-sm text-light-outline block">Catatan</span>
-                  <span>{inspected.notes ?? '-'}</span>
+                  <span className="text-label-sm text-light-outline block">Kontak</span>
+                  <span>{inspected.wisatawan?.kontak ?? '-'}</span>
                 </div>
               </div>
 
@@ -288,25 +343,25 @@ export const AdminReservationsPage: React.FC = () => {
                 <div>
                   <span className="text-label-sm text-light-outline block">Paket Wisata</span>
                   <span className="font-semibold">
-                    {getPackage(inspected.packageId)?.title ?? '-'}
+                    {getPackage(inspected.paket_wisata_id)?.nama_paket ?? '-'}
                   </span>
                 </div>
                 <div>
                   <span className="text-label-sm text-light-outline block">Tanggal Kunjungan</span>
-                  <span>{formatDateId(inspected.visitDate)}</span>
+                  <span>{formatDateId(inspected.tanggal_kunjungan)}</span>
                 </div>
                 <div>
                   <span className="text-label-sm text-light-outline block">Jumlah Peserta</span>
-                  <span className="tabular-nums font-semibold">{inspected.peopleCount} orang</span>
+                  <span className="tabular-nums font-semibold">{inspected.kuantitas} orang</span>
                 </div>
                 <div>
                   <span className="text-label-sm text-light-outline block">Status Reservasi</span>
                   <span
-                    className={`inline-block mt-0.5 px-2.5 py-0.5 rounded text-label-sm font-bold ${badgeTone(
-                      inspected.reservationStatus,
+                    className={`inline-block mt-0.5 px-2.5 py-0.5 rounded text-label-sm font-bold capitalize ${badgeTone(
+                      inspected.status_reservasi,
                     )}`}
                   >
-                    {inspected.reservationStatus}
+                    {inspected.status_reservasi}
                   </span>
                 </div>
               </div>
@@ -321,21 +376,23 @@ export const AdminReservationsPage: React.FC = () => {
                 </h3>
                 <div>
                   <span className="text-label-sm text-light-outline block">Status Pembayaran</span>
-                  <span className="font-semibold">{inspected.paymentStatus}</span>
+                  <span className="font-semibold">{paymentStatusLabel(inspected)}</span>
                 </div>
                 <div>
                   <span className="text-label-sm text-light-outline block">Metode</span>
-                  <span>{inspected.paymentMethod ?? 'Belum dipilih'}</span>
+                  <span>{inspected.pembayaran_simulasi?.metode_simulasi ?? 'Belum dipilih'}</span>
                 </div>
                 <div>
                   <span className="text-label-sm text-light-outline block">Total Nominal</span>
                   <span className="text-title-md font-extrabold text-light-primary tabular-nums">
-                    {formatRupiah(inspected.totalPrice)}
+                    {formatRupiah(inspected.pembayaran_simulasi?.nominal ?? inspected.total)}
                   </span>
                 </div>
                 <div>
                   <span className="text-label-sm text-light-outline block">Waktu Bayar</span>
-                  <span>{formatDateTimeId(inspected.paidAt)}</span>
+                  <span>
+                    {formatDateTimeId(inspected.pembayaran_simulasi?.waktu_bayar ?? undefined)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -349,27 +406,29 @@ export const AdminReservationsPage: React.FC = () => {
           <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant max-w-md w-full p-6 space-y-4 shadow-2xl">
             <h3 className="text-title-lg font-bold">Batalkan Reservasi?</h3>
             <p className="text-body-md text-light-on-surface-variant">
-              Membatalkan reservasi <strong>{cancelTarget.bookingCode}</strong> milik{' '}
-              <strong>{cancelTarget.touristName}</strong> akan secara otomatis mengembalikan{' '}
-              <strong>{cancelTarget.peopleCount} kursi</strong> ke sisa kuota paket wisata.
+              Membatalkan reservasi <strong>#{cancelTarget.id}</strong> milik{' '}
+              <strong>
+                {cancelTarget.wisatawan?.nama ?? `Wisatawan #${cancelTarget.wisatawan_id}`}
+              </strong>{' '}
+              akan secara otomatis mengembalikan <strong>{cancelTarget.kuantitas} kursi</strong> ke
+              sisa kuota paket wisata.
             </p>
             <div className="flex justify-end gap-3">
               <button
                 type="button"
+                disabled={processing}
                 onClick={() => setCancelTarget(null)}
-                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold"
+                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
               >
                 Kembali
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  cancelReservation(cancelTarget.id);
-                  setCancelTarget(null);
-                }}
-                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold"
+                disabled={processing}
+                onClick={() => void handleCancelConfirm()}
+                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold disabled:opacity-50"
               >
-                Batalkan &amp; Pulihkan Kuota
+                {processing ? 'Membatalkan...' : 'Batalkan & Pulihkan Kuota'}
               </button>
             </div>
           </div>

@@ -2,13 +2,20 @@ import React, { useMemo, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { SafeImage } from '../../components/SafeImage';
 import { useApp } from '../../context/AppContext';
-import { IMAGES } from '../../data/seedData';
-import { Destination, DestinationPhoto } from '../../types';
+import { Destination } from '../../types';
 import { formatRupiah } from '../../utils/formatters';
+
+type FormPhotoItem =
+  | { kind: 'existing'; id: string; url_foto: string; keterangan: string }
+  | { kind: 'file'; key: string; file: File; previewUrl: string; keterangan: string; sizeLabel: string }
+  | { kind: 'url'; key: string; url_foto: string; keterangan: string };
 
 export const AdminDestinationsPage: React.FC = () => {
   const {
     destinations,
+    destinationsLoading,
+    destinationsError,
+    refreshDestinations,
     cities,
     categories,
     facilities,
@@ -28,21 +35,25 @@ export const AdminDestinationsPage: React.FC = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Destination | null>(null);
 
-  // Form state
-  const [name, setName] = useState('');
-  const [cityId, setCityId] = useState(cities[0]?.id ?? '');
-  const [categoryId, setCategoryId] = useState(categories[0]?.id ?? '');
-  const [htm, setHtm] = useState('50000');
-  const [rating, setRating] = useState('4.8');
-  const [address, setAddress] = useState('');
-  const [openHours, setOpenHours] = useState('07:00 – 17:00 WIB');
-  const [mapsUrl, setMapsUrl] = useState('https://maps.google.com');
-  const [description, setDescription] = useState('');
-  const [featured, setFeatured] = useState(true);
+  // Form state (hanya kolom yang ada di tabel tempat_wisata, foto_tempat_wisata, tempat_wisata_fasilitas)
+  const [nama, setNama] = useState('');
+  const [kotaId, setKotaId] = useState(cities[0]?.id ?? '');
+  const [kategoriId, setKategoriId] = useState(categories[0]?.id ?? '');
+  const [htm, setHtm] = useState('0');
+  const [rating, setRating] = useState('');
+  const [alamat, setAlamat] = useState('');
+  const [linkGmaps, setLinkGmaps] = useState('');
+  const [deskripsi, setDeskripsi] = useState('');
   const [selectedFacilities, setSelectedFacilities] = useState<string[]>([]);
-  const [photos, setPhotos] = useState<DestinationPhoto[]>([]);
+  const [photos, setPhotos] = useState<FormPhotoItem[]>([]);
+  const [deletedFotoIds, setDeletedFotoIds] = useState<string[]>([]);
+  const [newPhotoUrl, setNewPhotoUrl] = useState('');
+  const [newPhotoCaption, setNewPhotoCaption] = useState('');
   const [isDragging, setIsDragging] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
   const formatBytesLabel = (bytes: number) => {
     if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -52,41 +63,46 @@ export const AdminDestinationsPage: React.FC = () => {
   const openCreateForm = () => {
     setEditing(null);
     setIsCreating(true);
-    setName('');
-    setCityId(cities[0]?.id ?? '');
-    setCategoryId(categories[0]?.id ?? '');
-    setHtm('50000');
-    setRating('4.8');
-    setAddress('');
-    setOpenHours('07:00 – 17:00 WIB');
-    setMapsUrl('https://maps.google.com');
-    setDescription('');
-    setFeatured(true);
+    setNama('');
+    setKotaId(cities[0]?.id ?? '');
+    setKategoriId(categories[0]?.id ?? '');
+    setHtm('0');
+    setRating('');
+    setAlamat('');
+    setLinkGmaps('');
+    setDeskripsi('');
     setSelectedFacilities([]);
     setPhotos([]);
+    setDeletedFotoIds([]);
+    setNewPhotoUrl('');
+    setNewPhotoCaption('');
     setFormError('');
+    setFieldErrors({});
   };
 
   const populateFromDest = (dest: Destination) => {
-    setName(dest.name);
-    setCityId(dest.cityId);
-    setCategoryId(dest.categoryId);
+    setNama(dest.nama);
+    setKotaId(dest.kota_id);
+    setKategoriId(dest.kategori_id);
     setHtm(String(dest.htm));
-    setRating(String(dest.rating));
-    setAddress(dest.address);
-    setOpenHours(dest.openHours);
-    setMapsUrl(dest.mapsUrl);
-    setDescription(dest.description);
-    setFeatured(Boolean(dest.featured));
-    setSelectedFacilities([...dest.facilityIds]);
+    setRating(dest.rating !== null ? String(dest.rating) : '');
+    setAlamat(dest.alamat);
+    setLinkGmaps(dest.link_gmaps ?? '');
+    setDeskripsi(dest.deskripsi ?? '');
+    setSelectedFacilities([...(dest.fasilitas_ids ?? [])]);
     setPhotos(
-      dest.photos.map((p, idx) => ({
-        ...p,
-        fileName: p.fileName ?? `foto_destinasi_${idx + 1}.jpg`,
-        fileSizeLabel: p.fileSizeLabel ?? '1.2 MB',
+      (dest.foto ?? []).map((p) => ({
+        kind: 'existing',
+        id: p.id,
+        url_foto: p.url_foto,
+        keterangan: p.keterangan ?? '',
       })),
     );
+    setDeletedFotoIds([]);
+    setNewPhotoUrl('');
+    setNewPhotoCaption('');
     setFormError('');
+    setFieldErrors({});
   };
 
   const openEditForm = (dest: Destination) => {
@@ -117,22 +133,18 @@ export const AdminDestinationsPage: React.FC = () => {
         setFormError(`Ukuran file ${file.name} melebihi batas maksimal 2MB.`);
         return;
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          setPhotos((prev) => [
-            ...prev,
-            {
-              id: `ph-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-              url: reader.result as string,
-              caption: file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '),
-              fileName: file.name,
-              fileSizeLabel: formatBytesLabel(file.size),
-            },
-          ]);
-        }
-      };
-      reader.readAsDataURL(file);
+      const previewUrl = URL.createObjectURL(file);
+      setPhotos((prev) => [
+        ...prev,
+        {
+          kind: 'file',
+          key: `file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          file,
+          previewUrl,
+          keterangan: file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '),
+          sizeLabel: formatBytesLabel(file.size),
+        },
+      ]);
     });
   };
 
@@ -147,43 +159,107 @@ export const AdminDestinationsPage: React.FC = () => {
     processFiles(e.dataTransfer.files);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleAddPhotoUrl = () => {
+    const trimmed = newPhotoUrl.trim();
+    if (!trimmed) return;
+    setPhotos((prev) => [
+      ...prev,
+      {
+        kind: 'url',
+        key: `url-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        url_foto: trimmed,
+        keterangan: newPhotoCaption.trim(),
+      },
+    ]);
+    setNewPhotoUrl('');
+    setNewPhotoCaption('');
+  };
+
+  const handleRemovePhoto = (idx: number) => {
+    const item = photos[idx];
+    if (!item) return;
+    if (item.kind === 'existing') {
+      setDeletedFotoIds((prev) => [...prev, item.id]);
+    } else if (item.kind === 'file') {
+      URL.revokeObjectURL(item.previewUrl);
+    }
+    setPhotos((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !address.trim() || !description.trim()) {
-      setFormError('Nama destinasi, alamat lengkap, dan deskripsi wajib diisi.');
+    setFormError('');
+    setFieldErrors({});
+
+    if (!nama.trim() || !alamat.trim() || !kotaId || !kategoriId) {
+      setFormError('Nama tempat wisata, kota, kategori, dan alamat wajib diisi.');
       return;
     }
-    saveDestination({
-      id: editing?.id,
-      name: name.trim(),
-      cityId,
-      categoryId,
-      htm: Math.max(0, Number(htm) || 0),
-      rating: Math.min(5, Math.max(0, Number(rating) || 4.8)),
-      reviewCount: editing?.reviewCount ?? 120,
-      address: address.trim(),
-      openHours: openHours.trim(),
-      mapsUrl: mapsUrl.trim() || 'https://maps.google.com',
-      description: description.trim(),
-      facilityIds: selectedFacilities,
-      photos:
-        photos.length > 0
-          ? photos
-          : [{ id: `ph-${Date.now()}`, url: IMAGES.labuanBajo, caption: name.trim() }],
-      featured,
-    });
-    setIsCreating(false);
-    setEditing(null);
+
+    const parsedRating = rating.trim() === '' ? null : Number(rating);
+
+    const existingFoto = photos
+      .filter((p): p is Extract<FormPhotoItem, { kind: 'existing' }> => p.kind === 'existing')
+      .map((p) => ({ id: p.id, keterangan: p.keterangan.trim() || null }));
+
+    const newFotoFiles = photos
+      .filter((p): p is Extract<FormPhotoItem, { kind: 'file' }> => p.kind === 'file')
+      .map((p) => ({ file: p.file, keterangan: p.keterangan.trim() }));
+
+    const newFotoUrls = photos
+      .filter((p): p is Extract<FormPhotoItem, { kind: 'url' }> => p.kind === 'url')
+      .map((p) => ({ url_foto: p.url_foto, keterangan: p.keterangan.trim() || null }));
+
+    setSubmitting(true);
+    try {
+      const result = await saveDestination({
+        id: editing?.id,
+        kota_id: kotaId,
+        kategori_id: kategoriId,
+        nama: nama.trim(),
+        alamat: alamat.trim(),
+        link_gmaps: linkGmaps.trim() || null,
+        deskripsi: deskripsi.trim() || null,
+        htm: Math.max(0, Number(htm) || 0),
+        rating: parsedRating !== null && !Number.isNaN(parsedRating) ? parsedRating : null,
+        fasilitas_ids: selectedFacilities,
+        existing_foto: existingFoto,
+        deleted_foto_ids: deletedFotoIds,
+        new_foto_files: newFotoFiles,
+        new_foto_urls: newFotoUrls,
+      });
+
+      if (result.ok) {
+        setIsCreating(false);
+        setEditing(null);
+      } else {
+        setFormError(result.error ?? 'Gagal menyimpan data tempat wisata.');
+        setFieldErrors(result.fieldErrors ?? {});
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await deleteDestination(deleteTarget.id);
+    } finally {
+      setDeleting(false);
+      setDeleteTarget(null);
+    }
   };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return destinations.filter((d) => {
-      if (q && !d.name.toLowerCase().includes(q) && !d.address.toLowerCase().includes(q)) {
+      if (q && !d.nama.toLowerCase().includes(q) && !d.alamat.toLowerCase().includes(q)) {
         return false;
       }
-      if (cityFilter && d.cityId !== cityFilter) return false;
-      if (catFilter && d.categoryId !== catFilter) return false;
+      if (cityFilter && d.kota_id !== cityFilter) return false;
+      if (catFilter && d.kategori_id !== catFilter) return false;
       return true;
     });
   }, [destinations, search, cityFilter, catFilter]);
@@ -202,67 +278,66 @@ export const AdminDestinationsPage: React.FC = () => {
           <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-light-outline-variant">
             <div>
               <h2 className="text-title-lg font-bold text-light-on-surface">
-                {editing ? `Edit Destinasi: ${editing.name}` : 'Tambah Destinasi Wisata Baru'}
+                {editing ? `Edit Destinasi: ${editing.nama}` : 'Tambah Destinasi Wisata Baru'}
               </h2>
               <p className="text-body-md text-light-outline mt-0.5">
-                Lengkapi informasi destinasi, fasilitas, serta galeri foto resmi
+                Lengkapi informasi destinasi sesuai struktur database, fasilitas, serta galeri foto
               </p>
             </div>
-            <div className="flex items-center gap-2.5">
-              <span
-                className={`px-3 py-1 rounded-full text-label-sm font-semibold ${
-                  editing
-                    ? 'bg-warning-container text-on-warning-container'
-                    : 'bg-light-primary-container text-light-on-primary-container'
-                }`}
-              >
-                {editing ? 'Mode Edit' : 'Mode Tambah'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsCreating(false)}
-                className="px-3.5 py-1.5 rounded-md border border-light-outline-variant hover:bg-light-surface-container-low text-label-md font-semibold text-light-on-surface"
-              >
-                Kembali ke Daftar
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setIsCreating(false);
+                setEditing(null);
+              }}
+              className="px-3.5 py-2 rounded-md border border-light-outline-variant hover:bg-light-surface-container-low text-label-md font-semibold text-light-on-surface-variant inline-flex items-center gap-1.5 transition-colors"
+            >
+              <span className="material-symbols-outlined text-[17px]">arrow_back</span>
+              <span>Kembali ke Daftar</span>
+            </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {formError && (
-              <div className="p-3 rounded-md bg-error-container text-on-error-container text-body-md flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
-                <span>{formError}</span>
-              </div>
-            )}
+          {formError && (
+            <div className="p-3.5 rounded-lg bg-error-container text-on-error-container text-body-md font-medium">
+              {formError}
+            </div>
+          )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="md:col-span-2">
                 <label className="block text-label-md font-semibold text-light-on-surface mb-1.5">
                   Nama Destinasi *
                 </label>
                 <input
                   type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Contoh: Taman Nasional Komodo"
+                  required
+                  maxLength={255}
+                  value={nama}
+                  onChange={(e) => setNama(e.target.value)}
+                  placeholder="Contoh: Kawah Putih Ciwidey"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-light-outline-variant text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
                 />
+                {fieldErrors.nama?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.nama[0]}</p>
+                )}
               </div>
 
               <div>
                 <label className="block text-label-md font-semibold text-light-on-surface mb-1.5">
-                  Kota / Kabupaten *
+                  Kota *
                 </label>
                 <div className="relative">
                   <select
-                    value={cityId}
-                    onChange={(e) => setCityId(e.target.value)}
+                    required
+                    value={kotaId}
+                    onChange={(e) => setKotaId(e.target.value)}
                     className="w-full px-3.5 py-2.5 pr-9 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface appearance-none focus:outline-none focus:ring-2 focus:ring-light-primary"
                   >
+                    <option value="">Pilih Kota</option>
                     {cities.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.name}
+                        {c.nama_kota}
                       </option>
                     ))}
                   </select>
@@ -270,6 +345,9 @@ export const AdminDestinationsPage: React.FC = () => {
                     expand_more
                   </span>
                 </div>
+                {fieldErrors.kota_id?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.kota_id[0]}</p>
+                )}
               </div>
 
               <div>
@@ -278,13 +356,15 @@ export const AdminDestinationsPage: React.FC = () => {
                 </label>
                 <div className="relative">
                   <select
-                    value={categoryId}
-                    onChange={(e) => setCategoryId(e.target.value)}
+                    required
+                    value={kategoriId}
+                    onChange={(e) => setKategoriId(e.target.value)}
                     className="w-full px-3.5 py-2.5 pr-9 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface appearance-none focus:outline-none focus:ring-2 focus:ring-light-primary"
                   >
+                    <option value="">Pilih Kategori</option>
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
-                        {cat.name}
+                        {cat.nama_kategori}
                       </option>
                     ))}
                   </select>
@@ -292,6 +372,9 @@ export const AdminDestinationsPage: React.FC = () => {
                     expand_more
                   </span>
                 </div>
+                {fieldErrors.kategori_id?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.kategori_id[0]}</p>
+                )}
               </div>
 
               <div>
@@ -300,24 +383,31 @@ export const AdminDestinationsPage: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Pulau Komodo, Kec. Komodo, Kab. Manggarai Barat, NTT"
+                  required
+                  value={alamat}
+                  onChange={(e) => setAlamat(e.target.value)}
+                  placeholder="Jl. Raya Soreang - Ciwidey Km. 25, Bandung"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-light-outline-variant text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
                 />
+                {fieldErrors.alamat?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.alamat[0]}</p>
+                )}
               </div>
 
               <div>
                 <label className="block text-label-md font-semibold text-light-on-surface mb-1.5">
-                  Link Google Maps *
+                  Link Google Maps (Opsional)
                 </label>
                 <input
                   type="url"
-                  value={mapsUrl}
-                  onChange={(e) => setMapsUrl(e.target.value)}
+                  value={linkGmaps}
+                  onChange={(e) => setLinkGmaps(e.target.value)}
                   placeholder="https://maps.google.com/?q=..."
                   className="w-full px-3.5 py-2.5 rounded-lg border border-light-outline-variant text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
                 />
+                {fieldErrors.link_gmaps?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.link_gmaps[0]}</p>
+                )}
               </div>
 
               <div>
@@ -330,17 +420,21 @@ export const AdminDestinationsPage: React.FC = () => {
                   </span>
                   <input
                     type="number"
+                    required
                     min={0}
                     value={htm}
                     onChange={(e) => setHtm(e.target.value)}
                     className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-light-outline-variant text-body-md text-light-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-light-primary"
                   />
                 </div>
+                {fieldErrors.htm?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.htm[0]}</p>
+                )}
               </div>
 
               <div>
                 <label className="block text-label-md font-semibold text-light-on-surface mb-1.5">
-                  Rating (0.0 – 5.0) *
+                  Rating (0.0 – 5.0, Opsional)
                 </label>
                 <input
                   type="number"
@@ -349,21 +443,28 @@ export const AdminDestinationsPage: React.FC = () => {
                   max="5"
                   value={rating}
                   onChange={(e) => setRating(e.target.value)}
+                  placeholder="Contoh: 4.7"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-light-outline-variant text-body-md text-light-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-light-primary"
                 />
+                {fieldErrors.rating?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.rating[0]}</p>
+                )}
               </div>
 
               <div className="md:col-span-2">
                 <label className="block text-label-md font-semibold text-light-on-surface mb-1.5">
-                  Deskripsi Destinasi *
+                  Deskripsi Destinasi (Opsional)
                 </label>
                 <textarea
                   rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  value={deskripsi}
+                  onChange={(e) => setDeskripsi(e.target.value)}
                   placeholder="Tuliskan deskripsi lengkap destinasi wisata..."
                   className="w-full px-3.5 py-2.5 rounded-lg border border-light-outline-variant text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
                 />
+                {fieldErrors.deskripsi?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.deskripsi[0]}</p>
+                )}
               </div>
             </div>
 
@@ -399,7 +500,7 @@ export const AdminDestinationsPage: React.FC = () => {
                           </span>
                         )}
                       </span>
-                      <span className="truncate">{fac.name}</span>
+                      <span className="truncate">{fac.nama_fasilitas}</span>
                     </button>
                   );
                 })}
@@ -410,10 +511,10 @@ export const AdminDestinationsPage: React.FC = () => {
             <div className="space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-label-md font-semibold text-light-on-surface">
-                  Galeri Foto Destinasi
+                  Galeri Foto Destinasi (foto_tempat_wisata)
                 </h3>
                 <span className="text-label-sm text-light-outline">
-                  Format JPG/PNG/WEBP, maks. 2MB per foto
+                  Format JPG/PNG/WEBP, maks. 2MB per foto atau masukkan URL gambar
                 </span>
               </div>
 
@@ -448,82 +549,107 @@ export const AdminDestinationsPage: React.FC = () => {
                 />
               </label>
 
+              {/* Tambah Foto via URL */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+                <input
+                  type="url"
+                  value={newPhotoUrl}
+                  onChange={(e) => setNewPhotoUrl(e.target.value)}
+                  placeholder="Atau tempel URL foto (https://...)"
+                  className="md:col-span-6 px-3.5 py-2 rounded-lg border border-light-outline-variant text-body-md text-light-on-surface"
+                />
+                <input
+                  type="text"
+                  value={newPhotoCaption}
+                  onChange={(e) => setNewPhotoCaption(e.target.value)}
+                  placeholder="Keterangan foto (opsional)"
+                  className="md:col-span-4 px-3.5 py-2 rounded-lg border border-light-outline-variant text-body-md text-light-on-surface"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddPhotoUrl}
+                  className="md:col-span-2 px-3.5 py-2 rounded-lg border border-light-primary text-light-primary hover:bg-light-primary-container/40 text-label-md font-semibold transition-colors"
+                >
+                  + Tambah URL
+                </button>
+              </div>
+
               {photos.length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {photos.map((photo, idx) => (
-                    <div
-                      key={photo.id}
-                      className="flex items-start gap-3.5 p-3.5 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest"
-                    >
-                      <div className="w-28 h-20 rounded-lg overflow-hidden bg-light-surface-container-low border border-light-outline-variant/60 shrink-0">
-                        <SafeImage
-                          src={photo.url}
-                          alt={photo.caption}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1 space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-label-md font-mono text-light-on-surface-variant truncate">
-                            {photo.fileName ?? `foto_${idx + 1}.jpg`} ({photo.fileSizeLabel ?? '1.2 MB'})
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setPhotos((prev) => prev.filter((p) => p.id !== photo.id))
-                            }
-                            className="text-error hover:bg-error-container/50 rounded p-0.5 shrink-0 transition-colors"
-                            aria-label="Hapus foto"
-                          >
-                            <span className="material-symbols-outlined text-[16px]">close</span>
-                          </button>
+                  {photos.map((photo, idx) => {
+                    const key = photo.kind === 'existing' ? `ex-${photo.id}` : photo.key;
+                    const previewSrc =
+                      photo.kind === 'file' ? photo.previewUrl : photo.url_foto;
+                    const label =
+                      photo.kind === 'file'
+                        ? `${photo.file.name} (${photo.sizeLabel})`
+                        : photo.kind === 'existing'
+                          ? `Foto #${photo.id}`
+                          : 'Foto URL baru';
+
+                    return (
+                      <div
+                        key={key}
+                        className="flex items-start gap-3.5 p-3.5 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest"
+                      >
+                        <div className="w-28 h-20 rounded-lg overflow-hidden bg-light-surface-container-low border border-light-outline-variant/60 shrink-0">
+                          <SafeImage
+                            src={previewSrc}
+                            alt={photo.keterangan || nama || 'Foto destinasi'}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-                        <input
-                          type="text"
-                          value={photo.caption}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setPhotos((prev) =>
-                              prev.map((p, i) => (i === idx ? { ...p, caption: val } : p)),
-                            );
-                          }}
-                          placeholder="Keterangan / caption foto..."
-                          className="w-full px-3 py-1.5 rounded-md border border-light-outline-variant text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
-                        />
+                        <div className="min-w-0 flex-1 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-label-md font-mono text-light-on-surface-variant truncate">
+                              {label}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePhoto(idx)}
+                              className="text-error hover:bg-error-container/50 rounded p-0.5 shrink-0 transition-colors"
+                              aria-label="Hapus foto"
+                            >
+                              <span className="material-symbols-outlined text-[16px]">close</span>
+                            </button>
+                          </div>
+                          <input
+                            type="text"
+                            value={photo.keterangan}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setPhotos((prev) =>
+                                prev.map((p, i) => (i === idx ? { ...p, keterangan: val } : p)),
+                              );
+                            }}
+                            placeholder="Keterangan foto (opsional)..."
+                            className="w-full px-3 py-1.5 rounded-md border border-light-outline-variant text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
+                          />
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-light-outline-variant">
-              <label className="flex items-center gap-2 text-body-md font-medium text-light-on-surface-variant cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={featured}
-                  onChange={(e) => setFeatured(e.target.checked)}
-                  className="rounded border-light-outline-variant text-light-primary focus:ring-light-primary"
-                />
-                <span>Tampilkan di Destinasi Unggulan Beranda</span>
-              </label>
-
-              <div className="flex items-center gap-3 ml-auto">
-                <button
-                  type="button"
-                  onClick={handleResetForm}
-                  className="px-4 py-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-lg font-semibold text-light-on-surface transition-colors"
-                >
-                  Reset Formulir
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-md bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-semibold inline-flex items-center gap-2 transition-colors"
-                >
-                  <span className="material-symbols-outlined text-[18px]">check_circle</span>
-                  <span>Simpan Destinasi</span>
-                </button>
-              </div>
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-light-outline-variant">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={handleResetForm}
+                className="px-4 py-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-lg font-semibold text-light-on-surface transition-colors disabled:opacity-50"
+              >
+                Reset Formulir
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="px-5 py-2.5 rounded-md bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-semibold inline-flex items-center gap-2 transition-colors disabled:opacity-50"
+              >
+                <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                <span>{submitting ? 'Menyimpan...' : 'Simpan Destinasi'}</span>
+              </button>
             </div>
           </form>
         </div>
@@ -539,8 +665,8 @@ export const AdminDestinationsPage: React.FC = () => {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Cari nama destinasi..."
-                className="px-3.5 py-2 rounded-md border border-light-outline-variant text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary"
+                placeholder="Cari nama atau alamat destinasi..."
+                className="px-3.5 py-2 rounded-md border border-light-outline-variant text-body-md"
               />
               <select
                 value={cityFilter}
@@ -553,7 +679,7 @@ export const AdminDestinationsPage: React.FC = () => {
                 <option value="">Semua Kota</option>
                 {cities.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name}
+                    {c.nama_kota}
                   </option>
                 ))}
               </select>
@@ -568,7 +694,7 @@ export const AdminDestinationsPage: React.FC = () => {
                 <option value="">Semua Kategori</option>
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
-                    {cat.name}
+                    {cat.nama_kategori}
                   </option>
                 ))}
               </select>
@@ -582,6 +708,19 @@ export const AdminDestinationsPage: React.FC = () => {
               <span>Tambah Destinasi</span>
             </button>
           </div>
+
+          {destinationsError && (
+            <div className="p-3.5 rounded-lg bg-error-container/70 text-on-error-container text-body-md flex items-center justify-between gap-3">
+              <span>{destinationsError}</span>
+              <button
+                type="button"
+                onClick={() => void refreshDestinations()}
+                className="px-3 py-1 rounded-md bg-error text-on-error text-label-md font-semibold whitespace-nowrap"
+              >
+                Muat Ulang
+              </button>
+            </div>
+          )}
 
           {/* Table */}
           <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden">
@@ -599,7 +738,13 @@ export const AdminDestinationsPage: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-light-outline-variant text-body-md">
-                  {paginated.length === 0 ? (
+                  {destinationsLoading && destinations.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-10 text-center text-light-outline">
+                        Memuat data tempat wisata dari server...
+                      </td>
+                    </tr>
+                  ) : paginated.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-10 text-center text-light-outline">
                         Tidak ada destinasi yang sesuai filter.
@@ -607,29 +752,32 @@ export const AdminDestinationsPage: React.FC = () => {
                     </tr>
                   ) : (
                     paginated.map((dest) => {
-                      const city = getCity(dest.cityId);
-                      const cat = getCategory(dest.categoryId);
+                      const city = getCity(dest.kota_id);
+                      const cat = getCategory(dest.kategori_id);
                       return (
                         <tr key={dest.id} className="hover:bg-light-surface-container-low/40">
                           <td className="py-3 px-4">
                             <div className="w-16 h-11 rounded overflow-hidden border border-light-outline-variant">
                               <SafeImage
-                                src={dest.photos[0]?.url}
-                                alt={dest.name}
+                                src={dest.foto[0]?.url_foto}
+                                alt={dest.nama}
                                 className="w-full h-full object-cover"
                               />
                             </div>
                           </td>
                           <td className="py-3 px-4">
-                            <div className="font-semibold text-light-on-surface">{dest.name}</div>
+                            <div className="font-semibold text-light-on-surface">{dest.nama}</div>
                             <div className="text-label-sm text-light-outline">
-                              {dest.photos.length} foto • {dest.facilityIds.length} fasilitas
+                              {(dest.foto ?? []).length} foto • {(dest.fasilitas_ids ?? []).length}{' '}
+                              fasilitas
                             </div>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">{city?.name}</td>
+                          <td className="py-3 px-4 whitespace-nowrap">
+                            {city?.nama_kota ?? '-'}
+                          </td>
                           <td className="py-3 px-4 whitespace-nowrap">
                             <span className="px-2.5 py-0.5 rounded bg-light-primary-container text-light-on-primary-container text-label-sm font-semibold">
-                              {cat?.name}
+                              {cat?.nama_kategori ?? '-'}
                             </span>
                           </td>
                           <td className="py-3 px-4 font-bold text-light-primary tabular-nums whitespace-nowrap">
@@ -640,7 +788,7 @@ export const AdminDestinationsPage: React.FC = () => {
                               <span className="material-symbols-outlined text-[16px] text-light-secondary filled">
                                 star
                               </span>
-                              {dest.rating.toFixed(1)}
+                              {dest.rating !== null ? dest.rating.toFixed(1) : '-'}
                             </span>
                           </td>
                           <td className="py-3 px-4 text-right whitespace-nowrap space-x-2">
@@ -703,26 +851,25 @@ export const AdminDestinationsPage: React.FC = () => {
               Hapus Destinasi Wisata?
             </h3>
             <p className="text-body-md text-light-on-surface-variant">
-              Destinasi <strong>{deleteTarget.name}</strong> akan dihapus permanen jika tidak sedang
+              Destinasi <strong>{deleteTarget.nama}</strong> akan dihapus permanen jika tidak sedang
               digunakan dalam rute paket wisata aktif.
             </p>
             <div className="flex justify-end gap-3">
               <button
                 type="button"
+                disabled={deleting}
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold"
+                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
               >
                 Batal
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  deleteDestination(deleteTarget.id);
-                  setDeleteTarget(null);
-                }}
-                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold"
+                disabled={deleting}
+                onClick={() => void handleConfirmDelete()}
+                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold disabled:opacity-50"
               >
-                Hapus
+                {deleting ? 'Menghapus...' : 'Hapus'}
               </button>
             </div>
           </div>

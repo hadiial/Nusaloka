@@ -7,7 +7,7 @@ import { IMAGES } from '../../data/seedData';
 import {
   formatDateRangeId,
   formatRupiah,
-  formatShortDuration,
+  formatShortDurationFromDates,
 } from '../../utils/formatters';
 
 export const HomePage: React.FC = () => {
@@ -19,6 +19,7 @@ export const HomePage: React.FC = () => {
     getCity,
     getCategory,
     getGuide,
+    getDestination,
     navigate,
     setCatalogPreset,
   } = useApp();
@@ -42,7 +43,9 @@ export const HomePage: React.FC = () => {
     navigate({ name: 'destinations' });
   };
 
-  const featuredDestinations = destinations.filter((d) => d.featured).slice(0, 6);
+  const featuredDestinations = [...destinations]
+    .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+    .slice(0, 6);
   const latestPackages = packages.slice(0, 3);
 
   return (
@@ -114,7 +117,7 @@ export const HomePage: React.FC = () => {
                   <option value="">Semua Kota</option>
                   {cities.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name}
+                      {c.nama_kota}
                     </option>
                   ))}
                 </select>
@@ -140,7 +143,7 @@ export const HomePage: React.FC = () => {
                   <option value="">Semua</option>
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
-                      {cat.name}
+                      {cat.nama_kategori}
                     </option>
                   ))}
                 </select>
@@ -172,10 +175,10 @@ export const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {categories.slice(0, 4).map((cat, idx) => {
               const catDestIds = new Set(
-                destinations.filter((d) => d.categoryId === cat.id).map((d) => d.id),
+                destinations.filter((d) => d.kategori_id === cat.id).map((d) => d.id),
               );
               const pkgCount = packages.filter((p) =>
-                p.itinerary.some((stop) => catDestIds.has(stop.destinationId)),
+                (p.destinasi ?? []).some((stop) => catDestIds.has(stop.tempat_wisata_id)),
               ).length;
               const fallbackCount = pkgCount > 0 ? pkgCount : catDestIds.size;
 
@@ -197,11 +200,11 @@ export const HomePage: React.FC = () => {
                   <div
                     className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${tone}`}
                   >
-                    <span className="material-symbols-outlined text-[24px]">{cat.icon}</span>
+                    <span className="material-symbols-outlined text-[24px]">explore</span>
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-title-md text-light-on-surface font-bold truncate group-hover:text-light-primary transition-colors">
-                      {cat.name}
+                      {cat.nama_kategori}
                     </h3>
                     <p className="text-body-md text-light-on-surface-variant tabular-nums">
                       {fallbackCount} Paket Tur
@@ -238,9 +241,9 @@ export const HomePage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {featuredDestinations.map((dest) => {
-              const city = getCity(dest.cityId);
-              const cat = getCategory(dest.categoryId);
-              const cover = dest.photos[0]?.url;
+              const city = getCity(dest.kota_id);
+              const cat = getCategory(dest.kategori_id);
+              const cover = (dest.foto ?? [])[0]?.url_foto;
 
               return (
                 <article
@@ -250,12 +253,12 @@ export const HomePage: React.FC = () => {
                   <div className="relative aspect-[16/10] overflow-hidden bg-light-surface-container-low">
                     <SafeImage
                       src={cover}
-                      alt={dest.name}
+                      alt={dest.nama}
                       className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute top-3 left-3">
                       <span className="px-2.5 py-1 rounded-md bg-light-surface-container-lowest/95 text-light-on-surface text-label-md font-semibold shadow-xs">
-                        {cat?.name ?? 'Wisata'}
+                        {cat?.nama_kategori ?? 'Wisata'}
                       </span>
                     </div>
                     <div className="absolute top-3 right-3">
@@ -263,7 +266,7 @@ export const HomePage: React.FC = () => {
                         <span className="material-symbols-outlined text-[15px] text-light-secondary filled">
                           star
                         </span>
-                        {dest.rating.toFixed(1)}
+                        {dest.rating !== null ? dest.rating.toFixed(1) : '-'}
                       </span>
                     </div>
                   </div>
@@ -274,15 +277,13 @@ export const HomePage: React.FC = () => {
                         <span className="material-symbols-outlined text-[16px] text-light-primary">
                           location_on
                         </span>
-                        <span>
-                          {city?.name}, {city?.province}
-                        </span>
+                        <span>{city?.nama_kota ?? 'Nusantara'}</span>
                       </div>
                       <h3 className="text-title-lg text-light-on-surface font-bold line-clamp-1">
-                        {dest.name}
+                        {dest.nama}
                       </h3>
                       <p className="text-body-md text-light-on-surface-variant mt-1.5 line-clamp-2">
-                        {dest.description}
+                        {dest.deskripsi ?? dest.alamat}
                       </p>
                     </div>
 
@@ -324,18 +325,24 @@ export const HomePage: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {latestPackages.map((pkg) => {
-              const guide = getGuide(pkg.guideId);
-              const city = getCity(pkg.cityId);
+              const guide = getGuide(pkg.tour_guide_id);
+              const firstDest = (pkg.destinasi ?? [])[0]
+                ? getDestination((pkg.destinasi ?? [])[0].tempat_wisata_id)
+                : undefined;
+              const city = firstDest ? getCity(firstDest.kota_id) : undefined;
               const filledPct = Math.round(
-                ((pkg.totalQuota - pkg.remainingQuota) / Math.max(1, pkg.totalQuota)) * 100,
+                ((pkg.kuota_total - pkg.sisa_kuota) / Math.max(1, pkg.kuota_total)) * 100,
               );
-              const shortDuration = formatShortDuration(pkg.durationLabel);
+              const shortDuration = formatShortDurationFromDates(
+                pkg.tanggal_mulai,
+                pkg.tanggal_selesai,
+              );
 
-              const isFull = pkg.remainingQuota === 0;
-              const isNearFull = pkg.remainingQuota > 0 && pkg.remainingQuota <= 3;
+              const isFull = pkg.sisa_kuota === 0;
+              const isNearFull = pkg.sisa_kuota > 0 && pkg.sisa_kuota <= 3;
               const isLimited =
-                pkg.remainingQuota > 3 &&
-                pkg.remainingQuota <= Math.ceil(pkg.totalQuota * 0.5);
+                pkg.sisa_kuota > 3 &&
+                pkg.sisa_kuota <= Math.ceil(pkg.kuota_total * 0.5);
 
               const statusLabel = isFull
                 ? 'Penuh'
@@ -366,7 +373,7 @@ export const HomePage: React.FC = () => {
                     {/* Top Pills */}
                     <div className="flex items-center justify-between gap-2">
                       <span className="px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container text-label-md font-semibold">
-                        {shortDuration} · {pkg.tripTag ?? city?.name ?? 'Nusantara'}
+                        {shortDuration} · {city?.nama_kota ?? 'Nusantara'}
                       </span>
                       <span
                         className={`px-3 py-1 rounded-full text-label-md font-semibold whitespace-nowrap ${statusPillClass}`}
@@ -378,7 +385,7 @@ export const HomePage: React.FC = () => {
                     {/* Title & Meta */}
                     <div className="space-y-2">
                       <h3 className="text-title-lg text-light-on-surface font-bold line-clamp-2">
-                        {pkg.title}
+                        {pkg.nama_paket}
                       </h3>
                       <div className="space-y-1.5 text-body-md text-light-on-surface-variant">
                         <div className="flex items-center gap-2">
@@ -388,7 +395,7 @@ export const HomePage: React.FC = () => {
                           <span>
                             Pemandu:{' '}
                             <strong className="font-semibold text-light-on-surface">
-                              {guide?.name ?? 'Pemandu Lokal'}
+                              {guide?.nama ?? 'Pemandu Lokal'}
                             </strong>
                           </span>
                         </div>
@@ -397,7 +404,7 @@ export const HomePage: React.FC = () => {
                             calendar_month
                           </span>
                           <span className="tabular-nums">
-                            {formatDateRangeId(pkg.startDate, pkg.endDate)}
+                            {formatDateRangeId(pkg.tanggal_mulai, pkg.tanggal_selesai)}
                           </span>
                         </div>
                       </div>
@@ -408,7 +415,7 @@ export const HomePage: React.FC = () => {
                       <div className="flex items-center justify-between text-label-md">
                         <span className="text-light-on-surface-variant">Sisa Kuota</span>
                         <span className="font-semibold text-light-on-surface tabular-nums">
-                          {pkg.remainingQuota} dari {pkg.totalQuota} peserta
+                          {pkg.sisa_kuota} dari {pkg.kuota_total} peserta
                         </span>
                       </div>
                       <div className="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
@@ -427,7 +434,7 @@ export const HomePage: React.FC = () => {
                         Harga per orang
                       </span>
                       <span className="text-title-lg font-extrabold text-light-primary tabular-nums">
-                        {formatRupiah(pkg.pricePerPerson)}
+                        {formatRupiah(pkg.harga_satuan)}
                       </span>
                     </div>
                     <button

@@ -11,7 +11,7 @@ interface PaymentSuccessPageProps {
 export const PaymentSuccessPage: React.FC<PaymentSuccessPageProps> = ({ reservationId }) => {
   const { getReservation, getPackage, navigate } = useApp();
   const reservation = getReservation(reservationId);
-  const pkg = reservation ? getPackage(reservation.packageId) : undefined;
+  const pkg = reservation ? getPackage(reservation.paket_wisata_id) : undefined;
 
   return (
     <div className="min-h-screen flex flex-col bg-light-surface">
@@ -42,41 +42,45 @@ export const PaymentSuccessPage: React.FC<PaymentSuccessPageProps> = ({ reservat
           {reservation && (
             <div className="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-5 space-y-3 text-body-md">
               <div className="flex items-center justify-between pb-3 border-b border-light-outline-variant">
-                <span className="text-light-on-surface-variant">Kode Booking</span>
+                <span className="text-light-on-surface-variant">ID Reservasi</span>
                 <span className="font-mono text-title-md font-bold text-light-primary">
-                  {reservation.bookingCode}
+                  #{reservation.id}
                 </span>
               </div>
               <div className="flex justify-between gap-4">
                 <span className="text-light-on-surface-variant">Paket Wisata</span>
                 <span className="font-semibold text-light-on-surface text-right">
-                  {pkg?.title ?? '-'}
+                  {pkg?.nama_paket ?? '-'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-light-on-surface-variant">Tanggal Kunjungan</span>
                 <span className="font-semibold text-light-on-surface">
-                  {formatDateId(reservation.visitDate)}
+                  {formatDateId(reservation.tanggal_kunjungan)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-light-on-surface-variant">Jumlah Peserta</span>
                 <span className="font-semibold tabular-nums">
-                  {reservation.peopleCount} Orang
+                  {reservation.kuantitas} Orang
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-light-on-surface-variant">Metode Pembayaran</span>
-                <span className="font-semibold">{reservation.paymentMethod ?? 'Transfer Bank'}</span>
+                <span className="font-semibold">
+                  {reservation.pembayaran_simulasi?.metode_simulasi ?? '-'}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-light-on-surface-variant">Waktu Bayar</span>
-                <span className="tabular-nums">{formatDateTimeId(reservation.paidAt)}</span>
+                <span className="tabular-nums">
+                  {formatDateTimeId(reservation.pembayaran_simulasi?.waktu_bayar ?? undefined)}
+                </span>
               </div>
               <div className="pt-3 border-t border-light-outline-variant flex justify-between items-baseline">
                 <span className="font-bold text-light-on-surface">Total Dibayar</span>
                 <span className="text-title-lg font-extrabold text-success tabular-nums">
-                  {formatRupiah(reservation.totalPrice)}
+                  {formatRupiah(reservation.pembayaran_simulasi?.nominal ?? reservation.total)}
                 </span>
               </div>
             </div>

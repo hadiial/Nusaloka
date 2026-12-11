@@ -1,125 +1,144 @@
-export type UserRole = 'wisatawan' | 'admin';
+export type UserRole = 'wisatawan' | 'pengelola';
 
 export interface User {
   id: string;
-  name: string;
+  nama: string;
   username: string;
   email: string;
-  phone: string;
-  password: string;
+  kontak: string | null;
   role: UserRole;
-  avatarInitials: string;
 }
 
 export interface City {
   id: string;
-  name: string;
-  province: string;
-  description: string;
+  nama_kota: string;
+  tempat_wisata_count?: number;
 }
 
 export interface Category {
   id: string;
-  name: string;
-  icon: string;
-  description: string;
+  nama_kategori: string;
+  tempat_wisata_count?: number;
 }
 
 export interface Facility {
   id: string;
-  name: string;
-  icon: string;
+  nama_fasilitas: string;
+  tempat_wisata_count?: number;
 }
 
 export interface TourGuide {
   id: string;
-  name: string;
-  specialty: string;
-  experienceYears: number;
-  phone: string;
-  email: string;
-  bio: string;
-  languages: string;
-  photoUrl?: string;
+  nama: string;
+  kontak: string | null;
+  paket_wisata_count?: number;
 }
 
 export interface DestinationPhoto {
   id: string;
-  url: string;
-  caption: string;
-  fileName?: string;
-  fileSizeLabel?: string;
+  tempat_wisata_id?: string;
+  url_foto: string;
+  keterangan: string | null;
 }
 
 export interface Destination {
   id: string;
-  name: string;
-  cityId: string;
-  categoryId: string;
+  kota_id: string;
+  kategori_id: string;
+  nama: string;
+  alamat: string;
+  link_gmaps: string | null;
+  deskripsi: string | null;
   htm: number;
-  rating: number;
-  reviewCount: number;
-  address: string;
-  openHours: string;
-  mapsUrl: string;
-  description: string;
-  facilityIds: string[];
-  photos: DestinationPhoto[];
-  featured?: boolean;
-  createdAt: string;
+  rating: number | null;
+  fasilitas_ids: string[];
+  foto: DestinationPhoto[];
+  paket_wisata_count?: number;
+  created_at?: string;
+}
+
+export interface DestinationSavePayload {
+  id?: string;
+  kota_id: string;
+  kategori_id: string;
+  nama: string;
+  alamat: string;
+  link_gmaps: string | null;
+  deskripsi: string | null;
+  htm: number;
+  rating: number | null;
+  fasilitas_ids: string[];
+  existing_foto?: Array<{ id: string; keterangan: string | null }>;
+  deleted_foto_ids?: string[];
+  new_foto_files?: Array<{ file: File; keterangan: string }>;
+  new_foto_urls?: Array<{ url_foto: string; keterangan: string | null }>;
 }
 
 export interface PackageItineraryStop {
-  destinationId: string;
-  dayLabel: string;
-  activityNote: string;
-  spotTitle?: string;
-  photoUrl?: string;
+  tempat_wisata_id: string;
+  urutan: number;
 }
 
 export interface TourPackage {
   id: string;
-  title: string;
-  subtitle: string;
-  guideId: string;
-  cityId: string;
-  startDate: string; // YYYY-MM-DD
-  endDate: string;   // YYYY-MM-DD
-  durationLabel: string;
-  tripTag?: string;
-  pricePerPerson: number;
-  totalQuota: number;
-  remainingQuota: number;
-  description: string;
-  inclusions: string[];
-  exclusions: string[];
-  itinerary: PackageItineraryStop[];
-  coverUrl: string;
-  createdAt: string;
+  pengelola_id: string;
+  tour_guide_id: string;
+  nama_paket: string;
+  deskripsi: string | null;
+  harga_satuan: number;
+  kuota_total: number;
+  sisa_kuota: number;
+  tanggal_mulai: string; // YYYY-MM-DD
+  tanggal_selesai: string; // YYYY-MM-DD
+  destinasi: PackageItineraryStop[];
+  reservasi_count?: number;
+  created_at?: string;
 }
 
-export type ReservationStatus = 'Pending' | 'Confirmed' | 'Cancelled';
-export type PaymentStatus = 'Menunggu Pembayaran' | 'Berhasil' | 'Gagal' | 'Dibatalkan';
-export type PaymentMethod = 'Transfer Bank' | 'E-Wallet' | 'QRIS' | 'Kartu Kredit';
+export interface PackageSavePayload {
+  id?: string;
+  pengelola_id?: string;
+  tour_guide_id: string;
+  nama_paket: string;
+  deskripsi: string | null;
+  harga_satuan: number;
+  kuota_total: number;
+  tanggal_mulai: string;
+  tanggal_selesai: string;
+  destinasi: PackageItineraryStop[];
+}
+
+export type ReservationStatus = 'pending' | 'confirmed' | 'cancelled';
+export type PaymentStatus = 'berhasil' | 'gagal';
+export type PaymentMethod = 'Transfer Bank' | 'QRIS' | 'E-Wallet' | 'Virtual Account';
+
+export interface SimulatedPayment {
+  id: string;
+  reservasi_id: string;
+  metode_simulasi: PaymentMethod;
+  nominal: number;
+  status_pembayaran: PaymentStatus;
+  waktu_bayar: string | null;
+}
 
 export interface Reservation {
   id: string;
-  bookingCode: string;
-  userId: string;
-  touristName: string;
-  touristEmail: string;
-  touristPhone: string;
-  packageId: string;
-  visitDate: string;
-  peopleCount: number;
-  unitPrice: number;
-  totalPrice: number;
-  reservationStatus: ReservationStatus;
-  paymentStatus: PaymentStatus;
-  paymentMethod?: PaymentMethod;
-  notes?: string;
-  createdAt: string;
-  paidAt?: string;
+  wisatawan_id: string;
+  paket_wisata_id: string;
+  kuantitas: number;
+  tanggal_kunjungan: string; // YYYY-MM-DD
+  harga_satuan: number;
+  total: number;
+  status_reservasi: ReservationStatus;
+  created_at?: string;
+  wisatawan?: {
+    id: string;
+    nama: string;
+    email: string;
+    kontak: string | null;
+    username?: string;
+  };
+  pembayaran_simulasi?: SimulatedPayment | null;
 }
 
 export type AppRoute =

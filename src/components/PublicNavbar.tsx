@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { getInitials } from '../utils/formatters';
 import { BrandMark } from './BrandMark';
 
 export const PublicNavbar: React.FC = () => {
@@ -8,9 +9,12 @@ export const PublicNavbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const pendingCount = currentUser
-    ? reservations.filter(
-        (r) => r.userId === currentUser.id && r.reservationStatus === 'Pending',
-      ).length
+    ? reservations.filter((r) => {
+        const matchesUser = /^\d+$/.test(currentUser.id)
+          ? r.wisatawan_id === currentUser.id
+          : true;
+        return matchesUser && r.status_reservasi === 'pending';
+      }).length
     : 0;
 
   const isActive = (name: string) => route.name === name;
@@ -81,7 +85,7 @@ export const PublicNavbar: React.FC = () => {
               )}
             </button>
           )}
-          {currentUser && currentUser.role === 'admin' && (
+          {currentUser && currentUser.role === 'pengelola' && (
             <button
               type="button"
               onClick={() => navigate({ name: 'admin-dashboard' })}
@@ -99,20 +103,20 @@ export const PublicNavbar: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <div className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant">
                 <div className="w-7 h-7 rounded-full bg-light-primary text-light-on-primary text-label-md font-bold flex items-center justify-center shrink-0">
-                  {currentUser.avatarInitials}
+                  {getInitials(currentUser.nama)}
                 </div>
                 <div className="text-left leading-tight">
                   <div className="text-label-md text-light-on-surface font-semibold whitespace-nowrap">
-                    {currentUser.name}
+                    {currentUser.nama}
                   </div>
                   <div className="text-[11px] text-light-outline capitalize">
-                    {currentUser.role === 'admin' ? 'Pengelola' : 'Wisatawan'}
+                    {currentUser.role === 'pengelola' ? 'Pengelola' : 'Wisatawan'}
                   </div>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={logout}
+                onClick={() => void logout()}
                 className="px-3 py-2 rounded-md border border-light-outline-variant text-label-md text-light-on-surface-variant hover:text-error hover:border-error/40 hover:bg-error-container/40 transition-colors whitespace-nowrap inline-flex items-center gap-1.5"
               >
                 <span className="material-symbols-outlined text-[17px]">logout</span>
@@ -204,7 +208,7 @@ export const PublicNavbar: React.FC = () => {
               )}
             </button>
           )}
-          {currentUser?.role === 'admin' && (
+          {currentUser?.role === 'pengelola' && (
             <button
               type="button"
               onClick={() => {
@@ -220,12 +224,12 @@ export const PublicNavbar: React.FC = () => {
             {currentUser ? (
               <div className="flex items-center justify-between gap-2">
                 <div className="text-body-md font-semibold text-light-on-surface">
-                  {currentUser.name}
+                  {currentUser.nama}
                 </div>
                 <button
                   type="button"
                   onClick={() => {
-                    logout();
+                    void logout();
                     setMobileOpen(false);
                   }}
                   className="px-3 py-1.5 rounded-md border border-error/40 text-error text-label-md font-semibold"
@@ -261,7 +265,7 @@ export const PublicNavbar: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setMobileOpen(false);
-                    quickLoginAs('admin');
+                    void quickLoginAs('pengelola');
                   }}
                   className="w-full py-2 rounded-md bg-light-secondary-container text-light-on-secondary-container text-label-md font-semibold inline-flex items-center justify-center gap-1.5"
                 >

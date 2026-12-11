@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { getInitials } from '../utils/formatters';
 import { BrandMark } from './BrandMark';
 
 interface AdminLayoutProps {
@@ -14,7 +15,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, subtitle, child
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
 
-  const pendingReservations = reservations.filter((r) => r.reservationStatus === 'Pending');
+  const pendingReservations = reservations.filter((r) => r.status_reservasi === 'pending');
 
   const navItemClass = (active: boolean) =>
     `w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-label-lg transition-colors text-left ${
@@ -284,7 +285,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, subtitle, child
                       </div>
                     ) : (
                       pendingReservations.map((res) => {
-                        const pkg = packages.find((p) => p.id === res.packageId);
+                        const pkg = packages.find((p) => p.id === res.paket_wisata_id);
                         return (
                           <button
                             key={res.id}
@@ -296,11 +297,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, subtitle, child
                             className="w-full text-left px-4 py-3 hover:bg-light-surface-container-low transition-colors"
                           >
                             <div className="flex items-center justify-between text-label-md font-semibold text-light-on-surface">
-                              <span>{res.touristName}</span>
-                              <span className="font-mono text-light-primary">{res.bookingCode}</span>
+                              <span>{res.wisatawan?.nama ?? `Wisatawan #${res.wisatawan_id}`}</span>
+                              <span className="font-mono text-light-primary">#{res.id}</span>
                             </div>
                             <p className="text-label-md text-light-outline truncate mt-0.5">
-                              {pkg?.title ?? 'Paket Wisata'} • {res.peopleCount} org
+                              {pkg?.nama_paket ?? 'Paket Wisata'} • {res.kuantitas} org
                             </p>
                           </button>
                         );
@@ -314,13 +315,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, subtitle, child
             {/* Admin Profile */}
             <div className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full">
               <div className="w-9 h-9 rounded-full bg-light-primary text-light-on-primary text-label-md font-bold flex items-center justify-center shrink-0">
-                {currentUser?.avatarInitials ?? 'AR'}
+                {getInitials(currentUser?.nama ?? 'Admin Nusaloka')}
               </div>
               <div className="hidden sm:block leading-tight text-left">
                 <div className="text-label-md font-bold text-light-on-surface">
-                  {currentUser?.name ?? 'Arif Rahmawan'}
+                  {currentUser?.nama ?? 'Admin Nusaloka'}
                 </div>
-                <div className="text-[11px] text-light-outline">Pengelola (Admin)</div>
+                <div className="text-[11px] text-light-outline">Pengelola</div>
               </div>
             </div>
           </div>

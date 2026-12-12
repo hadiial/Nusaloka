@@ -12,7 +12,6 @@ export const AdminReservationsPage: React.FC = () => {
     refreshReservations,
     packages,
     getPackage,
-    confirmReservationPayment,
     cancelReservation,
   } = useApp();
 
@@ -59,18 +58,6 @@ export const AdminReservationsPage: React.FC = () => {
     if (res.pembayaran_simulasi?.status_pembayaran === 'gagal') return 'Gagal';
     if (res.status_reservasi === 'cancelled') return 'Dibatalkan';
     return 'Menunggu Pembayaran';
-  };
-
-  const handleConfirmPayment = async (res: Reservation) => {
-    setProcessing(true);
-    try {
-      await confirmReservationPayment(
-        res.id,
-        res.pembayaran_simulasi?.metode_simulasi ?? 'Transfer Bank',
-      );
-    } finally {
-      setProcessing(false);
-    }
   };
 
   const handleCancelConfirm = async () => {
@@ -285,24 +272,14 @@ export const AdminReservationsPage: React.FC = () => {
               </div>
               <div className="flex flex-wrap gap-2.5">
                 {inspected.status_reservasi === 'pending' && (
-                  <>
-                    <button
-                      type="button"
-                      disabled={processing}
-                      onClick={() => void handleConfirmPayment(inspected)}
-                      className="px-4 py-2 rounded-md bg-light-primary text-light-on-primary text-label-md font-semibold disabled:opacity-50"
-                    >
-                      {processing ? 'Memproses...' : 'Tandai Lunas (Confirmed)'}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={processing}
-                      onClick={() => setCancelTarget(inspected)}
-                      className="px-4 py-2 rounded-md border border-error/40 text-error hover:bg-error-container/40 text-label-md font-semibold disabled:opacity-50"
-                    >
-                      Batalkan &amp; Kembalikan Kuota
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    disabled={processing}
+                    onClick={() => setCancelTarget(inspected)}
+                    className="px-4 py-2 rounded-md border border-error/40 text-error hover:bg-error-container/40 text-label-md font-semibold disabled:opacity-50"
+                  >
+                    Batalkan &amp; Kembalikan Kuota
+                  </button>
                 )}
               </div>
             </div>

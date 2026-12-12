@@ -8,7 +8,6 @@ export const AuthModal: React.FC = () => {
     authRedirectTarget,
     closeAuthModal,
     login,
-    quickLoginAs,
     navigate,
   } = useApp();
 
@@ -130,29 +129,7 @@ export const AuthModal: React.FC = () => {
             {submitting ? 'Memproses...' : 'Masuk Sekarang'}
           </button>
 
-          <div className="pt-2 border-t border-light-outline-variant space-y-2.5">
-            <p className="text-label-md text-light-outline text-center">Atau masuk cepat akun demo:</p>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => void quickLoginAs('wisatawan')}
-                className="px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-low hover:bg-light-primary-container hover:border-light-primary text-label-md text-light-on-surface font-semibold transition-colors whitespace-nowrap disabled:opacity-50"
-              >
-                Wisatawan (Budi)
-              </button>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => void quickLoginAs('pengelola')}
-                className="px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-low hover:bg-light-secondary-container hover:border-light-secondary text-label-md text-light-on-surface font-semibold transition-colors whitespace-nowrap disabled:opacity-50"
-              >
-                Pengelola (Admin)
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between pt-2 text-body-md">
+          <div className="flex items-center justify-between pt-3 border-t border-light-outline-variant text-body-md">
             <button
               type="button"
               onClick={() => {

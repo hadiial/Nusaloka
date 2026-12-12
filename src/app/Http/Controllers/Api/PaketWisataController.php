@@ -4,29 +4,60 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\PaketWisata;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class PaketWisataController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $items = PaketWisata::with([
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'tour_guide_id' => ['nullable', 'integer', 'exists:tour_guide,id'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        $query = PaketWisata::with([
             'pengelola:id,nama,email',
             'tourGuide',
             'destinasi.kota',
             'destinasi.foto',
         ])
             ->withCount('reservasi')
-            ->latest()
-            ->get();
+            ->latest();
+
+        if (! empty($validated['tour_guide_id'])) {
+            $query->where('tour_guide_id', $validated['tour_guide_id']);
+        }
+
+        if (! empty($validated['q'])) {
+            $keyword = $validated['q'];
+            $query->where(function ($sub) use ($keyword): void {
+                $sub->where('nama_paket', 'like', '%'.$keyword.'%')
+                    ->orWhere('deskripsi', 'like', '%'.$keyword.'%');
+            });
+        }
+
+        if ($request->filled('per_page') || $request->filled('page')) {
+            $perPage = (int) ($validated['per_page'] ?? 9);
+            $paginator = $query->paginate($perPage);
+
+            return response()->json([
+                'data' => $paginator->items(),
+                'meta' => [
+                    'current_page' => $paginator->currentPage(),
+                    'last_page' => $paginator->lastPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                ],
+            ]);
+        }
 
         return response()->json([
-            'data' => $items,
+            'data' => $query->get(),
         ]);
     }
 
@@ -47,13 +78,7 @@ class PaketWisataController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $this->validateRequest($request);
-
-        $pengelolaId = $this->resolvePengelolaId($request, $validated['pengelola_id'] ?? null);
-        if (! $pengelolaId) {
-            throw ValidationException::withMessages([
-                'pengelola_id' => 'Akun pengelola tidak ditemukan di database.',
-            ]);
-        }
+        $pengelolaId = (int) $request->user()->id;
 
         $paket = DB::transaction(function () use ($validated, $pengelolaId): PaketWisata {
             $created = PaketWisata::create([
@@ -150,11 +175,6 @@ class PaketWisataController extends Controller
     private function validateRequest(Request $request): array
     {
         return $request->validate([
-            'pengelola_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('users', 'id')->where('role', 'pengelola'),
-            ],
             'tour_guide_id' => ['required', 'integer', 'exists:tour_guide,id'],
             'nama_paket' => ['required', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string'],
@@ -166,7 +186,6 @@ class PaketWisataController extends Controller
             'destinasi.*.tempat_wisata_id' => ['required', 'integer', 'exists:tempat_wisata,id', 'distinct'],
             'destinasi.*.urutan' => ['required', 'integer', 'min:1'],
         ], [
-            'pengelola_id.exists' => 'Pengelola yang dipilih tidak valid.',
             'tour_guide_id.required' => 'Tour guide wajib dipilih.',
             'tour_guide_id.exists' => 'Tour guide yang dipilih tidak valid.',
             'nama_paket.required' => 'Nama paket wisata wajib diisi.',
@@ -183,22 +202,6 @@ class PaketWisataController extends Controller
             'destinasi.*.tempat_wisata_id.distinct' => 'Destinasi yang sama tidak boleh dipilih lebih dari sekali.',
             'destinasi.*.urutan.required' => 'Urutan destinasi wajib diisi.',
         ]);
-    }
-
-    private function resolvePengelolaId(Request $request, mixed $requestedPengelolaId): ?int
-    {
-        $user = $request->user();
-        if ($user && $user->isPengelola()) {
-            return (int) $user->id;
-        }
-
-        if ($requestedPengelolaId) {
-            return (int) $requestedPengelolaId;
-        }
-
-        $defaultPengelolaId = User::where('role', 'pengelola')->orderBy('id')->value('id');
-
-        return $defaultPengelolaId ? (int) $defaultPengelolaId : null;
     }
 
     /**

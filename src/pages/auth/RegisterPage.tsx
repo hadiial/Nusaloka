@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { BrandMark } from '../../components/BrandMark';
 import { SafeImage } from '../../components/SafeImage';
 import { useApp } from '../../context/AppContext';
-import { IMAGES } from '../../data/seedData';
+import { HERO_IMAGES } from '../../utils/assets';
 
 export const RegisterPage: React.FC = () => {
   const { registerTourist, navigate } = useApp();
@@ -83,7 +83,7 @@ export const RegisterPage: React.FC = () => {
       {/* Left Visual */}
       <div className="sm:col-span-5 relative bg-light-inverse-surface overflow-hidden min-h-[300px] sm:min-h-screen flex">
         <SafeImage
-          src={IMAGES.ubudBali}
+          src={HERO_IMAGES.ubudBali}
           alt="Terasering Sawah Ubud Bali"
           className="absolute inset-0 w-full h-full object-cover opacity-80"
         />

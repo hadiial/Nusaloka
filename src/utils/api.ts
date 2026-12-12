@@ -1,8 +1,14 @@
-export const API_BASE_URL =
-  ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_API_URL ??
-    'http://localhost:8000/api').replace(/\/$/, '');
+const envApiUrl = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+  ?.VITE_API_URL;
 
-export const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api$/, '');
+const defaultApiBaseUrl =
+  typeof window !== 'undefined' && window.location.port === '3000'
+    ? 'http://localhost:8000/api'
+    : '/api';
+
+export const API_BASE_URL = (envApiUrl || defaultApiBaseUrl).replace(/\/$/, '');
+
+export const BACKEND_ORIGIN = API_BASE_URL === '/api' ? '' : API_BASE_URL.replace(/\/api$/, '');
 
 const AUTH_TOKEN_KEY = 'nusaloka_auth_token';
 
@@ -71,7 +77,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     });
   } catch {
     throw new ApiError(
-      'Gagal terhubung ke server backend (http://localhost:8000). Pastikan container Docker sedang berjalan.',
+      'Gagal terhubung ke server backend Nusaloka. Pastikan server sedang berjalan.',
       0,
     );
   }

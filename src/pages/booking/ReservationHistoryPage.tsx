@@ -29,10 +29,7 @@ export const ReservationHistoryPage: React.FC = () => {
 
   const userReservations = useMemo(() => {
     if (!currentUser) return [];
-    if (/^\d+$/.test(currentUser.id)) {
-      return reservations.filter((r) => r.wisatawan_id === currentUser.id);
-    }
-    return reservations;
+    return reservations.filter((r) => r.wisatawan_id === currentUser.id);
   }, [reservations, currentUser]);
 
   const filtered = useMemo(() => {

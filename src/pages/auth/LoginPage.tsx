@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { BrandMark } from '../../components/BrandMark';
 import { SafeImage } from '../../components/SafeImage';
 import { useApp } from '../../context/AppContext';
-import { IMAGES } from '../../data/seedData';
+import { HERO_IMAGES } from '../../utils/assets';
 import { AppRoute } from '../../types';
 
 interface LoginPageProps {
@@ -10,7 +10,7 @@ interface LoginPageProps {
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({ redirectAfter }) => {
-  const { login, quickLoginAs, navigate } = useApp();
+  const { login, navigate } = useApp();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -62,7 +62,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectAfter }) => {
       {/* Left Visual */}
       <div className="sm:col-span-6 relative bg-light-inverse-surface overflow-hidden min-h-[300px] sm:min-h-screen flex">
         <SafeImage
-          src={IMAGES.heroRajaAmpat}
+          src={HERO_IMAGES.rajaAmpat}
           alt="Kepulauan Raja Ampat"
           className="absolute inset-0 w-full h-full object-cover opacity-80"
         />
@@ -212,7 +212,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectAfter }) => {
             </button>
           </form>
 
-          <div className="pt-4 border-t border-light-outline-variant space-y-4">
+          <div className="pt-4 border-t border-light-outline-variant">
             <div className="text-center text-body-md text-light-on-surface-variant">
               <span>Belum punya akun Wisatawan? </span>
               <button
@@ -222,30 +222,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectAfter }) => {
               >
                 Daftar Sekarang
               </button>
-            </div>
-
-            <div className="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3 space-y-2">
-              <p className="text-label-sm font-semibold text-light-on-surface-variant text-center">
-                Atau coba langsung tanpa daftar:
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => void quickLoginAs('wisatawan', redirectAfter)}
-                  className="px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container hover:border-light-primary text-label-md font-semibold text-light-on-surface transition-colors disabled:opacity-50"
-                >
-                  Masuk Wisatawan
-                </button>
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => void quickLoginAs('pengelola')}
-                  className="px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-secondary-container hover:border-light-secondary text-label-md font-semibold text-light-on-surface transition-colors disabled:opacity-50"
-                >
-                  Masuk Pengelola
-                </button>
-              </div>
             </div>
           </div>
         </div>

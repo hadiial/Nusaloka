@@ -6,11 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\PaketWisata;
 use App\Models\PembayaranSimulasi;
 use App\Models\Reservasi;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ReservasiController extends Controller
@@ -24,9 +22,10 @@ class ReservasiController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        $user = $request->user();
+
         $validated = $request->validate([
             'status' => ['nullable', 'in:pending,confirmed,cancelled'],
-            'wisatawan_id' => ['nullable', 'integer', 'exists:users,id'],
             'paket_wisata_id' => ['nullable', 'integer', 'exists:paket_wisata,id'],
         ]);
 
@@ -36,11 +35,13 @@ class ReservasiController extends Controller
             'pembayaranSimulasi',
         ])->latest();
 
+        // Wisatawan hanya boleh melihat reservasi miliknya sendiri; pengelola melihat semua.
+        if (! $user->isPengelola()) {
+            $query->where('wisatawan_id', $user->id);
+        }
+
         if (! empty($validated['status'])) {
             $query->where('status_reservasi', $validated['status']);
-        }
-        if (! empty($validated['wisatawan_id'])) {
-            $query->where('wisatawan_id', $validated['wisatawan_id']);
         }
         if (! empty($validated['paket_wisata_id'])) {
             $query->where('paket_wisata_id', $validated['paket_wisata_id']);
@@ -51,8 +52,14 @@ class ReservasiController extends Controller
         ]);
     }
 
-    public function show(Reservasi $reservasi): JsonResponse
+    public function show(Request $request, Reservasi $reservasi): JsonResponse
     {
+        if (! $this->canAccessReservasi($request, $reservasi)) {
+            return response()->json([
+                'message' => 'Anda tidak berhak mengakses reservasi ini.',
+            ], 403);
+        }
+
         $reservasi->load([
             'wisatawan:id,nama,username,email,kontak',
             'paketWisata.tourGuide',
@@ -69,17 +76,11 @@ class ReservasiController extends Controller
     {
         $validated = $request->validate([
             'paket_wisata_id' => ['required', 'integer', 'exists:paket_wisata,id'],
-            'wisatawan_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('users', 'id')->where('role', 'wisatawan'),
-            ],
             'kuantitas' => ['required', 'integer', 'min:1', 'max:1000'],
             'tanggal_kunjungan' => ['required', 'date'],
         ], [
             'paket_wisata_id.required' => 'Paket wisata wajib dipilih.',
             'paket_wisata_id.exists' => 'Paket wisata tidak ditemukan.',
-            'wisatawan_id.exists' => 'Akun wisatawan tidak valid.',
             'kuantitas.required' => 'Jumlah peserta wajib diisi.',
             'kuantitas.integer' => 'Jumlah peserta harus berupa angka bulat.',
             'kuantitas.min' => 'Jumlah peserta minimal 1 orang.',
@@ -87,13 +88,7 @@ class ReservasiController extends Controller
             'tanggal_kunjungan.date' => 'Format tanggal kunjungan tidak valid.',
         ]);
 
-        $wisatawanId = $this->resolveWisatawanId($request, $validated['wisatawan_id'] ?? null);
-        if (! $wisatawanId) {
-            throw ValidationException::withMessages([
-                'wisatawan_id' => 'Akun wisatawan tidak ditemukan di database.',
-            ]);
-        }
-
+        $wisatawanId = (int) $request->user()->id;
         $kuantitas = (int) $validated['kuantitas'];
         $tanggalKunjungan = $validated['tanggal_kunjungan'];
         $paketId = (int) $validated['paket_wisata_id'];
@@ -148,6 +143,12 @@ class ReservasiController extends Controller
 
     public function bayar(Request $request, Reservasi $reservasi): JsonResponse
     {
+        if ((int) $reservasi->wisatawan_id !== (int) $request->user()->id) {
+            return response()->json([
+                'message' => 'Anda tidak berhak membayar reservasi ini.',
+            ], 403);
+        }
+
         $validated = $request->validate([
             'metode_simulasi' => ['required', 'string', 'in:'.implode(',', self::METODE_SIMULASI)],
             'status_pembayaran' => ['nullable', 'string', 'in:berhasil,gagal'],
@@ -231,8 +232,14 @@ class ReservasiController extends Controller
         ]);
     }
 
-    public function batal(Reservasi $reservasi): JsonResponse
+    public function batal(Request $request, Reservasi $reservasi): JsonResponse
     {
+        if (! $this->canAccessReservasi($request, $reservasi)) {
+            return response()->json([
+                'message' => 'Anda tidak berhak membatalkan reservasi ini.',
+            ], 403);
+        }
+
         $outcome = DB::transaction(function () use ($reservasi): string {
             $lockedReservasi = Reservasi::whereKey($reservasi->id)
                 ->lockForUpdate()
@@ -298,19 +305,10 @@ class ReservasiController extends Controller
         ]);
     }
 
-    private function resolveWisatawanId(Request $request, mixed $requestedWisatawanId): ?int
+    private function canAccessReservasi(Request $request, Reservasi $reservasi): bool
     {
         $user = $request->user();
-        if ($user && $user->isWisatawan()) {
-            return (int) $user->id;
-        }
 
-        if ($requestedWisatawanId) {
-            return (int) $requestedWisatawanId;
-        }
-
-        $defaultWisatawanId = User::where('role', 'wisatawan')->orderBy('id')->value('id');
-
-        return $defaultWisatawanId ? (int) $defaultWisatawanId : null;
+        return $user->isPengelola() || (int) $reservasi->wisatawan_id === (int) $user->id;
     }
 }

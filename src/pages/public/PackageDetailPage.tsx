@@ -391,6 +391,16 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
                   <span className="material-symbols-outlined text-[19px]">login</span>
                   <span>Login untuk Memesan</span>
                 </button>
+              ) : currentUser.role === 'pengelola' ? (
+                <div className="p-3.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface-variant flex items-start gap-2.5">
+                  <span className="material-symbols-outlined text-[19px] text-light-primary mt-0.5 shrink-0">
+                    info
+                  </span>
+                  <span>
+                    Akun Pengelola tidak dapat memesan paket wisata. Masuk dengan akun Wisatawan
+                    untuk melakukan reservasi.
+                  </span>
+                </div>
               ) : (
                 <button
                   type="submit"

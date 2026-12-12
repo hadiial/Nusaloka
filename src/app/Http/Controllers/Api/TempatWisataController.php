@@ -12,15 +12,53 @@ use Illuminate\Support\Facades\Storage;
 
 class TempatWisataController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $items = TempatWisata::with(['kota', 'kategori', 'foto', 'fasilitas'])
+        $validated = $request->validate([
+            'kota_id' => ['nullable', 'integer', 'exists:kota,id'],
+            'kategori_id' => ['nullable', 'integer', 'exists:kategori,id'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        $query = TempatWisata::with(['kota', 'kategori', 'foto', 'fasilitas'])
             ->withCount('paketWisata')
-            ->latest()
-            ->get();
+            ->latest();
+
+        if (! empty($validated['kota_id'])) {
+            $query->where('kota_id', $validated['kota_id']);
+        }
+
+        if (! empty($validated['kategori_id'])) {
+            $query->where('kategori_id', $validated['kategori_id']);
+        }
+
+        if (! empty($validated['q'])) {
+            $keyword = $validated['q'];
+            $query->where(function ($sub) use ($keyword): void {
+                $sub->where('nama', 'like', '%'.$keyword.'%')
+                    ->orWhere('alamat', 'like', '%'.$keyword.'%');
+            });
+        }
+
+        if ($request->filled('per_page') || $request->filled('page')) {
+            $perPage = (int) ($validated['per_page'] ?? 9);
+            $paginator = $query->paginate($perPage);
+
+            return response()->json([
+                'data' => $paginator->items(),
+                'meta' => [
+                    'current_page' => $paginator->currentPage(),
+                    'last_page' => $paginator->lastPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                ],
+            ]);
+        }
 
         return response()->json([
-            'data' => $items,
+            'data' => $query->get(),
         ]);
     }
 
@@ -184,7 +222,7 @@ class TempatWisataController extends Controller
             'keterangan_foto' => ['nullable', 'array'],
             'keterangan_foto.*' => ['nullable', 'string', 'max:255'],
             'foto_urls' => ['nullable', 'array', 'max:10'],
-            'foto_urls.*.url_foto' => ['required', 'string', 'max:255'],
+            'foto_urls.*.url_foto' => ['required', 'url:http,https', 'max:255'],
             'foto_urls.*.keterangan' => ['nullable', 'string', 'max:255'],
             'existing_foto' => ['nullable', 'array'],
             'existing_foto.*.id' => ['required', 'integer', 'exists:foto_tempat_wisata,id'],
@@ -206,6 +244,7 @@ class TempatWisataController extends Controller
             'foto.*.image' => 'File yang diunggah harus berupa gambar.',
             'foto.*.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
             'foto.*.max' => 'Ukuran setiap gambar maksimal 2 MB.',
+            'foto_urls.*.url_foto.url' => 'URL foto harus berupa tautan http:// atau https:// yang valid.',
         ]);
     }
 
@@ -248,7 +287,7 @@ class TempatWisataController extends Controller
 
             FotoTempatWisata::create([
                 'tempat_wisata_id' => $tempatWisata->id,
-                'url_foto' => Storage::url($path),
+                'url_foto' => '/storage/'.ltrim($path, '/'),
                 'keterangan' => is_string($ket) && trim($ket) !== '' ? trim($ket) : $tempatWisata->nama,
             ]);
         }

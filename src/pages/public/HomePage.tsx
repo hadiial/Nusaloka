@@ -3,7 +3,7 @@ import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { SafeImage } from '../../components/SafeImage';
 import { useApp } from '../../context/AppContext';
-import { IMAGES } from '../../data/seedData';
+import { HERO_IMAGES } from '../../utils/assets';
 import {
   formatDateRangeId,
   formatRupiah,
@@ -56,7 +56,7 @@ export const HomePage: React.FC = () => {
       <section className="relative bg-light-inverse-surface overflow-hidden">
         <div className="absolute inset-0">
           <SafeImage
-            src={IMAGES.heroRajaAmpat}
+            src={HERO_IMAGES.rajaAmpat}
             alt="Panorama Kepulauan Raja Ampat"
             className="w-full h-full object-cover opacity-55"
           />

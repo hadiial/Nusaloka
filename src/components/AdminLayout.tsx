@@ -10,7 +10,8 @@ interface AdminLayoutProps {
 }
 
 export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, subtitle, children }) => {
-  const { route, navigate, currentUser, reservations, packages, logout } = useApp();
+  const { route, navigate, currentUser, reservations, packages, logout, openProfileModal } =
+    useApp();
   const [masterOpen, setMasterOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -313,7 +314,12 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, subtitle, child
             </div>
 
             {/* Admin Profile */}
-            <div className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full">
+            <button
+              type="button"
+              onClick={openProfileModal}
+              title="Ubah Profil & Kata Sandi"
+              className="flex items-center gap-2.5 pl-1 pr-2.5 py-1 rounded-full hover:bg-light-surface-container-low transition-colors"
+            >
               <div className="w-9 h-9 rounded-full bg-light-primary text-light-on-primary text-label-md font-bold flex items-center justify-center shrink-0">
                 {getInitials(currentUser?.nama ?? 'Admin Nusaloka')}
               </div>
@@ -321,9 +327,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, subtitle, child
                 <div className="text-label-md font-bold text-light-on-surface">
                   {currentUser?.nama ?? 'Admin Nusaloka'}
                 </div>
-                <div className="text-[11px] text-light-outline">Pengelola</div>
+                <div className="text-[11px] text-light-outline">Pengelola · Profil</div>
               </div>
-            </div>
+            </button>
           </div>
         </header>
 

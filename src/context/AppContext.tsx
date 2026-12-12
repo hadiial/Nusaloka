@@ -8,16 +8,6 @@ import {
   setAuthToken,
 } from '../utils/api';
 import {
-  INITIAL_CATEGORIES,
-  INITIAL_CITIES,
-  INITIAL_DESTINATIONS,
-  INITIAL_FACILITIES,
-  INITIAL_GUIDES,
-  INITIAL_PACKAGES,
-  INITIAL_RESERVATIONS,
-  INITIAL_USERS,
-} from '../data/seedData';
-import {
   AppRoute,
   Category,
   City,
@@ -45,71 +35,174 @@ export interface CatalogPresetFilter {
   categoryId?: string;
 }
 
-interface PersistedState {
-  users: User[];
-  cities: City[];
-  categories: Category[];
-  facilities: Facility[];
-  guides: TourGuide[];
-  destinations: Destination[];
-  packages: TourPackage[];
-  reservations: Reservation[];
-  currentUserId: string | null;
+function routeToPath(route: AppRoute): string {
+  switch (route.name) {
+    case 'home':
+      return '/';
+    case 'destinations':
+      return '/destinasi';
+    case 'destination-detail':
+      return `/destinasi/${encodeURIComponent(route.id)}`;
+    case 'packages':
+      return '/paket';
+    case 'package-detail':
+      return `/paket/${encodeURIComponent(route.id)}`;
+    case 'checkout':
+      return `/checkout/${encodeURIComponent(route.reservationId)}`;
+    case 'payment-success':
+      return `/pembayaran-berhasil/${encodeURIComponent(route.reservationId)}`;
+    case 'payment-failed':
+      return `/pembayaran-gagal/${encodeURIComponent(route.reservationId)}`;
+    case 'my-reservations':
+      return '/riwayat-reservasi';
+    case 'login':
+      return '/login';
+    case 'register':
+      return '/register';
+    case 'admin-dashboard':
+      return '/admin/dashboard';
+    case 'admin-destinations':
+      return '/admin/destinasi';
+    case 'admin-packages':
+      return '/admin/paket';
+    case 'admin-reservations':
+      return '/admin/reservasi';
+    case 'admin-master':
+      return `/admin/master/${route.tab}`;
+    case 'admin-reports':
+      return '/admin/laporan';
+    default:
+      return '/';
+  }
 }
 
-const STORAGE_KEY = 'nusaloka_app_state_v17';
-
-function loadInitialState(): PersistedState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<PersistedState>;
-      if (parsed && Array.isArray(parsed.destinations) && Array.isArray(parsed.packages)) {
-        const validDestinations = parsed.destinations.every(
-          (d) =>
-            d &&
-            typeof d.nama === 'string' &&
-            Array.isArray(d.foto) &&
-            Array.isArray(d.fasilitas_ids),
-        );
-        const validPackages = parsed.packages.every(
-          (p) => p && typeof p.nama_paket === 'string' && Array.isArray(p.destinasi),
-        );
-        const validReservations =
-          Array.isArray(parsed.reservations) &&
-          parsed.reservations.every(
-            (r) =>
-              r &&
-              typeof r.status_reservasi === 'string' &&
-              typeof r.paket_wisata_id === 'string',
-          );
-        return {
-          users: parsed.users ?? INITIAL_USERS,
-          cities: parsed.cities ?? INITIAL_CITIES,
-          categories: parsed.categories ?? INITIAL_CATEGORIES,
-          facilities: parsed.facilities ?? INITIAL_FACILITIES,
-          guides: parsed.guides ?? INITIAL_GUIDES,
-          destinations: validDestinations ? parsed.destinations : INITIAL_DESTINATIONS,
-          packages: validPackages ? parsed.packages : INITIAL_PACKAGES,
-          reservations: validReservations ? parsed.reservations : INITIAL_RESERVATIONS,
-          currentUserId: parsed.currentUserId ?? null,
-        };
-      }
-    }
-  } catch {
-    // fallback to defaults
+function pathToRoute(pathname: string): AppRoute {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/') return { name: 'home' };
+  if (clean === '/destinasi') return { name: 'destinations' };
+  const destMatch = clean.match(/^\/destinasi\/([^/]+)$/);
+  if (destMatch) return { name: 'destination-detail', id: decodeURIComponent(destMatch[1]) };
+  if (clean === '/paket') return { name: 'packages' };
+  const pkgMatch = clean.match(/^\/paket\/([^/]+)$/);
+  if (pkgMatch) return { name: 'package-detail', id: decodeURIComponent(pkgMatch[1]) };
+  const checkoutMatch = clean.match(/^\/checkout\/([^/]+)$/);
+  if (checkoutMatch) {
+    return { name: 'checkout', reservationId: decodeURIComponent(checkoutMatch[1]) };
   }
-  return {
-    users: INITIAL_USERS,
-    cities: INITIAL_CITIES,
-    categories: INITIAL_CATEGORIES,
-    facilities: INITIAL_FACILITIES,
-    guides: INITIAL_GUIDES,
-    destinations: INITIAL_DESTINATIONS,
-    packages: INITIAL_PACKAGES,
-    reservations: INITIAL_RESERVATIONS,
-    currentUserId: null,
+  const successMatch = clean.match(/^\/pembayaran-berhasil\/([^/]+)$/);
+  if (successMatch) {
+    return { name: 'payment-success', reservationId: decodeURIComponent(successMatch[1]) };
+  }
+  const failedMatch = clean.match(/^\/pembayaran-gagal\/([^/]+)$/);
+  if (failedMatch) {
+    return { name: 'payment-failed', reservationId: decodeURIComponent(failedMatch[1]) };
+  }
+  if (clean === '/riwayat-reservasi' || clean === '/wisatawan/reservasi') {
+    return { name: 'my-reservations' };
+  }
+  if (clean === '/login') return { name: 'login' };
+  if (clean === '/register') return { name: 'register' };
+  if (clean === '/admin' || clean === '/admin/dashboard' || clean === '/pengelola/dashboard') {
+    return { name: 'admin-dashboard' };
+  }
+  if (clean === '/admin/destinasi' || clean === '/pengelola/destinasi') {
+    return { name: 'admin-destinations' };
+  }
+  if (clean === '/admin/paket' || clean === '/pengelola/paket') {
+    return { name: 'admin-packages' };
+  }
+  if (clean === '/admin/reservasi' || clean === '/pengelola/reservasi') {
+    return { name: 'admin-reservations' };
+  }
+  if (clean === '/admin/laporan' || clean === '/pengelola/laporan') {
+    return { name: 'admin-reports' };
+  }
+  const masterMatch = clean.match(
+    /^\/(?:admin|pengelola)\/master\/(kota|kategori|fasilitas|tour-guide)$/,
+  );
+  if (masterMatch) {
+    return {
+      name: 'admin-master',
+      tab: masterMatch[1] as 'kota' | 'kategori' | 'fasilitas' | 'tour-guide',
+    };
+  }
+  return { name: 'home' };
+}
+
+interface RawUser {
+  id: number | string;
+  nama: string;
+  username: string;
+  email: string;
+  kontak?: string | null;
+  role: UserRole;
+}
+
+interface RawDestination {
+  id: number | string;
+  kota_id: number | string;
+  kategori_id: number | string;
+  nama: string;
+  alamat: string;
+  link_gmaps?: string | null;
+  deskripsi?: string | null;
+  htm: number | string;
+  rating?: number | string | null;
+  created_at?: string;
+  paket_wisata_count?: number;
+  fasilitas?: Array<{ id: number | string }>;
+  foto?: Array<{
+    id: number | string;
+    tempat_wisata_id?: number | string;
+    url_foto: string;
+    keterangan?: string | null;
+  }>;
+}
+
+interface RawPackage {
+  id: number | string;
+  pengelola_id: number | string;
+  tour_guide_id: number | string;
+  nama_paket: string;
+  deskripsi?: string | null;
+  harga_satuan: number | string;
+  kuota_total: number | string;
+  sisa_kuota: number | string;
+  tanggal_mulai: string;
+  tanggal_selesai: string;
+  reservasi_count?: number;
+  created_at?: string;
+  destinasi?: Array<{
+    id: number | string;
+    pivot?: { urutan?: number | string };
+  }>;
+}
+
+interface RawReservation {
+  id: number | string;
+  wisatawan_id: number | string;
+  paket_wisata_id: number | string;
+  kuantitas: number | string;
+  tanggal_kunjungan: string;
+  harga_satuan: number | string;
+  total: number | string;
+  status_reservasi: 'pending' | 'confirmed' | 'cancelled';
+  created_at?: string;
+  wisatawan?: {
+    id: number | string;
+    nama: string;
+    email: string;
+    kontak?: string | null;
+    username?: string;
   };
+  pembayaran_simulasi?: {
+    id: number | string;
+    reservasi_id: number | string;
+    metode_simulasi: PaymentMethod;
+    nominal: number | string;
+    status_pembayaran: 'berhasil' | 'gagal';
+    waktu_bayar?: string | null;
+  } | null;
 }
 
 interface AppContextValue {
@@ -117,7 +210,6 @@ interface AppContextValue {
   navigate: (nextRoute: AppRoute) => void;
   currentUser: User | null;
   authLoading: boolean;
-  users: User[];
   cities: City[];
   citiesLoading: boolean;
   citiesError: string | null;
@@ -155,6 +247,10 @@ interface AppContextValue {
   openAuthModal: (redirectAfter?: AppRoute) => void;
   closeAuthModal: () => void;
 
+  profileModalOpen: boolean;
+  openProfileModal: () => void;
+  closeProfileModal: () => void;
+
   login: (
     identifier: string,
     password: string,
@@ -164,7 +260,6 @@ interface AppContextValue {
     fieldErrors?: Record<string, string[]>;
     user?: User;
   }>;
-  quickLoginAs: (role: UserRole, redirectAfter?: AppRoute) => Promise<void>;
   registerTourist: (payload: {
     nama: string;
     username: string;
@@ -177,6 +272,24 @@ interface AppContextValue {
     error?: string;
     fieldErrors?: Record<string, string[]>;
     user?: User;
+  }>;
+  updateProfile: (payload: {
+    nama: string;
+    kontak: string;
+  }) => Promise<{
+    ok: boolean;
+    error?: string;
+    fieldErrors?: Record<string, string[]>;
+    user?: User;
+  }>;
+  updatePassword: (payload: {
+    current_password: string;
+    password: string;
+    password_confirmation: string;
+  }) => Promise<{
+    ok: boolean;
+    error?: string;
+    fieldErrors?: Record<string, string[]>;
   }>;
   logout: () => Promise<void>;
 
@@ -253,37 +366,67 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, setState] = useState<PersistedState>(loadInitialState);
-  const [route, setRoute] = useState<AppRoute>({ name: 'home' });
+  const [route, setRoute] = useState<AppRoute>(() =>
+    typeof window !== 'undefined' ? pathToRoute(window.location.pathname) : { name: 'home' },
+  );
   const [catalogPreset, setCatalogPreset] = useState<CatalogPresetFilter | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authRedirectTarget, setAuthRedirectTarget] = useState<AppRoute | null>(null);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const [citiesLoading, setCitiesLoading] = useState<boolean>(true);
-  const [citiesError, setCitiesError] = useState<string | null>(null);
-  const [categoriesLoading, setCategoriesLoading] = useState<boolean>(true);
-  const [categoriesError, setCategoriesError] = useState<string | null>(null);
-  const [facilitiesLoading, setFacilitiesLoading] = useState<boolean>(true);
-  const [facilitiesError, setFacilitiesError] = useState<string | null>(null);
-  const [guidesLoading, setGuidesLoading] = useState<boolean>(true);
-  const [guidesError, setGuidesError] = useState<string | null>(null);
-  const [destinationsLoading, setDestinationsLoading] = useState<boolean>(true);
-  const [destinationsError, setDestinationsError] = useState<string | null>(null);
-  const [packagesLoading, setPackagesLoading] = useState<boolean>(true);
-  const [packagesError, setPackagesError] = useState<string | null>(null);
-  const [reservationsLoading, setReservationsLoading] = useState<boolean>(true);
-  const [reservationsError, setReservationsError] = useState<string | null>(null);
+
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(() => Boolean(getAuthToken()));
 
-  interface RawUser {
-    id: number | string;
-    nama: string;
-    username: string;
-    email: string;
-    kontak?: string | null;
-    role: UserRole;
-  }
+  const [cities, setCities] = useState<City[]>([]);
+  const [citiesLoading, setCitiesLoading] = useState<boolean>(true);
+  const [citiesError, setCitiesError] = useState<string | null>(null);
+
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState<boolean>(true);
+  const [categoriesError, setCategoriesError] = useState<string | null>(null);
+
+  const [facilities, setFacilities] = useState<Facility[]>([]);
+  const [facilitiesLoading, setFacilitiesLoading] = useState<boolean>(true);
+  const [facilitiesError, setFacilitiesError] = useState<string | null>(null);
+
+  const [guides, setGuides] = useState<TourGuide[]>([]);
+  const [guidesLoading, setGuidesLoading] = useState<boolean>(true);
+  const [guidesError, setGuidesError] = useState<string | null>(null);
+
+  const [destinations, setDestinations] = useState<Destination[]>([]);
+  const [destinationsLoading, setDestinationsLoading] = useState<boolean>(true);
+  const [destinationsError, setDestinationsError] = useState<string | null>(null);
+
+  const [packages, setPackages] = useState<TourPackage[]>([]);
+  const [packagesLoading, setPackagesLoading] = useState<boolean>(true);
+  const [packagesError, setPackagesError] = useState<string | null>(null);
+
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [reservationsLoading, setReservationsLoading] = useState<boolean>(false);
+  const [reservationsError, setReservationsError] = useState<string | null>(null);
+
+  // Bersihkan sisa cache mock lama dari localStorage bila masih ada
+  useEffect(() => {
+    try {
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('nusaloka_app_state_')) {
+          localStorage.removeItem(key);
+        }
+      });
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  // Sinkronisasi tombol Back/Forward browser
+  useEffect(() => {
+    const handlePopState = () => {
+      setRoute(pathToRoute(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const normalizeUser = (raw: RawUser): User => ({
     id: String(raw.id),
@@ -294,51 +437,92 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     role: raw.role,
   });
 
-  const refreshAuth = useCallback(async () => {
-    const token = getAuthToken();
-    if (!token) {
-      setCurrentUser(null);
-      setAuthLoading(false);
-      return;
-    }
-    setAuthLoading(true);
-    try {
-      const res = await apiRequest<{ user: RawUser }>('/auth/me');
-      setCurrentUser(normalizeUser(res.user));
-    } catch {
-      clearAuthToken();
-      setCurrentUser(null);
-    } finally {
-      setAuthLoading(false);
-    }
-  }, []);
-
-  interface RawReservation {
+  const normalizeCity = (raw: {
     id: number | string;
-    wisatawan_id: number | string;
-    paket_wisata_id: number | string;
-    kuantitas: number | string;
-    tanggal_kunjungan: string;
-    harga_satuan: number | string;
-    total: number | string;
-    status_reservasi: 'pending' | 'confirmed' | 'cancelled';
-    created_at?: string;
-    wisatawan?: {
-      id: number | string;
-      nama: string;
-      email: string;
-      kontak?: string | null;
-      username?: string;
-    };
-    pembayaran_simulasi?: {
-      id: number | string;
-      reservasi_id: number | string;
-      metode_simulasi: PaymentMethod;
-      nominal: number | string;
-      status_pembayaran: 'berhasil' | 'gagal';
-      waktu_bayar?: string | null;
-    } | null;
-  }
+    nama_kota: string;
+    tempat_wisata_count?: number;
+  }): City => ({
+    id: String(raw.id),
+    nama_kota: raw.nama_kota,
+    tempat_wisata_count: raw.tempat_wisata_count ?? 0,
+  });
+
+  const normalizeCategory = (raw: {
+    id: number | string;
+    nama_kategori: string;
+    tempat_wisata_count?: number;
+  }): Category => ({
+    id: String(raw.id),
+    nama_kategori: raw.nama_kategori,
+    tempat_wisata_count: raw.tempat_wisata_count ?? 0,
+  });
+
+  const normalizeFacility = (raw: {
+    id: number | string;
+    nama_fasilitas: string;
+    tempat_wisata_count?: number;
+  }): Facility => ({
+    id: String(raw.id),
+    nama_fasilitas: raw.nama_fasilitas,
+    tempat_wisata_count: raw.tempat_wisata_count ?? 0,
+  });
+
+  const normalizeGuide = (raw: {
+    id: number | string;
+    nama: string;
+    kontak?: string | null;
+    paket_wisata_count?: number;
+  }): TourGuide => ({
+    id: String(raw.id),
+    nama: raw.nama,
+    kontak: raw.kontak ?? null,
+    paket_wisata_count: raw.paket_wisata_count ?? 0,
+  });
+
+  const normalizeDestination = (raw: RawDestination): Destination => ({
+    id: String(raw.id),
+    kota_id: String(raw.kota_id),
+    kategori_id: String(raw.kategori_id),
+    nama: raw.nama,
+    alamat: raw.alamat,
+    link_gmaps: raw.link_gmaps ?? null,
+    deskripsi: raw.deskripsi ?? null,
+    htm: Number(raw.htm ?? 0),
+    rating:
+      raw.rating !== null && raw.rating !== undefined && raw.rating !== ''
+        ? Number(raw.rating)
+        : null,
+    fasilitas_ids: (raw.fasilitas ?? []).map((f) => String(f.id)),
+    foto: (raw.foto ?? []).map((p) => ({
+      id: String(p.id),
+      tempat_wisata_id: p.tempat_wisata_id !== undefined ? String(p.tempat_wisata_id) : undefined,
+      url_foto: resolveMediaUrl(p.url_foto),
+      keterangan: p.keterangan ?? null,
+    })),
+    paket_wisata_count: raw.paket_wisata_count ?? 0,
+    created_at: raw.created_at,
+  });
+
+  const normalizePackage = (raw: RawPackage): TourPackage => ({
+    id: String(raw.id),
+    pengelola_id: String(raw.pengelola_id),
+    tour_guide_id: String(raw.tour_guide_id),
+    nama_paket: raw.nama_paket,
+    deskripsi: raw.deskripsi ?? null,
+    harga_satuan: Number(raw.harga_satuan ?? 0),
+    kuota_total: Number(raw.kuota_total ?? 0),
+    sisa_kuota: Number(raw.sisa_kuota ?? 0),
+    tanggal_mulai: String(raw.tanggal_mulai ?? '').slice(0, 10),
+    tanggal_selesai: String(raw.tanggal_selesai ?? '').slice(0, 10),
+    destinasi: (raw.destinasi ?? [])
+      .map((d, idx) => ({
+        tempat_wisata_id: String(d.id),
+        urutan: Number(d.pivot?.urutan ?? idx + 1),
+      }))
+      .sort((a, b) => a.urutan - b.urutan),
+    reservasi_count: raw.reservasi_count ?? 0,
+    created_at: raw.created_at,
+  });
 
   const normalizeReservation = (raw: RawReservation): Reservation => ({
     id: String(raw.id),
@@ -371,169 +555,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       : null,
   });
 
-  const refreshReservations = useCallback(async () => {
-    setReservationsLoading(true);
-    setReservationsError(null);
-    try {
-      const res = await apiRequest<{ data: RawReservation[] }>('/reservasi');
-      const normalized = (res.data ?? []).map(normalizeReservation);
-      setState((prev) => ({ ...prev, reservations: normalized }));
-    } catch (err) {
-      const message =
-        err instanceof ApiError ? err.message : 'Gagal memuat data reservasi dari server.';
-      setReservationsError(message);
-    } finally {
-      setReservationsLoading(false);
-    }
-  }, []);
-
-  interface RawPackage {
-    id: number | string;
-    pengelola_id: number | string;
-    tour_guide_id: number | string;
-    nama_paket: string;
-    deskripsi?: string | null;
-    harga_satuan: number | string;
-    kuota_total: number | string;
-    sisa_kuota: number | string;
-    tanggal_mulai: string;
-    tanggal_selesai: string;
-    reservasi_count?: number;
-    created_at?: string;
-    destinasi?: Array<{
-      id: number | string;
-      pivot?: { urutan?: number | string };
-    }>;
-  }
-
-  const normalizePackage = (raw: RawPackage): TourPackage => ({
-    id: String(raw.id),
-    pengelola_id: String(raw.pengelola_id),
-    tour_guide_id: String(raw.tour_guide_id),
-    nama_paket: raw.nama_paket,
-    deskripsi: raw.deskripsi ?? null,
-    harga_satuan: Number(raw.harga_satuan ?? 0),
-    kuota_total: Number(raw.kuota_total ?? 0),
-    sisa_kuota: Number(raw.sisa_kuota ?? 0),
-    tanggal_mulai: String(raw.tanggal_mulai ?? '').slice(0, 10),
-    tanggal_selesai: String(raw.tanggal_selesai ?? '').slice(0, 10),
-    destinasi: (raw.destinasi ?? [])
-      .map((d, idx) => ({
-        tempat_wisata_id: String(d.id),
-        urutan: Number(d.pivot?.urutan ?? idx + 1),
-      }))
-      .sort((a, b) => a.urutan - b.urutan),
-    reservasi_count: raw.reservasi_count ?? 0,
-    created_at: raw.created_at,
-  });
-
-  const refreshPackages = useCallback(async () => {
-    setPackagesLoading(true);
-    setPackagesError(null);
-    try {
-      const res = await apiRequest<{ data: RawPackage[] }>('/paket-wisata');
-      const normalized = (res.data ?? []).map(normalizePackage);
-      setState((prev) => ({ ...prev, packages: normalized }));
-    } catch (err) {
-      const message =
-        err instanceof ApiError ? err.message : 'Gagal memuat data paket wisata dari server.';
-      setPackagesError(message);
-    } finally {
-      setPackagesLoading(false);
-    }
-  }, []);
-
-  interface RawDestination {
-    id: number | string;
-    kota_id: number | string;
-    kategori_id: number | string;
-    nama: string;
-    alamat: string;
-    link_gmaps?: string | null;
-    deskripsi?: string | null;
-    htm: number | string;
-    rating?: number | string | null;
-    created_at?: string;
-    paket_wisata_count?: number;
-    fasilitas?: Array<{ id: number | string }>;
-    foto?: Array<{
-      id: number | string;
-      tempat_wisata_id?: number | string;
-      url_foto: string;
-      keterangan?: string | null;
-    }>;
-  }
-
-  const normalizeDestination = (raw: RawDestination): Destination => ({
-    id: String(raw.id),
-    kota_id: String(raw.kota_id),
-    kategori_id: String(raw.kategori_id),
-    nama: raw.nama,
-    alamat: raw.alamat,
-    link_gmaps: raw.link_gmaps ?? null,
-    deskripsi: raw.deskripsi ?? null,
-    htm: Number(raw.htm ?? 0),
-    rating:
-      raw.rating !== null && raw.rating !== undefined && raw.rating !== ''
-        ? Number(raw.rating)
-        : null,
-    fasilitas_ids: (raw.fasilitas ?? []).map((f) => String(f.id)),
-    foto: (raw.foto ?? []).map((p) => ({
-      id: String(p.id),
-      tempat_wisata_id: p.tempat_wisata_id !== undefined ? String(p.tempat_wisata_id) : undefined,
-      url_foto: resolveMediaUrl(p.url_foto),
-      keterangan: p.keterangan ?? null,
-    })),
-    paket_wisata_count: raw.paket_wisata_count ?? 0,
-    created_at: raw.created_at,
-  });
-
-  const refreshDestinations = useCallback(async () => {
-    setDestinationsLoading(true);
-    setDestinationsError(null);
-    try {
-      const res = await apiRequest<{ data: RawDestination[] }>('/tempat-wisata');
-      const normalized = (res.data ?? []).map(normalizeDestination);
-      setState((prev) => ({ ...prev, destinations: normalized }));
-    } catch (err) {
-      const message =
-        err instanceof ApiError ? err.message : 'Gagal memuat data tempat wisata dari server.';
-      setDestinationsError(message);
-    } finally {
-      setDestinationsLoading(false);
-    }
-  }, []);
-
-  const normalizeCity = (raw: {
-    id: number | string;
-    nama_kota: string;
-    tempat_wisata_count?: number;
-  }): City => ({
-    id: String(raw.id),
-    nama_kota: raw.nama_kota,
-    tempat_wisata_count: raw.tempat_wisata_count ?? 0,
-  });
-
-  const normalizeCategory = (raw: {
-    id: number | string;
-    nama_kategori: string;
-    tempat_wisata_count?: number;
-  }): Category => ({
-    id: String(raw.id),
-    nama_kategori: raw.nama_kategori,
-    tempat_wisata_count: raw.tempat_wisata_count ?? 0,
-  });
-
-  const normalizeFacility = (raw: {
-    id: number | string;
-    nama_fasilitas: string;
-    tempat_wisata_count?: number;
-  }): Facility => ({
-    id: String(raw.id),
-    nama_fasilitas: raw.nama_fasilitas,
-    tempat_wisata_count: raw.tempat_wisata_count ?? 0,
-  });
-
   const refreshCities = useCallback(async () => {
     setCitiesLoading(true);
     setCitiesError(null);
@@ -541,12 +562,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const res = await apiRequest<{
         data: Array<{ id: number | string; nama_kota: string; tempat_wisata_count?: number }>;
       }>('/kota');
-      const normalized = (res.data ?? []).map(normalizeCity);
-      setState((prev) => ({ ...prev, cities: normalized }));
+      setCities((res.data ?? []).map(normalizeCity));
     } catch (err) {
-      const message =
-        err instanceof ApiError ? err.message : 'Gagal memuat data kota dari server.';
-      setCitiesError(message);
+      setCitiesError(err instanceof ApiError ? err.message : 'Gagal memuat data kota dari server.');
     } finally {
       setCitiesLoading(false);
     }
@@ -559,12 +577,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const res = await apiRequest<{
         data: Array<{ id: number | string; nama_kategori: string; tempat_wisata_count?: number }>;
       }>('/kategori');
-      const normalized = (res.data ?? []).map(normalizeCategory);
-      setState((prev) => ({ ...prev, categories: normalized }));
+      setCategories((res.data ?? []).map(normalizeCategory));
     } catch (err) {
-      const message =
-        err instanceof ApiError ? err.message : 'Gagal memuat data kategori dari server.';
-      setCategoriesError(message);
+      setCategoriesError(
+        err instanceof ApiError ? err.message : 'Gagal memuat data kategori dari server.',
+      );
     } finally {
       setCategoriesLoading(false);
     }
@@ -577,28 +594,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const res = await apiRequest<{
         data: Array<{ id: number | string; nama_fasilitas: string; tempat_wisata_count?: number }>;
       }>('/fasilitas');
-      const normalized = (res.data ?? []).map(normalizeFacility);
-      setState((prev) => ({ ...prev, facilities: normalized }));
+      setFacilities((res.data ?? []).map(normalizeFacility));
     } catch (err) {
-      const message =
-        err instanceof ApiError ? err.message : 'Gagal memuat data fasilitas dari server.';
-      setFacilitiesError(message);
+      setFacilitiesError(
+        err instanceof ApiError ? err.message : 'Gagal memuat data fasilitas dari server.',
+      );
     } finally {
       setFacilitiesLoading(false);
     }
   }, []);
-
-  const normalizeGuide = (raw: {
-    id: number | string;
-    nama: string;
-    kontak?: string | null;
-    paket_wisata_count?: number;
-  }): TourGuide => ({
-    id: String(raw.id),
-    nama: raw.nama,
-    kontak: raw.kontak ?? null,
-    paket_wisata_count: raw.paket_wisata_count ?? 0,
-  });
 
   const refreshGuides = useCallback(async () => {
     setGuidesLoading(true);
@@ -612,19 +616,89 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           paket_wisata_count?: number;
         }>;
       }>('/tour-guides');
-      const normalized = (res.data ?? []).map(normalizeGuide);
-      setState((prev) => ({ ...prev, guides: normalized }));
+      setGuides((res.data ?? []).map(normalizeGuide));
     } catch (err) {
-      const message =
-        err instanceof ApiError
-          ? err.message
-          : 'Gagal memuat data tour guide dari server.';
-      setGuidesError(message);
+      setGuidesError(
+        err instanceof ApiError ? err.message : 'Gagal memuat data tour guide dari server.',
+      );
     } finally {
       setGuidesLoading(false);
     }
   }, []);
 
+  const refreshDestinations = useCallback(async () => {
+    setDestinationsLoading(true);
+    setDestinationsError(null);
+    try {
+      const res = await apiRequest<{ data: RawDestination[] }>('/tempat-wisata');
+      setDestinations((res.data ?? []).map(normalizeDestination));
+    } catch (err) {
+      setDestinationsError(
+        err instanceof ApiError ? err.message : 'Gagal memuat data tempat wisata dari server.',
+      );
+    } finally {
+      setDestinationsLoading(false);
+    }
+  }, []);
+
+  const refreshPackages = useCallback(async () => {
+    setPackagesLoading(true);
+    setPackagesError(null);
+    try {
+      const res = await apiRequest<{ data: RawPackage[] }>('/paket-wisata');
+      setPackages((res.data ?? []).map(normalizePackage));
+    } catch (err) {
+      setPackagesError(
+        err instanceof ApiError ? err.message : 'Gagal memuat data paket wisata dari server.',
+      );
+    } finally {
+      setPackagesLoading(false);
+    }
+  }, []);
+
+  const refreshReservations = useCallback(async () => {
+    if (!getAuthToken()) {
+      setReservations([]);
+      setReservationsError(null);
+      setReservationsLoading(false);
+      return;
+    }
+    setReservationsLoading(true);
+    setReservationsError(null);
+    try {
+      const res = await apiRequest<{ data: RawReservation[] }>('/reservasi');
+      setReservations((res.data ?? []).map(normalizeReservation));
+    } catch (err) {
+      setReservationsError(
+        err instanceof ApiError ? err.message : 'Gagal memuat data reservasi dari server.',
+      );
+    } finally {
+      setReservationsLoading(false);
+    }
+  }, []);
+
+  const refreshAuth = useCallback(async () => {
+    const token = getAuthToken();
+    if (!token) {
+      setCurrentUser(null);
+      setReservations([]);
+      setAuthLoading(false);
+      return;
+    }
+    setAuthLoading(true);
+    try {
+      const res = await apiRequest<{ user: RawUser }>('/auth/me');
+      setCurrentUser(normalizeUser(res.user));
+    } catch {
+      clearAuthToken();
+      setCurrentUser(null);
+      setReservations([]);
+    } finally {
+      setAuthLoading(false);
+    }
+  }, []);
+
+  // Muat katalog publik & pulihkan sesi user saat aplikasi dibuka
   useEffect(() => {
     void refreshAuth();
     void refreshCities();
@@ -633,7 +707,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     void refreshGuides();
     void refreshDestinations();
     void refreshPackages();
-    void refreshReservations();
   }, [
     refreshAuth,
     refreshCities,
@@ -642,16 +715,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     refreshGuides,
     refreshDestinations,
     refreshPackages,
-    refreshReservations,
   ]);
 
+  // Muat reservasi hanya saat user terautentikasi
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // ignore storage quota errors
+    if (currentUser) {
+      void refreshReservations();
+    } else {
+      setReservations([]);
+      setReservationsError(null);
     }
-  }, [state]);
+  }, [currentUser, refreshReservations]);
 
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -667,7 +741,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const navigate = (nextRoute: AppRoute) => {
     setRoute(nextRoute);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (typeof window !== 'undefined') {
+      const nextPath = routeToPath(nextRoute);
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState({}, '', nextPath);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const openAuthModal = (redirectAfter?: AppRoute) => {
@@ -680,6 +760,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAuthModalOpen(false);
     setAuthRedirectTarget(null);
   };
+
+  const openProfileModal = () => setProfileModalOpen(true);
+  const closeProfileModal = () => setProfileModalOpen(false);
 
   const login = async (identifier: string, password: string) => {
     try {
@@ -697,41 +780,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const user = normalizeUser(res.user);
       setCurrentUser(user);
       showToast(res.message || `Selamat datang kembali, ${user.nama}!`, 'success');
-      void refreshReservations();
       return { ok: true, user };
     } catch (err) {
       if (err instanceof ApiError) {
         return { ok: false, error: err.message, fieldErrors: err.errors };
       }
       return { ok: false, error: 'Gagal menghubungi server autentikasi.' };
-    }
-  };
-
-  const quickLoginAs = async (role: UserRole, redirectAfter?: AppRoute) => {
-    const seededEmail = role === 'pengelola' ? 'pengelola@nusaloka.id' : 'budi@nusaloka.id';
-    const result = await login(seededEmail, 'password123');
-    if (!result.ok || !result.user) {
-      showToast(
-        result.error ?? 'Login cepat gagal. Pastikan database sudah di-seed (UserSeeder).',
-        'error',
-      );
-      return;
-    }
-
-    if (authModalOpen) {
-      const targetRoute = redirectAfter ?? authRedirectTarget;
-      closeAuthModal();
-      if (targetRoute) {
-        navigate(targetRoute);
-      } else if (result.user.role === 'pengelola') {
-        navigate({ name: 'admin-dashboard' });
-      }
-    } else if (redirectAfter) {
-      navigate(redirectAfter);
-    } else if (result.user.role === 'pengelola') {
-      navigate({ name: 'admin-dashboard' });
-    } else {
-      navigate({ name: 'home' });
     }
   };
 
@@ -762,7 +816,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const user = normalizeUser(res.user);
       setCurrentUser(user);
       showToast(res.message || 'Akun wisatawan berhasil dibuat dan Anda sudah masuk.', 'success');
-      void refreshReservations();
       return { ok: true, user };
     } catch (err) {
       if (err instanceof ApiError) {
@@ -772,26 +825,66 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const updateProfile = async (payload: { nama: string; kontak: string }) => {
+    try {
+      const res = await apiRequest<{ message: string; user: RawUser }>('/profil', {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+      const updated = normalizeUser(res.user);
+      setCurrentUser(updated);
+      showToast(res.message || 'Data profil berhasil diperbarui.', 'success');
+      return { ok: true, user: updated };
+    } catch (err) {
+      if (err instanceof ApiError) {
+        return { ok: false, error: err.message, fieldErrors: err.errors };
+      }
+      return { ok: false, error: 'Gagal memperbarui profil.' };
+    }
+  };
+
+  const updatePassword = async (payload: {
+    current_password: string;
+    password: string;
+    password_confirmation: string;
+  }) => {
+    try {
+      const res = await apiRequest<{ message: string }>('/profil/password', {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+      showToast(res.message || 'Kata sandi berhasil diperbarui.', 'success');
+      return { ok: true };
+    } catch (err) {
+      if (err instanceof ApiError) {
+        return { ok: false, error: err.message, fieldErrors: err.errors };
+      }
+      return { ok: false, error: 'Gagal memperbarui kata sandi.' };
+    }
+  };
+
   const logout = async () => {
     try {
       await apiRequest<{ message: string }>('/auth/logout', { method: 'POST' });
     } catch {
-      // tetap hapus token lokal meski request gagal
+      // tetap bersihkan token lokal meski server tidak merespons
     } finally {
       clearAuthToken();
       setCurrentUser(null);
+      setReservations([]);
+      setProfileModalOpen(false);
       showToast('Anda telah keluar dari akun.', 'info');
       navigate({ name: 'home' });
     }
   };
 
-  const getCity = (id: string) => state.cities.find((c) => c.id === id);
-  const getCategory = (id: string) => state.categories.find((c) => c.id === id);
-  const getFacility = (id: string) => state.facilities.find((f) => f.id === id);
-  const getGuide = (id: string) => state.guides.find((g) => g.id === id);
-  const getDestination = (id: string) => state.destinations.find((d) => d.id === id);
-  const getPackage = (id: string) => state.packages.find((p) => p.id === id);
-  const getReservation = (id: string) => state.reservations.find((r) => r.id === id);
+  const getCity = (id: string) => cities.find((c) => c.id === id);
+  const getCategory = (id: string) => categories.find((c) => c.id === id);
+  const getFacility = (id: string) => facilities.find((f) => f.id === id);
+  const getGuide = (id: string) => guides.find((g) => g.id === id);
+  const getDestination = (id: string) => destinations.find((d) => d.id === id);
+  const getPackage = (id: string) => packages.find((p) => p.id === id);
+  const getReservation = (id: string) => reservations.find((r) => r.id === id);
 
   const createReservation = async (payload: {
     paket_wisata_id: string;
@@ -802,25 +895,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return { ok: false, error: 'Silakan login terlebih dahulu untuk melakukan pemesanan.' };
     }
 
-    const bodyPayload: Record<string, unknown> = {
-      paket_wisata_id: Number(payload.paket_wisata_id),
-      tanggal_kunjungan: payload.tanggal_kunjungan,
-      kuantitas: payload.kuantitas,
-    };
-    if (/^\d+$/.test(currentUser.id)) {
-      bodyPayload.wisatawan_id = Number(currentUser.id);
-    }
-
     try {
       const res = await apiRequest<{ message: string; data: RawReservation }>('/reservasi', {
         method: 'POST',
-        body: JSON.stringify(bodyPayload),
+        body: JSON.stringify({
+          paket_wisata_id: Number(payload.paket_wisata_id),
+          tanggal_kunjungan: payload.tanggal_kunjungan,
+          kuantitas: payload.kuantitas,
+        }),
       });
       const created = normalizeReservation(res.data);
-      setState((prev) => ({
-        ...prev,
-        reservations: [created, ...prev.reservations],
-      }));
+      setReservations((prev) => [created, ...prev]);
       setReservationsError(null);
       void refreshPackages();
       showToast(res.message || 'Reservasi berhasil dibuat.', 'success');
@@ -845,10 +930,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         },
       );
       const updated = normalizeReservation(res.data);
-      setState((prev) => ({
-        ...prev,
-        reservations: prev.reservations.map((r) => (r.id === updated.id ? updated : r)),
-      }));
+      setReservations((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
       showToast(
         res.message || 'Pembayaran simulasi berhasil! Reservasi telah dikonfirmasi.',
         'success',
@@ -874,10 +956,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         },
       );
       const updated = normalizeReservation(res.data);
-      setState((prev) => ({
-        ...prev,
-        reservations: prev.reservations.map((r) => (r.id === updated.id ? updated : r)),
-      }));
+      setReservations((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
       showToast(
         res.message || 'Simulasi pembayaran gagal. Anda dapat mencoba bayar lagi.',
         'error',
@@ -895,15 +974,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       const res = await apiRequest<{ message: string; data: RawReservation }>(
         `/reservasi/${encodeURIComponent(reservationId)}/batal`,
-        {
-          method: 'POST',
-        },
+        { method: 'POST' },
       );
       const updated = normalizeReservation(res.data);
-      setState((prev) => ({
-        ...prev,
-        reservations: prev.reservations.map((r) => (r.id === updated.id ? updated : r)),
-      }));
+      setReservations((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
       void refreshPackages();
       showToast(
         res.message || 'Reservasi dibatalkan dan kuota paket telah dikembalikan.',
@@ -962,16 +1036,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         formData.append('_method', 'PUT');
         const res = await apiRequest<{ message: string; data: RawDestination }>(
           `/tempat-wisata/${encodeURIComponent(dest.id)}`,
-          {
-            method: 'POST',
-            body: formData,
-          },
+          { method: 'POST', body: formData },
         );
         const updated = normalizeDestination(res.data);
-        setState((prev) => ({
-          ...prev,
-          destinations: prev.destinations.map((d) => (d.id === updated.id ? updated : d)),
-        }));
+        setDestinations((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
         showToast(res.message || 'Destinasi wisata berhasil diperbarui.', 'success');
       } else {
         const res = await apiRequest<{ message: string; data: RawDestination }>('/tempat-wisata', {
@@ -979,10 +1047,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           body: formData,
         });
         const created = normalizeDestination(res.data);
-        setState((prev) => ({
-          ...prev,
-          destinations: [created, ...prev.destinations],
-        }));
+        setDestinations((prev) => [created, ...prev]);
         showToast(res.message || 'Destinasi wisata baru berhasil ditambahkan.', 'success');
       }
       setDestinationsError(null);
@@ -1007,10 +1072,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         `/tempat-wisata/${encodeURIComponent(id)}`,
         { method: 'DELETE' },
       );
-      setState((prev) => ({
-        ...prev,
-        destinations: prev.destinations.filter((d) => d.id !== id),
-      }));
+      setDestinations((prev) => prev.filter((d) => d.id !== id));
       showToast(res.message || 'Destinasi wisata telah dihapus.', 'info');
       void refreshCities();
       void refreshCategories();
@@ -1025,7 +1087,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const savePackage = async (pkg: PackageSavePayload) => {
-    const bodyPayload: Record<string, unknown> = {
+    const bodyPayload = {
       tour_guide_id: Number(pkg.tour_guide_id),
       nama_paket: pkg.nama_paket.trim(),
       deskripsi: pkg.deskripsi && pkg.deskripsi.trim() !== '' ? pkg.deskripsi.trim() : null,
@@ -1038,24 +1100,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         urutan: idx + 1,
       })),
     };
-    if (pkg.pengelola_id && /^\d+$/.test(pkg.pengelola_id)) {
-      bodyPayload.pengelola_id = Number(pkg.pengelola_id);
-    }
 
     try {
       if (pkg.id) {
         const res = await apiRequest<{ message: string; data: RawPackage }>(
           `/paket-wisata/${encodeURIComponent(pkg.id)}`,
-          {
-            method: 'PUT',
-            body: JSON.stringify(bodyPayload),
-          },
+          { method: 'PUT', body: JSON.stringify(bodyPayload) },
         );
         const updated = normalizePackage(res.data);
-        setState((prev) => ({
-          ...prev,
-          packages: prev.packages.map((p) => (p.id === updated.id ? updated : p)),
-        }));
+        setPackages((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
         showToast(res.message || 'Paket wisata berhasil diperbarui.', 'success');
       } else {
         const res = await apiRequest<{ message: string; data: RawPackage }>('/paket-wisata', {
@@ -1063,7 +1116,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           body: JSON.stringify(bodyPayload),
         });
         const created = normalizePackage(res.data);
-        setState((prev) => ({ ...prev, packages: [created, ...prev.packages] }));
+        setPackages((prev) => [created, ...prev]);
         showToast(res.message || 'Paket wisata baru berhasil ditambahkan.', 'success');
       }
       setPackagesError(null);
@@ -1087,10 +1140,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         `/paket-wisata/${encodeURIComponent(id)}`,
         { method: 'DELETE' },
       );
-      setState((prev) => ({
-        ...prev,
-        packages: prev.packages.filter((p) => p.id !== id),
-      }));
+      setPackages((prev) => prev.filter((p) => p.id !== id));
       showToast(res.message || 'Paket wisata telah dihapus.', 'info');
       void refreshGuides();
       void refreshDestinations();
@@ -1114,26 +1164,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           body: JSON.stringify(payload),
         });
         const updated = normalizeCity(res.data);
-        setState((prev) => ({
-          ...prev,
-          cities: prev.cities
+        setCities((prev) =>
+          prev
             .map((c) => (c.id === updated.id ? updated : c))
             .sort((a, b) => a.nama_kota.localeCompare(b.nama_kota)),
-        }));
+        );
         showToast(res.message || 'Data kota berhasil diperbarui.', 'success');
       } else {
         const res = await apiRequest<{
           message: string;
           data: { id: number | string; nama_kota: string; tempat_wisata_count?: number };
-        }>('/kota', {
-          method: 'POST',
-          body: JSON.stringify(payload),
-        });
+        }>('/kota', { method: 'POST', body: JSON.stringify(payload) });
         const created = normalizeCity(res.data);
-        setState((prev) => ({
-          ...prev,
-          cities: [...prev.cities, created].sort((a, b) => a.nama_kota.localeCompare(b.nama_kota)),
-        }));
+        setCities((prev) =>
+          [...prev, created].sort((a, b) => a.nama_kota.localeCompare(b.nama_kota)),
+        );
         showToast(res.message || 'Kota baru berhasil ditambahkan.', 'success');
       }
       setCitiesError(null);
@@ -1154,7 +1199,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const res = await apiRequest<{ message: string }>(`/kota/${encodeURIComponent(id)}`, {
         method: 'DELETE',
       });
-      setState((prev) => ({ ...prev, cities: prev.cities.filter((c) => c.id !== id) }));
+      setCities((prev) => prev.filter((c) => c.id !== id));
       showToast(res.message || 'Data kota berhasil dihapus.', 'info');
       return { ok: true };
     } catch (err) {
@@ -1176,28 +1221,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           body: JSON.stringify(payload),
         });
         const updated = normalizeCategory(res.data);
-        setState((prev) => ({
-          ...prev,
-          categories: prev.categories
+        setCategories((prev) =>
+          prev
             .map((c) => (c.id === updated.id ? updated : c))
             .sort((a, b) => a.nama_kategori.localeCompare(b.nama_kategori)),
-        }));
+        );
         showToast(res.message || 'Data kategori berhasil diperbarui.', 'success');
       } else {
         const res = await apiRequest<{
           message: string;
           data: { id: number | string; nama_kategori: string; tempat_wisata_count?: number };
-        }>('/kategori', {
-          method: 'POST',
-          body: JSON.stringify(payload),
-        });
+        }>('/kategori', { method: 'POST', body: JSON.stringify(payload) });
         const created = normalizeCategory(res.data);
-        setState((prev) => ({
-          ...prev,
-          categories: [...prev.categories, created].sort((a, b) =>
-            a.nama_kategori.localeCompare(b.nama_kategori),
-          ),
-        }));
+        setCategories((prev) =>
+          [...prev, created].sort((a, b) => a.nama_kategori.localeCompare(b.nama_kategori)),
+        );
         showToast(res.message || 'Kategori baru berhasil ditambahkan.', 'success');
       }
       setCategoriesError(null);
@@ -1218,7 +1256,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const res = await apiRequest<{ message: string }>(`/kategori/${encodeURIComponent(id)}`, {
         method: 'DELETE',
       });
-      setState((prev) => ({ ...prev, categories: prev.categories.filter((c) => c.id !== id) }));
+      setCategories((prev) => prev.filter((c) => c.id !== id));
       showToast(res.message || 'Data kategori berhasil dihapus.', 'info');
       return { ok: true };
     } catch (err) {
@@ -1240,28 +1278,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           body: JSON.stringify(payload),
         });
         const updated = normalizeFacility(res.data);
-        setState((prev) => ({
-          ...prev,
-          facilities: prev.facilities
+        setFacilities((prev) =>
+          prev
             .map((f) => (f.id === updated.id ? updated : f))
             .sort((a, b) => a.nama_fasilitas.localeCompare(b.nama_fasilitas)),
-        }));
+        );
         showToast(res.message || 'Data fasilitas berhasil diperbarui.', 'success');
       } else {
         const res = await apiRequest<{
           message: string;
           data: { id: number | string; nama_fasilitas: string; tempat_wisata_count?: number };
-        }>('/fasilitas', {
-          method: 'POST',
-          body: JSON.stringify(payload),
-        });
+        }>('/fasilitas', { method: 'POST', body: JSON.stringify(payload) });
         const created = normalizeFacility(res.data);
-        setState((prev) => ({
-          ...prev,
-          facilities: [...prev.facilities, created].sort((a, b) =>
-            a.nama_fasilitas.localeCompare(b.nama_fasilitas),
-          ),
-        }));
+        setFacilities((prev) =>
+          [...prev, created].sort((a, b) => a.nama_fasilitas.localeCompare(b.nama_fasilitas)),
+        );
         showToast(res.message || 'Fasilitas baru berhasil ditambahkan.', 'success');
       }
       setFacilitiesError(null);
@@ -1282,7 +1313,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const res = await apiRequest<{ message: string }>(`/fasilitas/${encodeURIComponent(id)}`, {
         method: 'DELETE',
       });
-      setState((prev) => ({ ...prev, facilities: prev.facilities.filter((f) => f.id !== id) }));
+      setFacilities((prev) => prev.filter((f) => f.id !== id));
       showToast(res.message || 'Data fasilitas berhasil dihapus.', 'info');
       return { ok: true };
     } catch (err) {
@@ -1313,12 +1344,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           body: JSON.stringify(payload),
         });
         const updated = normalizeGuide(res.data);
-        setState((prev) => ({
-          ...prev,
-          guides: prev.guides
+        setGuides((prev) =>
+          prev
             .map((g) => (g.id === updated.id ? updated : g))
             .sort((a, b) => a.nama.localeCompare(b.nama)),
-        }));
+        );
         showToast(res.message || 'Data tour guide berhasil diperbarui.', 'success');
       } else {
         const res = await apiRequest<{
@@ -1329,15 +1359,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             kontak?: string | null;
             paket_wisata_count?: number;
           };
-        }>('/tour-guides', {
-          method: 'POST',
-          body: JSON.stringify(payload),
-        });
+        }>('/tour-guides', { method: 'POST', body: JSON.stringify(payload) });
         const created = normalizeGuide(res.data);
-        setState((prev) => ({
-          ...prev,
-          guides: [...prev.guides, created].sort((a, b) => a.nama.localeCompare(b.nama)),
-        }));
+        setGuides((prev) => [...prev, created].sort((a, b) => a.nama.localeCompare(b.nama)));
         showToast(res.message || 'Tour guide baru berhasil ditambahkan.', 'success');
       }
       setGuidesError(null);
@@ -1359,17 +1383,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         `/tour-guides/${encodeURIComponent(id)}`,
         { method: 'DELETE' },
       );
-      setState((prev) => ({
-        ...prev,
-        guides: prev.guides.filter((g) => g.id !== id),
-      }));
+      setGuides((prev) => prev.filter((g) => g.id !== id));
       showToast(res.message || 'Data tour guide berhasil dihapus.', 'info');
       return { ok: true };
     } catch (err) {
-      const message =
-        err instanceof ApiError
-          ? err.message
-          : 'Gagal menghapus data tour guide.';
+      const message = err instanceof ApiError ? err.message : 'Gagal menghapus data tour guide.';
       showToast(message, 'error');
       return { ok: false, error: message };
     }
@@ -1382,32 +1400,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         navigate,
         currentUser,
         authLoading,
-        users: state.users,
-        cities: state.cities,
+        cities,
         citiesLoading,
         citiesError,
         refreshCities,
-        categories: state.categories,
+        categories,
         categoriesLoading,
         categoriesError,
         refreshCategories,
-        facilities: state.facilities,
+        facilities,
         facilitiesLoading,
         facilitiesError,
         refreshFacilities,
-        guides: state.guides,
+        guides,
         guidesLoading,
         guidesError,
         refreshGuides,
-        destinations: state.destinations,
+        destinations,
         destinationsLoading,
         destinationsError,
         refreshDestinations,
-        packages: state.packages,
+        packages,
         packagesLoading,
         packagesError,
         refreshPackages,
-        reservations: state.reservations,
+        reservations,
         reservationsLoading,
         reservationsError,
         refreshReservations,
@@ -1417,9 +1434,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         authRedirectTarget,
         openAuthModal,
         closeAuthModal,
+        profileModalOpen,
+        openProfileModal,
+        closeProfileModal,
         login,
-        quickLoginAs,
         registerTourist,
+        updateProfile,
+        updatePassword,
         logout,
         getCity,
         getCategory,

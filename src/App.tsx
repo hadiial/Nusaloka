@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { AuthModal } from './components/AuthModal';
+import { ProfileModal } from './components/ProfileModal';
 import { ToastBanner } from './components/ToastBanner';
 import { AppProvider, useApp } from './context/AppContext';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
@@ -26,7 +27,7 @@ import { PackageDetailPage } from './pages/public/PackageDetailPage';
 import { PackageListPage } from './pages/public/PackageListPage';
 
 const AppRouter: React.FC = () => {
-  const { route, currentUser, authLoading, quickLoginAs, navigate } = useApp();
+  const { route, currentUser, authLoading, navigate } = useApp();
 
   const requireAdmin = (node: React.ReactNode) => {
     if (authLoading) {
@@ -52,10 +53,10 @@ const AppRouter: React.FC = () => {
           <div className="space-y-2.5 pt-2">
             <button
               type="button"
-              onClick={() => void quickLoginAs('pengelola')}
+              onClick={() => navigate({ name: 'login', redirectAfter: route })}
               className="w-full py-2.5 px-4 rounded-md bg-light-primary text-light-on-primary text-label-lg font-semibold"
             >
-              Masuk sebagai Pengelola (Admin Nusaloka)
+              Masuk sebagai Pengelola
             </button>
             <button
               type="button"
@@ -115,6 +116,7 @@ export default function App() {
     <AppProvider>
       <AppRouter />
       <AuthModal />
+      <ProfileModal />
       <ToastBanner />
     </AppProvider>
   );

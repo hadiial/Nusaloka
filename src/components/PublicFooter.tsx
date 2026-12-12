@@ -3,7 +3,7 @@ import { useApp } from '../context/AppContext';
 import { BrandMark } from './BrandMark';
 
 export const PublicFooter: React.FC = () => {
-  const { navigate, quickLoginAs } = useApp();
+  const { navigate } = useApp();
 
   return (
     <footer className="bg-light-inverse-surface text-light-inverse-on-surface mt-auto border-t border-white/10">
@@ -69,7 +69,9 @@ export const PublicFooter: React.FC = () => {
               <li className="pt-1">
                 <button
                   type="button"
-                  onClick={() => void quickLoginAs('pengelola')}
+                  onClick={() =>
+                    navigate({ name: 'login', redirectAfter: { name: 'admin-dashboard' } })
+                  }
                   className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-light-primary/25 hover:bg-light-primary text-light-inverse-primary hover:text-white border border-light-inverse-primary/30 text-label-md font-semibold transition-colors"
                 >
                   <span className="material-symbols-outlined text-[18px]">

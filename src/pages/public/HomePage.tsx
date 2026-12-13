@@ -426,14 +426,23 @@ export const HomePage: React.FC = () => {
 
         {/* Paket Wisata Terbaru */}
         <section>
-          <div className="mb-6">
-            <h2 className="text-headline-md text-light-on-surface font-bold">
-              Paket Wisata Terbaru
-            </h2>
-            <p className="text-body-md text-light-on-surface-variant mt-1">
-              Jadwal keberangkatan terdekat dengan kuota terbatas. Login sebagai Wisatawan untuk
-              memesan.
-            </p>
+          <div className="flex items-end justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-headline-md text-light-on-surface font-bold">
+                Paket Wisata Terbaru
+              </h2>
+              <p className="text-body-md text-light-on-surface-variant mt-1">
+                Jadwal keberangkatan terdekat dengan kuota terbatas. Login sebagai Wisatawan untuk
+                memesan.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate({ name: 'packages' })}
+              className="px-4 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-lg text-light-on-surface transition-colors whitespace-nowrap"
+            >
+              Jelajahi Paket
+            </button>
           </div>
 
           <HorizontalShowcase

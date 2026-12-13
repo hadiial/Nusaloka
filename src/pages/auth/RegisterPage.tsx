@@ -37,12 +37,18 @@ export const RegisterPage: React.FC = () => {
     e.preventDefault();
     setFormError('');
     const next: Record<string, string> = {};
+    const trimmedKontak = kontak.trim();
     if (!nama.trim()) next.nama = 'Nama lengkap wajib diisi.';
     if (!username.trim() || username.trim().length < 3) {
       next.username = 'Username minimal 3 karakter.';
     }
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       next.email = 'Format email belum valid.';
+    }
+    if (!trimmedKontak) {
+      next.kontak = 'Kontak / No. HP wajib diisi.';
+    } else if (!/^[0-9+\-\s]{8,20}$/.test(trimmedKontak)) {
+      next.kontak = 'Format nomor telepon belum valid (8–20 karakter).';
     }
     if (password.length < 8) next.password = 'Kata sandi minimal 8 karakter.';
     if (password !== confirmPassword) {
@@ -57,7 +63,7 @@ export const RegisterPage: React.FC = () => {
         nama: nama.trim(),
         username: username.trim(),
         email: email.trim(),
-        kontak: kontak.trim() || null,
+        kontak: trimmedKontak,
         password,
         password_confirmation: confirmPassword,
       });
@@ -130,10 +136,10 @@ export const RegisterPage: React.FC = () => {
 
           <div>
             <h1 className="text-headline-md sm:text-headline-lg font-extrabold text-light-on-surface">
-              Registrasi Akun Wisatawan
+              Registrasi Akun Baru
             </h1>
             <p className="text-body-md text-light-on-surface-variant mt-1.5 leading-relaxed">
-              Lengkapi data diri Anda di bawah ini untuk membuat akun Wisatawan Nusaloka.
+              Lengkapi data diri Anda di bawah ini untuk membuat akun Nusaloka.
             </p>
           </div>
 
@@ -157,7 +163,7 @@ export const RegisterPage: React.FC = () => {
                     setNama(e.target.value);
                     if (errors.nama) setErrors((p) => ({ ...p, nama: '' }));
                   }}
-                  placeholder="Budi Santoso"
+                  placeholder="Nama Anda"
                   className={`w-full px-3.5 py-2.5 rounded-lg border text-body-md text-light-on-surface bg-light-surface-container-lowest focus:outline-none focus:ring-2 ${
                     errors.nama
                       ? 'border-error focus:ring-error/30'
@@ -180,7 +186,7 @@ export const RegisterPage: React.FC = () => {
                     setUsername(e.target.value);
                     if (errors.username) setErrors((p) => ({ ...p, username: '' }));
                   }}
-                  placeholder="sintawijaya"
+                  placeholder="username_anda"
                   className={`w-full px-3.5 py-2.5 rounded-lg border text-body-md text-light-on-surface bg-light-surface-container-lowest focus:outline-none focus:ring-2 ${
                     errors.username
                       ? 'border-error focus:ring-error/30'
@@ -219,16 +225,17 @@ export const RegisterPage: React.FC = () => {
 
               <div>
                 <label className="block text-label-md font-semibold text-light-on-surface mb-1.5">
-                  Kontak / No. HP (Opsional)
+                  Kontak / No. HP
                 </label>
                 <input
                   type="tel"
+                  required
                   value={kontak}
                   onChange={(e) => {
                     setKontak(e.target.value);
                     if (errors.kontak) setErrors((p) => ({ ...p, kontak: '' }));
                   }}
-                  placeholder="081290441122"
+                  placeholder="08xxxxxxxxxx"
                   className={`w-full px-3.5 py-2.5 rounded-lg border text-body-md text-light-on-surface bg-light-surface-container-lowest focus:outline-none focus:ring-2 ${
                     errors.kontak
                       ? 'border-error focus:ring-error/30'

@@ -11,11 +11,11 @@ interface PaymentFailedPageProps {
 export const PaymentFailedPage: React.FC<PaymentFailedPageProps> = ({ reservationId }) => {
   const { getReservation, getPackage, cancelReservation, navigate } = useApp();
   const reservation = getReservation(reservationId);
-  const pkg = reservation ? getPackage(reservation.packageId) : undefined;
+  const pkg = reservation ? getPackage(reservation.paket_wisata_id) : undefined;
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
     if (reservation) {
-      cancelReservation(reservation.id);
+      await cancelReservation(reservation.id);
     }
     navigate({ name: 'my-reservations' });
   };
@@ -50,23 +50,23 @@ export const PaymentFailedPage: React.FC<PaymentFailedPageProps> = ({ reservatio
           {reservation && (
             <div className="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-5 space-y-2.5 text-body-md">
               <div className="flex justify-between">
-                <span className="text-light-on-surface-variant">Kode Booking</span>
+                <span className="text-light-on-surface-variant">ID Reservasi</span>
                 <span className="font-mono font-bold text-light-on-surface">
-                  {reservation.bookingCode}
+                  #{reservation.id}
                 </span>
               </div>
               <div className="flex justify-between gap-4">
                 <span className="text-light-on-surface-variant">Paket Wisata</span>
-                <span className="font-semibold text-right">{pkg?.title ?? '-'}</span>
+                <span className="font-semibold text-right">{pkg?.nama_paket ?? '-'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-light-on-surface-variant">Tanggal Kunjungan</span>
-                <span>{formatDateId(reservation.visitDate)}</span>
+                <span>{formatDateId(reservation.tanggal_kunjungan)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-light-on-surface-variant">Total Tagihan</span>
                 <span className="font-bold text-error tabular-nums">
-                  {formatRupiah(reservation.totalPrice)}
+                  {formatRupiah(reservation.total)}
                 </span>
               </div>
             </div>
@@ -75,7 +75,7 @@ export const PaymentFailedPage: React.FC<PaymentFailedPageProps> = ({ reservatio
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
-              onClick={handleCancel}
+              onClick={() => void handleCancel()}
               className="py-2.5 px-4 rounded-md border border-error/40 text-error hover:bg-error-container/50 text-label-lg font-semibold transition-colors"
             >
               Batalkan Reservasi

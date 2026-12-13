@@ -15,22 +15,22 @@ export const AdminReportsPage: React.FC = () => {
 
   const filtered = useMemo(() => {
     return reservations.filter((r) => {
-      if (fromDate && r.visitDate < fromDate) return false;
-      if (toDate && r.visitDate > toDate) return false;
-      if (packageFilter && r.packageId !== packageFilter) return false;
-      if (statusFilter !== 'Semua' && r.reservationStatus !== statusFilter) return false;
+      if (fromDate && r.tanggal_kunjungan < fromDate) return false;
+      if (toDate && r.tanggal_kunjungan > toDate) return false;
+      if (packageFilter && r.paket_wisata_id !== packageFilter) return false;
+      if (statusFilter !== 'Semua' && r.status_reservasi !== statusFilter) return false;
       return true;
     });
   }, [reservations, fromDate, toDate, packageFilter, statusFilter]);
 
-  const confirmedList = filtered.filter((r) => r.reservationStatus === 'Confirmed');
-  const pendingCount = filtered.filter((r) => r.reservationStatus === 'Pending').length;
-  const cancelledCount = filtered.filter((r) => r.reservationStatus === 'Cancelled').length;
+  const confirmedList = filtered.filter((r) => r.status_reservasi === 'confirmed');
+  const pendingCount = filtered.filter((r) => r.status_reservasi === 'pending').length;
+  const cancelledCount = filtered.filter((r) => r.status_reservasi === 'cancelled').length;
 
-  const totalRevenue = confirmedList.reduce((sum, r) => sum + r.totalPrice, 0);
+  const totalRevenue = confirmedList.reduce((sum, r) => sum + r.total, 0);
   const totalParticipants = filtered
-    .filter((r) => r.reservationStatus !== 'Cancelled')
-    .reduce((sum, r) => sum + r.peopleCount, 0);
+    .filter((r) => r.status_reservasi !== 'cancelled')
+    .reduce((sum, r) => sum + r.kuantitas, 0);
   const avgParticipants =
     filtered.length > 0 ? Math.round((totalParticipants / filtered.length) * 10) / 10 : 0;
 
@@ -46,9 +46,9 @@ export const AdminReportsPage: React.FC = () => {
   };
 
   const badgeTone = (status: ReservationStatus) =>
-    status === 'Confirmed'
+    status === 'confirmed'
       ? 'bg-success-container text-on-success-container'
-      : status === 'Pending'
+      : status === 'pending'
         ? 'bg-warning-container text-on-warning-container'
         : 'bg-error-container text-on-error-container';
 
@@ -120,7 +120,7 @@ export const AdminReportsPage: React.FC = () => {
                 <option value="">Semua Paket Wisata</option>
                 {packages.map((pkg) => (
                   <option key={pkg.id} value={pkg.id}>
-                    {pkg.title}
+                    {pkg.nama_paket}
                   </option>
                 ))}
               </select>
@@ -135,9 +135,9 @@ export const AdminReportsPage: React.FC = () => {
                 className="w-full px-3.5 py-2 rounded-md border border-light-outline-variant text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary"
               >
                 <option value="Semua">Semua Status</option>
-                <option value="Confirmed">Confirmed</option>
-                <option value="Pending">Pending</option>
-                <option value="Cancelled">Cancelled</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="pending">Pending</option>
+                <option value="cancelled">Cancelled</option>
               </select>
             </div>
           </div>
@@ -217,34 +217,34 @@ export const AdminReportsPage: React.FC = () => {
                   </tr>
                 ) : (
                   filtered.map((res) => {
-                    const pkg = getPackage(res.packageId);
+                    const pkg = getPackage(res.paket_wisata_id);
                     return (
                       <tr key={res.id} className="hover:bg-light-surface-container-low/30">
                         <td className="py-3.5 px-6 font-mono text-label-md font-bold text-light-on-surface whitespace-nowrap">
-                          {res.bookingCode}
+                          #{res.id}
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap tabular-nums text-light-on-surface-variant">
-                          {formatDateId(res.visitDate)}
+                          {formatDateId(res.tanggal_kunjungan)}
                         </td>
                         <td className="py-3.5 px-4 font-semibold text-light-on-surface">
-                          {res.touristName}
+                          {res.wisatawan?.nama ?? `Wisatawan #${res.wisatawan_id}`}
                         </td>
                         <td className="py-3.5 px-4 text-light-on-surface-variant">
-                          {pkg?.title ?? '-'}
+                          {pkg?.nama_paket ?? '-'}
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap tabular-nums">
-                          {res.peopleCount} orang
+                          {res.kuantitas} orang
                         </td>
                         <td className="py-3.5 px-4 font-bold text-light-primary whitespace-nowrap tabular-nums">
-                          {formatRupiah(res.totalPrice)}
+                          {formatRupiah(res.total)}
                         </td>
                         <td className="py-3.5 px-6 text-right whitespace-nowrap">
                           <span
-                            className={`inline-block px-2.5 py-0.5 rounded-full text-label-sm font-bold ${badgeTone(
-                              res.reservationStatus,
+                            className={`inline-block px-2.5 py-0.5 rounded-full text-label-sm font-bold capitalize ${badgeTone(
+                              res.status_reservasi,
                             )}`}
                           >
-                            {res.reservationStatus}
+                            {res.status_reservasi}
                           </span>
                         </td>
                       </tr>
@@ -326,7 +326,7 @@ export const AdminReportsPage: React.FC = () => {
                 </div>
                 <div className="pt-2 border-t border-light-outline-variant">
                   <p className="text-label-lg font-bold text-light-on-surface">
-                    {currentUser?.name ?? 'Arif Rahmawan'}
+                    {currentUser?.nama ?? 'Admin Nusaloka'}
                   </p>
                   <p className="text-label-sm text-light-outline">Administrator Utama</p>
                 </div>

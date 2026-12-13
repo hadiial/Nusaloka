@@ -34,7 +34,7 @@ Internet (HTTPS :443 / HTTP :80)
 
 | Service (`compose.yaml`) | Nama Container | Image / Build | Peran & Isolasi |
 | :--- | :--- | :--- | :--- |
-| `app` | `nusaloka_app` | Build dari `Dockerfile` (`php:8.4-fpm`) | Menjalankan aplikasi Laravel 13 dari `./src:/var/www/html`, membawa ekstensi PHP (`pdo_mysql`, `mbstring`, `exif`, `pcntl`, `bcmath`, `gd`, `zip`) dan Composer. Hanya melayani FastCGI pada port internal `9000`. |
+| `app` | `nusaloka_app` | Multi-stage build dari `Dockerfile` (`node:22-alpine` → `php:8.4-fpm`) | Stage pertama mem-build aset produksi React/TypeScript + Tailwind CSS (`src/package.json` → `src/public/build/manifest.json`). Stage runtime menjalankan aplikasi Laravel 13 dari `./src:/var/www/html` dengan ekstensi PHP (`pdo_mysql`, `mbstring`, `exif`, `pcntl`, `bcmath`, `gd`, `zip`) dan Composer. Hanya melayani FastCGI pada port internal `9000`. |
 | `web` | `nusaloka_web` | `nginx:alpine` | Web server container dengan konfigurasi `./docker/nginx/default.conf`. Menyajikan aset publik (`/var/www/html/public`) dan meneruskan skrip `.php` ke `app:9000`. Mengekspos port host `8000:80`. |
 | `db` | `nusaloka_db` | `mysql:8.0` | Server basis data MySQL 8.0 yang **tidak diekspos ke publik** (hanya dapat diakses oleh container lain dalam jaringan `nusaloka_net` via hostname `db:3306`). Data persisten disimpan pada *named volume* `nusaloka_db_data`. |
 
@@ -218,13 +218,23 @@ Pastikan ketiga container (`nusaloka_app`, `nusaloka_web`, `nusaloka_db`) bersta
 docker compose ps
 ```
 
-### 4.2. Instalasi Dependensi Production & Generate `APP_KEY`
+### 4.2. Instalasi Dependensi Production, Build Aset Frontend & Generate `APP_KEY`
 
-Karena `compose.yaml` me-mount direktori `./src:/var/www/html` dan `src/vendor/` tidak di-commit ke Git, jalankan instalasi dependensi Composer tanpa paket *dev* di dalam container `app`:
+Karena `compose.yaml` me-mount direktori host `./src:/var/www/html` (dan `src/vendor/` serta `src/public/build/` tidak di-commit ke Git), pastikan dependensi Composer dan hasil build aset Vite produksi tersedia pada direktori ter-mount:
 
 ```bash
+# 1. Instal dependensi Composer tanpa paket dev
 docker compose exec app composer install --no-dev --optimize-autoloader
+
+# 2. Build aset produksi React/Vite ke src/public/build/manifest.json
+#    (Jika Node.js tersedia di host VPS, jalankan dari root repo; atau gunakan container node sementara)
+docker run --rm -v "$(pwd)/src:/app" -w /app node:22-alpine sh -c "npm ci && npm run build"
+
+# 3. Pastikan file dev hot-reload tidak tertinggal agar spa.blade.php memakai manifest produksi
+rm -f src/public/hot
 ```
+
+> **Catatan Build Image vs Bind-Mount:** `Dockerfile` sudah menggunakan *multi-stage build* (`node:22-alpine` → `php:8.4-fpm`) yang membangun `public/build/manifest.json` dan menghapus `public/hot` di dalam image. Namun karena `compose.yaml` memakai *bind mount* `./src:/var/www/html`, menjalankan build aset ke `./src/public/build` di atas memastikan direktori host yang di-mount selalu memiliki manifest terbaru.
 
 Jika `APP_KEY` pada `src/.env` masih kosong, generate kunci enkripsi Laravel:
 
@@ -356,13 +366,17 @@ git pull origin main
 # 3. Rebuild container jika ada perubahan pada Dockerfile/compose.yaml (aman dijalankan setiap rilis)
 docker compose up -d --build
 
-# 4. Sinkronisasi dependensi Composer production
+# 4. Sinkronisasi dependensi Composer production & build ulang aset React/Vite
 docker compose exec app composer install --no-dev --optimize-autoloader
+docker run --rm -v "$(pwd)/src:/app" -w /app node:22-alpine sh -c "npm ci && npm run build"
+rm -f src/public/hot
 
 # 5. Jalankan migrasi baru (jika ada)
 docker compose exec app php artisan migrate --force
 
 # 6. Segarkan cache aplikasi dan pastikan permission tetap valid
+#    (Token Bearer API disimpan pada store terpisah `storage/framework/api-tokens`,
+#     sehingga sesi API aktif tidak ikut terhapus saat `optimize:clear` dijalankan)
 docker compose exec app chown -R www-data:www-data storage bootstrap/cache
 docker compose exec app php artisan optimize:clear
 docker compose exec app php artisan optimize

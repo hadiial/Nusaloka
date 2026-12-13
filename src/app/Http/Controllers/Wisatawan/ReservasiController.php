@@ -115,12 +115,16 @@ class ReservasiController extends Controller
 
         $validated = $request->validate([
             'metode_simulasi' => ['required', 'string', 'in:'.implode(',', self::METODE_SIMULASI)],
+            'status_pembayaran' => ['nullable', 'string', 'in:berhasil,gagal'],
         ], [
             'metode_simulasi.required' => 'Metode pembayaran simulasi wajib dipilih.',
             'metode_simulasi.in' => 'Metode pembayaran simulasi tidak valid.',
+            'status_pembayaran.in' => 'Hasil simulasi pembayaran tidak valid.',
         ]);
 
-        $statusHasil = DB::transaction(function () use ($reservasi, $validated): string {
+        $hasilSimulasi = $validated['status_pembayaran'] ?? 'berhasil';
+
+        $statusHasil = DB::transaction(function () use ($reservasi, $validated, $hasilSimulasi): string {
             $lockedReservasi = Reservasi::whereKey($reservasi->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -131,6 +135,20 @@ class ReservasiController extends Controller
 
             if ($lockedReservasi->status_reservasi !== 'pending') {
                 return 'not_payable';
+            }
+
+            if ($hasilSimulasi === 'gagal') {
+                PembayaranSimulasi::updateOrCreate(
+                    ['reservasi_id' => $lockedReservasi->id],
+                    [
+                        'metode_simulasi' => $validated['metode_simulasi'],
+                        'nominal' => $lockedReservasi->total,
+                        'status_pembayaran' => 'gagal',
+                        'waktu_bayar' => null,
+                    ]
+                );
+
+                return 'failed';
             }
 
             PembayaranSimulasi::updateOrCreate(
@@ -156,6 +174,12 @@ class ReservasiController extends Controller
 
         if ($statusHasil === 'not_payable') {
             return back()->with('error', 'Reservasi yang sudah dibatalkan tidak dapat dibayar.');
+        }
+
+        if ($statusHasil === 'failed') {
+            return redirect()
+                ->route('wisatawan.reservasi.show', $reservasi)
+                ->with('error', 'Simulasi pembayaran gagal. Anda dapat mencoba bayar lagi.');
         }
 
         return redirect()

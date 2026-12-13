@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { getInitials } from '../utils/formatters';
 import { BrandMark } from './BrandMark';
 
 export const PublicNavbar: React.FC = () => {
-  const { route, navigate, currentUser, reservations, logout, quickLoginAs } =
+  const { route, navigate, currentUser, reservations, logout, openProfileModal } =
     useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const pendingCount = currentUser
-    ? reservations.filter(
-        (r) => r.userId === currentUser.id && r.reservationStatus === 'Pending',
-      ).length
-    : 0;
+  const pendingCount =
+    currentUser?.role === 'wisatawan'
+      ? reservations.filter((r) => r.status_reservasi === 'pending').length
+      : 0;
 
   const isActive = (name: string) => route.name === name;
 
@@ -81,7 +81,7 @@ export const PublicNavbar: React.FC = () => {
               )}
             </button>
           )}
-          {currentUser && currentUser.role === 'admin' && (
+          {currentUser && currentUser.role === 'pengelola' && (
             <button
               type="button"
               onClick={() => navigate({ name: 'admin-dashboard' })}
@@ -97,22 +97,27 @@ export const PublicNavbar: React.FC = () => {
         <div className="hidden md:flex items-center gap-2.5 shrink-0">
           {currentUser ? (
             <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant">
+              <button
+                type="button"
+                onClick={openProfileModal}
+                title="Ubah Profil & Kata Sandi"
+                className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-md bg-light-surface-container-low hover:bg-light-surface-container border border-light-outline-variant transition-colors"
+              >
                 <div className="w-7 h-7 rounded-full bg-light-primary text-light-on-primary text-label-md font-bold flex items-center justify-center shrink-0">
-                  {currentUser.avatarInitials}
+                  {getInitials(currentUser.nama)}
                 </div>
                 <div className="text-left leading-tight">
                   <div className="text-label-md text-light-on-surface font-semibold whitespace-nowrap">
-                    {currentUser.name}
+                    {currentUser.nama}
                   </div>
                   <div className="text-[11px] text-light-outline capitalize">
-                    {currentUser.role === 'admin' ? 'Pengelola' : 'Wisatawan'}
+                    {currentUser.role === 'pengelola' ? 'Pengelola' : 'Wisatawan'} · Profil
                   </div>
                 </div>
-              </div>
+              </button>
               <button
                 type="button"
-                onClick={logout}
+                onClick={() => void logout()}
                 className="px-3 py-2 rounded-md border border-light-outline-variant text-label-md text-light-on-surface-variant hover:text-error hover:border-error/40 hover:bg-error-container/40 transition-colors whitespace-nowrap inline-flex items-center gap-1.5"
               >
                 <span className="material-symbols-outlined text-[17px]">logout</span>
@@ -204,7 +209,7 @@ export const PublicNavbar: React.FC = () => {
               )}
             </button>
           )}
-          {currentUser?.role === 'admin' && (
+          {currentUser?.role === 'pengelola' && (
             <button
               type="button"
               onClick={() => {
@@ -219,13 +224,21 @@ export const PublicNavbar: React.FC = () => {
           <div className="pt-3 border-t border-light-outline-variant flex flex-col gap-2">
             {currentUser ? (
               <div className="flex items-center justify-between gap-2">
-                <div className="text-body-md font-semibold text-light-on-surface">
-                  {currentUser.name}
-                </div>
                 <button
                   type="button"
                   onClick={() => {
-                    logout();
+                    setMobileOpen(false);
+                    openProfileModal();
+                  }}
+                  className="text-left text-body-md font-semibold text-light-on-surface hover:text-light-primary inline-flex items-center gap-1.5"
+                >
+                  <span className="material-symbols-outlined text-[18px]">manage_accounts</span>
+                  <span>{currentUser.nama}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void logout();
                     setMobileOpen(false);
                   }}
                   className="px-3 py-1.5 rounded-md border border-error/40 text-error text-label-md font-semibold"
@@ -234,41 +247,26 @@ export const PublicNavbar: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="space-y-2">
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      navigate({ name: 'login' });
-                    }}
-                    className="py-2 rounded-md border border-light-outline-variant text-label-lg text-light-on-surface font-semibold"
-                  >
-                    Login
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      navigate({ name: 'register' });
-                    }}
-                    className="py-2 rounded-md bg-light-primary text-light-on-primary text-label-lg font-semibold"
-                  >
-                    Daftar
-                  </button>
-                </div>
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     setMobileOpen(false);
-                    quickLoginAs('admin');
+                    navigate({ name: 'login' });
                   }}
-                  className="w-full py-2 rounded-md bg-light-secondary-container text-light-on-secondary-container text-label-md font-semibold inline-flex items-center justify-center gap-1.5"
+                  className="py-2 rounded-md border border-light-outline-variant text-label-lg text-light-on-surface font-semibold"
                 >
-                  <span className="material-symbols-outlined text-[17px]">
-                    admin_panel_settings
-                  </span>
-                  <span>Masuk Admin / Pengelola</span>
+                  Login
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    navigate({ name: 'register' });
+                  }}
+                  className="py-2 rounded-md bg-light-primary text-light-on-primary text-label-lg font-semibold"
+                >
+                  Daftar
                 </button>
               </div>
             )}

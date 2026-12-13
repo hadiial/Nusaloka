@@ -8,35 +8,40 @@ export const AuthModal: React.FC = () => {
     authRedirectTarget,
     closeAuthModal,
     login,
-    quickLoginAs,
     navigate,
   } = useApp();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   if (!authModalOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (!identifier.trim() || !password) {
       setError('Mohon isi email/username dan kata sandi.');
       return;
     }
-    const res = login(identifier, password);
-    if (!res.ok) {
-      setError(res.error ?? 'Gagal masuk.');
-      return;
-    }
-    const next = authRedirectTarget;
-    closeAuthModal();
-    if (next) {
-      navigate(next);
-    } else if (res.user?.role === 'admin') {
-      navigate({ name: 'admin-dashboard' });
+    setSubmitting(true);
+    try {
+      const res = await login(identifier, password);
+      if (!res.ok) {
+        setError(res.error ?? 'Gagal masuk.');
+        return;
+      }
+      const next = authRedirectTarget;
+      closeAuthModal();
+      if (next) {
+        navigate(next);
+      } else if (res.user?.role === 'pengelola') {
+        navigate({ name: 'admin-dashboard' });
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -86,7 +91,7 @@ export const AuthModal: React.FC = () => {
               type="text"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="sinta.wijaya@email.com"
+              placeholder="nama@email.com atau username"
               className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary focus:border-light-primary"
             />
           </div>
@@ -118,32 +123,13 @@ export const AuthModal: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full py-2.5 px-4 rounded-md bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-semibold transition-colors"
+            disabled={submitting}
+            className="w-full py-2.5 px-4 rounded-md bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-semibold transition-colors disabled:opacity-50"
           >
-            Masuk Sekarang
+            {submitting ? 'Memproses...' : 'Masuk Sekarang'}
           </button>
 
-          <div className="pt-2 border-t border-light-outline-variant space-y-2.5">
-            <p className="text-label-md text-light-outline text-center">Atau masuk cepat akun demo:</p>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => quickLoginAs('wisatawan')}
-                className="px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-low hover:bg-light-primary-container hover:border-light-primary text-label-md text-light-on-surface font-semibold transition-colors whitespace-nowrap"
-              >
-                Wisatawan (Sinta)
-              </button>
-              <button
-                type="button"
-                onClick={() => quickLoginAs('admin')}
-                className="px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-low hover:bg-light-secondary-container hover:border-light-secondary text-label-md text-light-on-surface font-semibold transition-colors whitespace-nowrap"
-              >
-                Pengelola (Arif)
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between pt-2 text-body-md">
+          <div className="flex items-center justify-between pt-3 border-t border-light-outline-variant text-body-md">
             <button
               type="button"
               onClick={() => {

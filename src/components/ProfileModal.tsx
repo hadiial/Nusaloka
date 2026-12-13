@@ -100,9 +100,9 @@ export const ProfileModal: React.FC = () => {
             </div>
             <div>
               <h2 id="profile-modal-title" className="text-title-md font-bold text-light-on-surface">
-                Profil &amp; Keamanan Akun
+                Profil & Keamanan Akun
               </h2>
-              <p className="text-label-sm text-light-outline capitalize">
+              <p className="text-label-sm text-light-outline">
                 @{currentUser.username} · {currentUser.role}
               </p>
             </div>
@@ -160,7 +160,7 @@ export const ProfileModal: React.FC = () => {
 
           {tab === 'profil' ? (
             <form onSubmit={handleProfileSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 text-body-sm p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant/60">
+              <div className="space-y-2.5 text-body-sm p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant/60">
                 <div>
                   <span className="block text-label-sm text-light-outline">Email</span>
                   <span className="font-medium text-light-on-surface break-all">

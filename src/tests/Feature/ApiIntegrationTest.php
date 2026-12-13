@@ -10,7 +10,10 @@ use App\Models\TempatWisata;
 use App\Models\TourGuide;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ApiIntegrationTest extends TestCase
@@ -257,5 +260,120 @@ class ApiIntegrationTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.nama_paket', 'Sailing Komodo 3H2M')
             ->assertJsonPath('meta.total', 1);
+    }
+
+    public function test_api_password_update_rejects_invalid_current_password(): void
+    {
+        $wisatawan = $this->createUser('wisatawan', [
+            'password_hash' => Hash::make('PasswordAsli123!'),
+        ]);
+        $tokenWisatawan = $this->loginAndGetToken($wisatawan, 'PasswordAsli123!');
+
+        $this->withToken($tokenWisatawan)
+            ->putJson('/api/profil/password', [
+                'current_password' => 'PasswordSalah999!',
+                'password' => 'PasswordBaru456!',
+                'password_confirmation' => 'PasswordBaru456!',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['current_password']);
+
+        $this->assertTrue(Hash::check('PasswordAsli123!', $wisatawan->refresh()->password_hash));
+
+        $pengelola = $this->createUser('pengelola', [
+            'password_hash' => Hash::make('AdminAsli123!'),
+        ]);
+        $tokenPengelola = $this->loginAndGetToken($pengelola, 'AdminAsli123!');
+
+        $this->withToken($tokenPengelola)
+            ->putJson('/api/profil/password', [
+                'current_password' => 'AdminSalah999!',
+                'password' => 'AdminBaru456!',
+                'password_confirmation' => 'AdminBaru456!',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['current_password']);
+
+        $this->assertTrue(Hash::check('AdminAsli123!', $pengelola->refresh()->password_hash));
+    }
+
+    public function test_pengelola_can_upload_multipart_destination_photos_and_invalid_files_are_rejected(): void
+    {
+        Storage::fake('public');
+
+        $pengelola = $this->createUser('pengelola');
+        $token = $this->loginAndGetToken($pengelola);
+
+        $kota = Kota::create(['nama_kota' => 'Labuan Bajo']);
+        $kategori = Kategori::create(['nama_kategori' => 'Bahari']);
+
+        $photo = UploadedFile::fake()->image('pantai-pink.jpg', 640, 480);
+
+        $response = $this->withToken($token)
+            ->post('/api/tempat-wisata', [
+                'kota_id' => $kota->id,
+                'kategori_id' => $kategori->id,
+                'nama' => 'Pantai Pink Komodo',
+                'alamat' => 'Taman Nasional Komodo, Manggarai Barat',
+                'link_gmaps' => 'https://maps.google.com/?q=Pink+Beach+Komodo',
+                'deskripsi' => 'Pantai berpasir merah muda ikonik.',
+                'htm' => 50000,
+                'rating' => 4.9,
+                'foto' => [$photo],
+                'keterangan_foto' => ['Panorama Pantai Pink'],
+            ], [
+                'Accept' => 'application/json',
+            ]);
+
+        $response->assertCreated();
+        $urlFoto = (string) $response->json('data.foto.0.url_foto');
+        $this->assertStringStartsWith('/storage/tempat-wisata/', $urlFoto);
+        $this->assertSame('Panorama Pantai Pink', $response->json('data.foto.0.keterangan'));
+
+        $relativePath = substr($urlFoto, strlen('/storage/'));
+        Storage::disk('public')->assertExists($relativePath);
+
+        // File non-gambar harus ditolak validasi (422)
+        $invalidFile = UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf');
+
+        $this->withToken($token)
+            ->post('/api/tempat-wisata', [
+                'kota_id' => $kota->id,
+                'kategori_id' => $kategori->id,
+                'nama' => 'Destinasi Invalid',
+                'alamat' => 'Alamat Uji',
+                'htm' => 10000,
+                'foto' => [$invalidFile],
+            ], [
+                'Accept' => 'application/json',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['foto.0']);
+    }
+
+    public function test_api_bearer_token_survives_default_cache_clear(): void
+    {
+        config(['cache.api_token_store' => 'api_tokens']);
+
+        $wisatawan = $this->createUser('wisatawan');
+        $token = $this->loginAndGetToken($wisatawan);
+
+        // Bersihkan default cache store seperti saat `php artisan cache:clear`
+        Cache::flush();
+
+        // Token pada store khusus api_tokens tetap aktif
+        $this->withToken($token)
+            ->getJson('/api/auth/me')
+            ->assertOk()
+            ->assertJsonPath('user.id', $wisatawan->id);
+
+        // Logout tetap mencabut token dengan bersih
+        $this->withToken($token)
+            ->postJson('/api/auth/logout')
+            ->assertOk();
+
+        $this->withToken($token)
+            ->getJson('/api/auth/me')
+            ->assertUnauthorized();
     }
 }

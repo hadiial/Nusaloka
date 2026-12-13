@@ -97,28 +97,28 @@ function pathToRoute(pathname: string): AppRoute {
   if (failedMatch) {
     return { name: 'payment-failed', reservationId: decodeURIComponent(failedMatch[1]) };
   }
-  if (clean === '/riwayat-reservasi' || clean === '/wisatawan/reservasi') {
+  if (clean === '/riwayat-reservasi') {
     return { name: 'my-reservations' };
   }
   if (clean === '/login') return { name: 'login' };
   if (clean === '/register') return { name: 'register' };
-  if (clean === '/admin' || clean === '/admin/dashboard' || clean === '/pengelola/dashboard') {
+  if (clean === '/admin' || clean === '/admin/dashboard') {
     return { name: 'admin-dashboard' };
   }
-  if (clean === '/admin/destinasi' || clean === '/pengelola/destinasi') {
+  if (clean === '/admin/destinasi') {
     return { name: 'admin-destinations' };
   }
-  if (clean === '/admin/paket' || clean === '/pengelola/paket') {
+  if (clean === '/admin/paket') {
     return { name: 'admin-packages' };
   }
-  if (clean === '/admin/reservasi' || clean === '/pengelola/reservasi') {
+  if (clean === '/admin/reservasi') {
     return { name: 'admin-reservations' };
   }
-  if (clean === '/admin/laporan' || clean === '/pengelola/laporan') {
+  if (clean === '/admin/laporan') {
     return { name: 'admin-reports' };
   }
   const masterMatch = clean.match(
-    /^\/(?:admin|pengelola)\/master\/(kota|kategori|fasilitas|tour-guide)$/,
+    /^\/admin\/master\/(kota|kategori|fasilitas|tour-guide)$/,
   );
   if (masterMatch) {
     return {

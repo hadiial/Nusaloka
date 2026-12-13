@@ -15,7 +15,9 @@ use App\Http\Controllers\Wisatawan\DashboardController as WisatawanDashboardCont
 use App\Http\Controllers\Wisatawan\ReservasiController as WisatawanReservasiController;
 use Illuminate\Support\Facades\Route;
 
-// React SPA (Katalog Publik, Checkout, Riwayat, & Panel Pengelola)
+// React SPA (Antarmuka Utama — Autentikasi via Bearer Token `/api/*`)
+// Path kanonik SPA: `/`, `/destinasi*`, `/paket*`, `/checkout/*`, `/pembayaran-*`,
+// `/riwayat-reservasi`, `/login`, `/register`, dan `/admin/*`.
 Route::view('/', 'spa')->name('home');
 Route::view('/destinasi', 'spa')->name('katalog.destinasi.index');
 Route::view('/destinasi/{tempatWisata}', 'spa')->name('katalog.destinasi.show');
@@ -40,7 +42,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
-// Panel Pengelola
+// Panel Pengelola (Blade/Session — dipertahankan untuk kompatibilitas web session & Feature Test)
 Route::prefix('pengelola')
     ->name('pengelola.')
     ->middleware(['auth', 'role:pengelola'])
@@ -96,7 +98,7 @@ Route::prefix('pengelola')
         Route::post('/reservasi/{reservasi}/batal', [PengelolaReservasiController::class, 'cancel'])->name('reservasi.cancel');
     });
 
-// Area Wisatawan
+// Area Wisatawan (Blade/Session — dipertahankan untuk kompatibilitas web session & Feature Test)
 Route::prefix('wisatawan')
     ->name('wisatawan.')
     ->middleware(['auth', 'role:wisatawan'])

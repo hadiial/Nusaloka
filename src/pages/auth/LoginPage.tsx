@@ -144,7 +144,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectAfter }) => {
                       setFieldErrors((prev) => ({ ...prev, login: undefined }));
                     }
                   }}
-                  placeholder="pengelola@nusaloka.id atau budi_wisata"
+                  placeholder="nama@email.com atau username"
                   className={`w-full pl-10 pr-3.5 py-2.5 rounded-lg border text-body-md text-light-on-surface bg-light-surface-container-lowest focus:outline-none focus:ring-2 ${
                     fieldErrors.login
                       ? 'border-error focus:ring-error/30'

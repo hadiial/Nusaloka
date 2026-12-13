@@ -7,7 +7,6 @@ use App\Http\Middleware\ResolveApiToken;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -107,7 +106,7 @@ class AuthController extends Controller
     {
         $plainToken = $request->bearerToken();
         if ($plainToken) {
-            Cache::forget(ResolveApiToken::CACHE_PREFIX.hash('sha256', $plainToken));
+            ResolveApiToken::tokenStore()->forget(ResolveApiToken::CACHE_PREFIX.hash('sha256', $plainToken));
         }
 
         return response()->json([
@@ -118,7 +117,7 @@ class AuthController extends Controller
     private function issueToken(User $user): string
     {
         $plainToken = Str::random(64);
-        Cache::put(
+        ResolveApiToken::tokenStore()->put(
             ResolveApiToken::CACHE_PREFIX.hash('sha256', $plainToken),
             $user->id,
             now()->addDays(self::TOKEN_TTL_DAYS)

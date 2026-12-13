@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "npm --prefix src run dev",
     "build": "npm --prefix src run build",
-    "preview": "vite preview",
     "clean": "rm -rf src/public/build dist",
     "lint": "tsc --noEmit"
   },

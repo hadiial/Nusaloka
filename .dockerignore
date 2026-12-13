@@ -2,8 +2,12 @@
 .gitignore
 .env
 src/.env
+node_modules
 src/vendor
 src/node_modules
+src/public/hot
+src/public/build
 src/storage/*.key
 docs
 README.md
+audit2.md

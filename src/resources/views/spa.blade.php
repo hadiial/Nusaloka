@@ -25,10 +25,12 @@
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
       rel="stylesheet"
     />
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+      @viteReactRefresh
+      @vite(['main.tsx'])
+    @endif
   </head>
   <body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

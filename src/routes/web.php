@@ -15,19 +15,26 @@ use App\Http\Controllers\Wisatawan\DashboardController as WisatawanDashboardCont
 use App\Http\Controllers\Wisatawan\ReservasiController as WisatawanReservasiController;
 use Illuminate\Support\Facades\Route;
 
-// Katalog Publik
-Route::get('/', [KatalogController::class, 'destinasiIndex'])->name('home');
-Route::get('/destinasi', [KatalogController::class, 'destinasiIndex'])->name('katalog.destinasi.index');
-Route::get('/destinasi/{tempatWisata}', [KatalogController::class, 'destinasiShow'])->name('katalog.destinasi.show');
-Route::get('/paket', [KatalogController::class, 'paketIndex'])->name('katalog.paket.index');
-Route::get('/paket/{paketWisata}', [KatalogController::class, 'paketShow'])->name('katalog.paket.show');
+// React SPA (Antarmuka Utama — Autentikasi via Bearer Token `/api/*`)
+// Path kanonik SPA: `/`, `/destinasi*`, `/paket*`, `/checkout/*`, `/pembayaran-*`,
+// `/riwayat-reservasi`, `/login`, `/register`, dan `/admin/*`.
+Route::view('/', 'spa')->name('home');
+Route::view('/destinasi', 'spa')->name('katalog.destinasi.index');
+Route::view('/destinasi/{tempatWisata}', 'spa')->name('katalog.destinasi.show');
+Route::view('/paket', 'spa')->name('katalog.paket.index');
+Route::view('/paket/{paketWisata}', 'spa')->name('katalog.paket.show');
+Route::view('/checkout/{id}', 'spa');
+Route::view('/pembayaran-berhasil/{id}', 'spa');
+Route::view('/pembayaran-gagal/{id}', 'spa');
+Route::view('/riwayat-reservasi', 'spa');
+Route::view('/admin/{any?}', 'spa')->where('any', '.*');
 
 // Autentikasi
 Route::middleware('guest')->group(function (): void {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::view('/login', 'spa')->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::view('/register', 'spa')->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 });
 
@@ -35,7 +42,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
-// Panel Pengelola
+// Panel Pengelola (Blade/Session — dipertahankan untuk kompatibilitas web session & Feature Test)
 Route::prefix('pengelola')
     ->name('pengelola.')
     ->middleware(['auth', 'role:pengelola'])
@@ -91,7 +98,7 @@ Route::prefix('pengelola')
         Route::post('/reservasi/{reservasi}/batal', [PengelolaReservasiController::class, 'cancel'])->name('reservasi.cancel');
     });
 
-// Area Wisatawan
+// Area Wisatawan (Blade/Session — dipertahankan untuk kompatibilitas web session & Feature Test)
 Route::prefix('wisatawan')
     ->name('wisatawan.')
     ->middleware(['auth', 'role:wisatawan'])

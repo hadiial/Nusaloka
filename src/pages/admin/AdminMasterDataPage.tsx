@@ -11,9 +11,21 @@ interface AdminMasterDataPageProps {
 export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab }) => {
   const {
     cities,
+    citiesLoading,
+    citiesError,
+    refreshCities,
     categories,
+    categoriesLoading,
+    categoriesError,
+    refreshCategories,
     facilities,
+    facilitiesLoading,
+    facilitiesError,
+    refreshFacilities,
     guides,
+    guidesLoading,
+    guidesError,
+    refreshGuides,
     destinations,
     packages,
     saveCity,
@@ -36,14 +48,13 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
     usage: number;
   } | null>(null);
 
-  // Form state
-  const [field1, setField1] = useState(''); // name
-  const [field2, setField2] = useState(''); // province / icon / specialty
-  const [field3, setField3] = useState(''); // description / bio
-  const [field4, setField4] = useState(''); // phone
-  const [field5, setField5] = useState(''); // email
-  const [field6, setField6] = useState('5'); // experienceYears
-  const [field7, setField7] = useState('Indonesia, Inggris'); // languages
+  // Form state (hanya kolom yang ada di database)
+  const [nameInput, setNameInput] = useState(''); // nama_kota / nama_kategori / nama_fasilitas / nama
+  const [kontakInput, setKontakInput] = useState(''); // kontak (tour_guide)
+  const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
   const tabMeta: Record<
     MasterTab,
@@ -54,15 +65,21 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
       cardSubtitle: string;
       addLabel: string;
       searchPlaceholder: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      nameFieldKey: string;
     }
   > = {
     kota: {
       headerTitle: 'Data Master: Kota',
-      headerSubtitle: 'Kelola daftar kota & provinsi destinasi wisata Nusantara',
+      headerSubtitle: 'Kelola daftar kota destinasi wisata Nusantara',
       cardTitle: 'Daftar Kota',
       cardSubtitle: 'Kota yang masih dipakai destinasi tidak dapat dihapus',
       addLabel: 'Tambah Kota',
-      searchPlaceholder: 'Cari nama kota atau provinsi...',
+      searchPlaceholder: 'Cari nama kota...',
+      nameLabel: 'Nama Kota *',
+      namePlaceholder: 'Contoh: Labuan Bajo',
+      nameFieldKey: 'nama_kota',
     },
     kategori: {
       headerTitle: 'Data Master: Kategori',
@@ -71,6 +88,9 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
       cardSubtitle: 'Kategori yang masih dipakai destinasi tidak dapat dihapus',
       addLabel: 'Tambah Kategori',
       searchPlaceholder: 'Cari nama kategori...',
+      nameLabel: 'Nama Kategori *',
+      namePlaceholder: 'Contoh: Wisata Bahari',
+      nameFieldKey: 'nama_kategori',
     },
     fasilitas: {
       headerTitle: 'Data Master: Fasilitas',
@@ -79,102 +99,105 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
       cardSubtitle: 'Fasilitas yang masih terpasang pada destinasi tidak dapat dihapus',
       addLabel: 'Tambah Fasilitas',
       searchPlaceholder: 'Cari nama fasilitas...',
+      nameLabel: 'Nama Fasilitas *',
+      namePlaceholder: 'Contoh: Area Parkir Luas',
+      nameFieldKey: 'nama_fasilitas',
     },
     'tour-guide': {
       headerTitle: 'Data Master: Tour Guide',
-      headerSubtitle: 'Kelola profil dan kontak pemandu wisata bersertifikat Nusaloka',
+      headerSubtitle: 'Kelola nama dan kontak pemandu wisata Nusaloka',
       cardTitle: 'Daftar Tour Guide',
       cardSubtitle: 'Pemandu yang masih ditugaskan pada paket wisata aktif tidak dapat dihapus',
       addLabel: 'Tambah Tour Guide',
       searchPlaceholder: 'Cari nama atau kontak tour guide...',
+      nameLabel: 'Nama Tour Guide *',
+      namePlaceholder: 'Contoh: Raka Pratama',
+      nameFieldKey: 'nama',
     },
   };
 
   const openAdd = () => {
     setEditId(undefined);
-    setField1('');
-    setField2(tab === 'kategori' ? 'explore' : tab === 'fasilitas' ? 'check_circle' : '');
-    setField3('');
-    setField4('+62 812-0000-0000');
-    setField5('pemandu@nusaloka.id');
-    setField6('5');
-    setField7('Indonesia, Inggris');
+    setNameInput('');
+    setKontakInput('');
+    setFormError(null);
+    setFieldErrors({});
     setModalOpen(true);
   };
 
   const openEditCity = (c: (typeof cities)[0]) => {
     setEditId(c.id);
-    setField1(c.name);
-    setField2(c.province);
-    setField3(c.description);
+    setNameInput(c.nama_kota);
+    setFormError(null);
+    setFieldErrors({});
     setModalOpen(true);
   };
 
   const openEditCategory = (cat: (typeof categories)[0]) => {
     setEditId(cat.id);
-    setField1(cat.name);
-    setField2(cat.icon);
-    setField3(cat.description);
+    setNameInput(cat.nama_kategori);
+    setFormError(null);
+    setFieldErrors({});
     setModalOpen(true);
   };
 
   const openEditFacility = (fac: (typeof facilities)[0]) => {
     setEditId(fac.id);
-    setField1(fac.name);
-    setField2(fac.icon);
+    setNameInput(fac.nama_fasilitas);
+    setFormError(null);
+    setFieldErrors({});
     setModalOpen(true);
   };
 
   const openEditGuide = (g: (typeof guides)[0]) => {
     setEditId(g.id);
-    setField1(g.name);
-    setField2(g.specialty);
-    setField3(g.bio);
-    setField4(g.phone);
-    setField5(g.email);
-    setField6(String(g.experienceYears));
-    setField7(g.languages);
+    setNameInput(g.nama);
+    setKontakInput(g.kontak ?? '');
+    setFormError(null);
+    setFieldErrors({});
     setModalOpen(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!field1.trim()) return;
-    if (tab === 'kota') {
-      saveCity({
-        id: editId,
-        name: field1.trim(),
-        province: field2.trim(),
-        description: field3.trim(),
-      });
-    } else if (tab === 'kategori') {
-      saveCategory({
-        id: editId,
-        name: field1.trim(),
-        icon: field2.trim() || 'explore',
-        description: field3.trim(),
-      });
-    } else if (tab === 'fasilitas') {
-      saveFacility({ id: editId, name: field1.trim(), icon: field2.trim() || 'check_circle' });
-    } else {
-      saveGuide({
-        id: editId,
-        name: field1.trim(),
-        specialty: field2.trim() || 'Pemandu Wisata Umum',
-        bio: field3.trim(),
-        phone: field4.trim(),
-        email: field5.trim(),
-        experienceYears: Math.max(1, Number(field6) || 1),
-        languages: field7.trim(),
-      });
+    setFormError(null);
+    setFieldErrors({});
+    if (!nameInput.trim()) {
+      setFormError('Nama wajib diisi.');
+      return;
     }
-    setModalOpen(false);
+
+    setSubmitting(true);
+    try {
+      let result: { ok: boolean; error?: string; fieldErrors?: Record<string, string[]> };
+      if (tab === 'kota') {
+        result = await saveCity({ id: editId, nama_kota: nameInput.trim() });
+      } else if (tab === 'kategori') {
+        result = await saveCategory({ id: editId, nama_kategori: nameInput.trim() });
+      } else if (tab === 'fasilitas') {
+        result = await saveFacility({ id: editId, nama_fasilitas: nameInput.trim() });
+      } else {
+        result = await saveGuide({
+          id: editId,
+          nama: nameInput.trim(),
+          kontak: kontakInput.trim() || null,
+        });
+      }
+
+      if (result.ok) {
+        setModalOpen(false);
+      } else {
+        setFormError(result.error ?? 'Gagal menyimpan data.');
+        setFieldErrors(result.fieldErrors ?? {});
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleDeleteClick = (id: string, label: string, usage: number) => {
     if (usage > 0) {
-      const entity =
-        tab === 'tour-guide' ? 'paket wisata aktif' : 'destinasi';
+      const entity = tab === 'tour-guide' ? 'paket wisata aktif' : 'destinasi';
       showToast(
         `"${label}" masih digunakan oleh ${usage} ${entity} sehingga tidak dapat dihapus.`,
         'error',
@@ -184,31 +207,33 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
     setDeleteConfirm({ id, label, usage });
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteConfirm) return;
-    if (tab === 'kota') deleteCity(deleteConfirm.id);
-    else if (tab === 'kategori') deleteCategory(deleteConfirm.id);
-    else if (tab === 'fasilitas') deleteFacility(deleteConfirm.id);
-    else deleteGuide(deleteConfirm.id);
-    setDeleteConfirm(null);
+    setDeleting(true);
+    try {
+      if (tab === 'kota') await deleteCity(deleteConfirm.id);
+      else if (tab === 'kategori') await deleteCategory(deleteConfirm.id);
+      else if (tab === 'fasilitas') await deleteFacility(deleteConfirm.id);
+      else await deleteGuide(deleteConfirm.id);
+    } finally {
+      setDeleting(false);
+      setDeleteConfirm(null);
+    }
   };
 
   const filteredCities = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return cities.filter(
-      (c) =>
-        !q || c.name.toLowerCase().includes(q) || c.province.toLowerCase().includes(q),
-    );
+    return cities.filter((c) => !q || c.nama_kota.toLowerCase().includes(q));
   }, [cities, searchQuery]);
 
   const filteredCategories = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return categories.filter((c) => !q || c.name.toLowerCase().includes(q));
+    return categories.filter((c) => !q || c.nama_kategori.toLowerCase().includes(q));
   }, [categories, searchQuery]);
 
   const filteredFacilities = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return facilities.filter((f) => !q || f.name.toLowerCase().includes(q));
+    return facilities.filter((f) => !q || f.nama_fasilitas.toLowerCase().includes(q));
   }, [facilities, searchQuery]);
 
   const filteredGuides = useMemo(() => {
@@ -216,16 +241,28 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
     return guides.filter(
       (g) =>
         !q ||
-        g.name.toLowerCase().includes(q) ||
-        g.phone.toLowerCase().includes(q) ||
-        g.specialty.toLowerCase().includes(q),
+        g.nama.toLowerCase().includes(q) ||
+        (g.kontak ?? '').toLowerCase().includes(q),
     );
   }, [guides, searchQuery]);
 
   const meta = tabMeta[tab];
 
-  const formatCode = (prefix: string, idx: number) =>
-    `${prefix}-${String(idx + 1).padStart(2, '0')}`;
+  const activeError =
+    tab === 'kota'
+      ? citiesError
+      : tab === 'kategori'
+        ? categoriesError
+        : tab === 'fasilitas'
+          ? facilitiesError
+          : guidesError;
+
+  const handleReload = () => {
+    if (tab === 'kota') void refreshCities();
+    else if (tab === 'kategori') void refreshCategories();
+    else if (tab === 'fasilitas') void refreshFacilities();
+    else void refreshGuides();
+  };
 
   return (
     <AdminLayout title={meta.headerTitle} subtitle={meta.headerSubtitle}>
@@ -264,6 +301,19 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
           </div>
         </div>
 
+        {activeError && (
+          <div className="mx-5 sm:mx-6 mt-4 p-3.5 rounded-md bg-error-container/70 text-on-error-container text-body-md flex items-center justify-between gap-3">
+            <span>{activeError}</span>
+            <button
+              type="button"
+              onClick={handleReload}
+              className="px-3 py-1 rounded-md bg-error text-on-error text-label-md font-semibold whitespace-nowrap"
+            >
+              Muat Ulang
+            </button>
+          </div>
+        )}
+
         {/* Table Content */}
         <div className="overflow-x-auto">
           {tab === 'kota' && (
@@ -272,55 +322,77 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
                 <tr>
                   <th className="py-3 px-6 font-semibold w-24">ID</th>
                   <th className="py-3 px-4 font-semibold">Nama Kota (nama_kota)</th>
-                  <th className="py-3 px-4 font-semibold">Provinsi</th>
                   <th className="py-3 px-4 font-semibold">Status Penggunaan</th>
                   <th className="py-3 px-6 font-semibold text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-light-outline-variant/70 text-body-md">
-                {filteredCities.map((c, idx) => {
-                  const usage = destinations.filter((d) => d.cityId === c.id).length;
-                  return (
-                    <tr key={c.id} className="hover:bg-light-surface-container-low/30">
-                      <td className="py-3.5 px-6 font-mono text-label-md text-light-outline">
-                        {formatCode('KT', idx)}
-                      </td>
-                      <td className="py-3.5 px-4 font-semibold text-light-on-surface">{c.name}</td>
-                      <td className="py-3.5 px-4 text-light-on-surface-variant">{c.province}</td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        {usage > 0 ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-label-sm font-semibold tabular-nums">
-                            Digunakan ({usage} destinasi)
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-outline text-label-sm font-semibold">
-                            Belum digunakan
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-6 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openEditCity(c)}
-                            className="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-md font-semibold text-light-on-surface inline-flex items-center gap-1.5"
-                          >
-                            <span className="material-symbols-outlined text-[15px]">edit</span>
-                            <span>Edit</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteClick(c.id, c.name, usage)}
-                            className="px-3 py-1.5 rounded-md bg-error-container/70 hover:bg-error-container text-on-error-container text-label-md font-semibold inline-flex items-center gap-1.5 transition-colors"
-                          >
-                            <span className="material-symbols-outlined text-[15px]">delete</span>
-                            <span>Hapus</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {citiesLoading && cities.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-8 px-6 text-center text-light-on-surface-variant"
+                    >
+                      Memuat data kota dari server...
+                    </td>
+                  </tr>
+                ) : filteredCities.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-8 px-6 text-center text-light-on-surface-variant"
+                    >
+                      Belum ada data kota yang sesuai.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredCities.map((c) => {
+                    const usage =
+                      c.tempat_wisata_count ??
+                      destinations.filter((d) => d.kota_id === c.id).length;
+                    return (
+                      <tr key={c.id} className="hover:bg-light-surface-container-low/30">
+                        <td className="py-3.5 px-6 font-mono text-label-md text-light-outline">
+                          #{c.id}
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold text-light-on-surface">
+                          {c.nama_kota}
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          {usage > 0 ? (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-label-sm font-semibold tabular-nums">
+                              Digunakan ({usage} destinasi)
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-outline text-label-sm font-semibold">
+                              Belum digunakan
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-6 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openEditCity(c)}
+                              className="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-md font-semibold text-light-on-surface inline-flex items-center gap-1.5"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">edit</span>
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteClick(c.id, c.nama_kota, usage)}
+                              className="px-3 py-1.5 rounded-md bg-error-container/70 hover:bg-error-container text-on-error-container text-label-md font-semibold inline-flex items-center gap-1.5 transition-colors"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">delete</span>
+                              <span>Hapus</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           )}
@@ -336,50 +408,72 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
                 </tr>
               </thead>
               <tbody className="divide-y divide-light-outline-variant/70 text-body-md">
-                {filteredCategories.map((cat, idx) => {
-                  const usage = destinations.filter((d) => d.categoryId === cat.id).length;
-                  return (
-                    <tr key={cat.id} className="hover:bg-light-surface-container-low/30">
-                      <td className="py-3.5 px-6 font-mono text-label-md text-light-outline">
-                        {formatCode('KG', idx)}
-                      </td>
-                      <td className="py-3.5 px-4 font-semibold text-light-on-surface">
-                        {cat.name}
-                      </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        {usage > 0 ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-label-sm font-semibold tabular-nums">
-                            Digunakan ({usage} destinasi)
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-outline text-label-sm font-semibold">
-                            Belum digunakan
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-6 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openEditCategory(cat)}
-                            className="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-md font-semibold text-light-on-surface inline-flex items-center gap-1.5"
-                          >
-                            <span className="material-symbols-outlined text-[15px]">edit</span>
-                            <span>Edit</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteClick(cat.id, cat.name, usage)}
-                            className="px-3 py-1.5 rounded-md bg-error-container/70 hover:bg-error-container text-on-error-container text-label-md font-semibold inline-flex items-center gap-1.5 transition-colors"
-                          >
-                            <span className="material-symbols-outlined text-[15px]">delete</span>
-                            <span>Hapus</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {categoriesLoading && categories.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-8 px-6 text-center text-light-on-surface-variant"
+                    >
+                      Memuat data kategori dari server...
+                    </td>
+                  </tr>
+                ) : filteredCategories.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-8 px-6 text-center text-light-on-surface-variant"
+                    >
+                      Belum ada data kategori yang sesuai.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredCategories.map((cat) => {
+                    const usage =
+                      cat.tempat_wisata_count ??
+                      destinations.filter((d) => d.kategori_id === cat.id).length;
+                    return (
+                      <tr key={cat.id} className="hover:bg-light-surface-container-low/30">
+                        <td className="py-3.5 px-6 font-mono text-label-md text-light-outline">
+                          #{cat.id}
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold text-light-on-surface">
+                          {cat.nama_kategori}
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          {usage > 0 ? (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-label-sm font-semibold tabular-nums">
+                              Digunakan ({usage} destinasi)
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-outline text-label-sm font-semibold">
+                              Belum digunakan
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-6 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openEditCategory(cat)}
+                              className="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-md font-semibold text-light-on-surface inline-flex items-center gap-1.5"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">edit</span>
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteClick(cat.id, cat.nama_kategori, usage)}
+                              className="px-3 py-1.5 rounded-md bg-error-container/70 hover:bg-error-container text-on-error-container text-label-md font-semibold inline-flex items-center gap-1.5 transition-colors"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">delete</span>
+                              <span>Hapus</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           )}
@@ -395,50 +489,72 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
                 </tr>
               </thead>
               <tbody className="divide-y divide-light-outline-variant/70 text-body-md">
-                {filteredFacilities.map((fac, idx) => {
-                  const usage = destinations.filter((d) => d.facilityIds.includes(fac.id)).length;
-                  return (
-                    <tr key={fac.id} className="hover:bg-light-surface-container-low/30">
-                      <td className="py-3.5 px-6 font-mono text-label-md text-light-outline">
-                        {formatCode('FS', idx)}
-                      </td>
-                      <td className="py-3.5 px-4 font-semibold text-light-on-surface">
-                        {fac.name}
-                      </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        {usage > 0 ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-label-sm font-semibold tabular-nums">
-                            Digunakan ({usage} destinasi)
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-outline text-label-sm font-semibold">
-                            Belum digunakan
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-6 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openEditFacility(fac)}
-                            className="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-md font-semibold text-light-on-surface inline-flex items-center gap-1.5"
-                          >
-                            <span className="material-symbols-outlined text-[15px]">edit</span>
-                            <span>Edit</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteClick(fac.id, fac.name, usage)}
-                            className="px-3 py-1.5 rounded-md bg-error-container/70 hover:bg-error-container text-on-error-container text-label-md font-semibold inline-flex items-center gap-1.5 transition-colors"
-                          >
-                            <span className="material-symbols-outlined text-[15px]">delete</span>
-                            <span>Hapus</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {facilitiesLoading && facilities.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-8 px-6 text-center text-light-on-surface-variant"
+                    >
+                      Memuat data fasilitas dari server...
+                    </td>
+                  </tr>
+                ) : filteredFacilities.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-8 px-6 text-center text-light-on-surface-variant"
+                    >
+                      Belum ada data fasilitas yang sesuai.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredFacilities.map((fac) => {
+                    const usage =
+                      fac.tempat_wisata_count ??
+                      destinations.filter((d) => (d.fasilitas_ids ?? []).includes(fac.id)).length;
+                    return (
+                      <tr key={fac.id} className="hover:bg-light-surface-container-low/30">
+                        <td className="py-3.5 px-6 font-mono text-label-md text-light-outline">
+                          #{fac.id}
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold text-light-on-surface">
+                          {fac.nama_fasilitas}
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          {usage > 0 ? (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-label-sm font-semibold tabular-nums">
+                              Digunakan ({usage} destinasi)
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-outline text-label-sm font-semibold">
+                              Belum digunakan
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-6 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openEditFacility(fac)}
+                              className="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-md font-semibold text-light-on-surface inline-flex items-center gap-1.5"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">edit</span>
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteClick(fac.id, fac.nama_fasilitas, usage)}
+                              className="px-3 py-1.5 rounded-md bg-error-container/70 hover:bg-error-container text-on-error-container text-label-md font-semibold inline-flex items-center gap-1.5 transition-colors"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">delete</span>
+                              <span>Hapus</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           )}
@@ -448,61 +564,82 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
               <thead className="bg-light-surface-container-low/70 border-b border-light-outline-variant text-label-md text-light-on-surface-variant">
                 <tr>
                   <th className="py-3 px-6 font-semibold w-24">ID</th>
-                  <th className="py-3 px-4 font-semibold">Nama Tour Guide</th>
-                  <th className="py-3 px-4 font-semibold">Kontak</th>
+                  <th className="py-3 px-4 font-semibold">Nama Tour Guide (nama)</th>
+                  <th className="py-3 px-4 font-semibold">Kontak (kontak)</th>
                   <th className="py-3 px-4 font-semibold">Status Penugasan</th>
                   <th className="py-3 px-6 font-semibold text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-light-outline-variant/70 text-body-md">
-                {filteredGuides.map((g, idx) => {
-                  const usage = packages.filter((p) => p.guideId === g.id).length;
-                  return (
-                    <tr key={g.id} className="hover:bg-light-surface-container-low/30">
-                      <td className="py-3.5 px-6 font-mono text-label-md text-light-outline">
-                        {formatCode('TG', idx)}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="font-semibold text-light-on-surface">{g.name}</div>
-                        <div className="text-label-sm text-light-outline">{g.specialty}</div>
-                      </td>
-                      <td className="py-3.5 px-4 font-mono text-label-md text-light-on-surface whitespace-nowrap">
-                        {g.phone}
-                      </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        {usage > 0 ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-label-sm font-semibold tabular-nums">
-                            Bertugas ({usage} paket)
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-outline text-label-sm font-semibold">
-                            Belum bertugas
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-6 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openEditGuide(g)}
-                            className="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-md font-semibold text-light-on-surface inline-flex items-center gap-1.5"
-                          >
-                            <span className="material-symbols-outlined text-[15px]">edit</span>
-                            <span>Edit</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteClick(g.id, g.name, usage)}
-                            className="px-3 py-1.5 rounded-md bg-error-container/70 hover:bg-error-container text-on-error-container text-label-md font-semibold inline-flex items-center gap-1.5 transition-colors"
-                          >
-                            <span className="material-symbols-outlined text-[15px]">delete</span>
-                            <span>Hapus</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {guidesLoading && guides.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="py-8 px-6 text-center text-light-on-surface-variant"
+                    >
+                      Memuat data tour guide dari server...
+                    </td>
+                  </tr>
+                ) : filteredGuides.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="py-8 px-6 text-center text-light-on-surface-variant"
+                    >
+                      Belum ada data tour guide yang sesuai.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredGuides.map((g) => {
+                    const usage =
+                      g.paket_wisata_count ??
+                      packages.filter((p) => p.tour_guide_id === g.id).length;
+                    return (
+                      <tr key={g.id} className="hover:bg-light-surface-container-low/30">
+                        <td className="py-3.5 px-6 font-mono text-label-md text-light-outline">
+                          #{g.id}
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold text-light-on-surface">
+                          {g.nama}
+                        </td>
+                        <td className="py-3.5 px-4 font-mono text-label-md text-light-on-surface whitespace-nowrap">
+                          {g.kontak || '-'}
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          {usage > 0 ? (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-label-sm font-semibold tabular-nums">
+                              Bertugas ({usage} paket)
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-outline text-label-sm font-semibold">
+                              Belum bertugas
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-6 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openEditGuide(g)}
+                              className="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-md font-semibold text-light-on-surface inline-flex items-center gap-1.5"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">edit</span>
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteClick(g.id, g.nama, usage)}
+                              className="px-3 py-1.5 rounded-md bg-error-container/70 hover:bg-error-container text-on-error-container text-label-md font-semibold inline-flex items-center gap-1.5 transition-colors"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">delete</span>
+                              <span>Hapus</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           )}
@@ -524,113 +661,65 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
                     : 'Tour Guide'}
             </h3>
             <form onSubmit={handleSave} className="space-y-3.5">
+              {formError && (
+                <div className="p-3 rounded-md bg-error-container/70 text-on-error-container text-body-sm">
+                  {formError}
+                </div>
+              )}
               <div>
                 <label className="block text-label-md text-light-on-surface-variant mb-1">
-                  Nama *
+                  {meta.nameLabel}
                 </label>
                 <input
                   type="text"
                   required
-                  value={field1}
-                  onChange={(e) => setField1(e.target.value)}
+                  maxLength={255}
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  placeholder={meta.namePlaceholder}
                   className="w-full px-3.5 py-2 rounded-md border border-light-outline-variant text-body-md"
                 />
+                {fieldErrors[meta.nameFieldKey]?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">
+                    {fieldErrors[meta.nameFieldKey][0]}
+                  </p>
+                )}
               </div>
-              <div>
-                <label className="block text-label-md text-light-on-surface-variant mb-1">
-                  {tab === 'kota'
-                    ? 'Provinsi'
-                    : tab === 'tour-guide'
-                      ? 'Spesialisasi'
-                      : 'Nama Ikon Material (misal: sailing, wifi)'}
-                </label>
-                <input
-                  type="text"
-                  value={field2}
-                  onChange={(e) => setField2(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-md border border-light-outline-variant text-body-md"
-                />
-              </div>
-
-              {(tab === 'kota' || tab === 'kategori' || tab === 'tour-guide') && (
-                <div>
-                  <label className="block text-label-md text-light-on-surface-variant mb-1">
-                    {tab === 'tour-guide' ? 'Profil Singkat / Bio' : 'Deskripsi'}
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={field3}
-                    onChange={(e) => setField3(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-md border border-light-outline-variant text-body-md"
-                  />
-                </div>
-              )}
 
               {tab === 'tour-guide' && (
-                <>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-label-md text-light-on-surface-variant mb-1">
-                        Kontak / No. HP
-                      </label>
-                      <input
-                        type="text"
-                        value={field4}
-                        onChange={(e) => setField4(e.target.value)}
-                        className="w-full px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-label-md text-light-on-surface-variant mb-1">
-                        Pengalaman (Thn)
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        value={field6}
-                        onChange={(e) => setField6(e.target.value)}
-                        className="w-full px-3 py-2 rounded-md border border-light-outline-variant text-body-md tabular-nums"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-label-md text-light-on-surface-variant mb-1">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      value={field5}
-                      onChange={(e) => setField5(e.target.value)}
-                      className="w-full px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-label-md text-light-on-surface-variant mb-1">
-                      Bahasa Dikuasai
-                    </label>
-                    <input
-                      type="text"
-                      value={field7}
-                      onChange={(e) => setField7(e.target.value)}
-                      className="w-full px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
-                    />
-                  </div>
-                </>
+                <div>
+                  <label className="block text-label-md text-light-on-surface-variant mb-1">
+                    Kontak (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={30}
+                    value={kontakInput}
+                    onChange={(e) => setKontakInput(e.target.value)}
+                    placeholder="Contoh: 0812-3456-7890 atau +62 812 3456 7890"
+                    className="w-full px-3.5 py-2 rounded-md border border-light-outline-variant text-body-md"
+                  />
+                  {fieldErrors.kontak?.[0] && (
+                    <p className="mt-1 text-label-sm text-error">{fieldErrors.kontak[0]}</p>
+                  )}
+                </div>
               )}
 
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold"
+                  className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-md bg-light-primary text-light-on-primary text-label-lg font-semibold"
+                  disabled={submitting}
+                  className="px-4 py-2 rounded-md bg-light-primary text-light-on-primary text-label-lg font-semibold disabled:opacity-50"
                 >
-                  Simpan
+                  {submitting ? 'Menyimpan...' : 'Simpan'}
                 </button>
               </div>
             </form>
@@ -651,17 +740,19 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
             <div className="flex justify-end gap-3">
               <button
                 type="button"
+                disabled={deleting}
                 onClick={() => setDeleteConfirm(null)}
-                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold"
+                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
               >
                 Batal
               </button>
               <button
                 type="button"
-                onClick={confirmDelete}
-                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold"
+                disabled={deleting}
+                onClick={() => void confirmDelete()}
+                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold disabled:opacity-50"
               >
-                Ya, Hapus
+                {deleting ? 'Menghapus...' : 'Ya, Hapus'}
               </button>
             </div>
           </div>

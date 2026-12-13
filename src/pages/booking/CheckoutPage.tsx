@@ -4,7 +4,7 @@ import { PublicNavbar } from '../../components/PublicNavbar';
 import { SafeImage } from '../../components/SafeImage';
 import { useApp } from '../../context/AppContext';
 import { PaymentMethod } from '../../types';
-import { formatDateId, formatRupiah } from '../../utils/formatters';
+import { formatDateId, formatDurationFromDates, formatRupiah } from '../../utils/formatters';
 
 interface CheckoutPageProps {
   reservationId: string;
@@ -27,8 +27,8 @@ const PAYMENT_OPTIONS: { method: PaymentMethod; desc: string; icon: string }[] =
     icon: 'qr_code_2',
   },
   {
-    method: 'Kartu Kredit',
-    desc: 'Visa, Mastercard, atau JCB (Simulasi)',
+    method: 'Virtual Account',
+    desc: 'Nomor Virtual Account otomatis lintas bank (Simulasi)',
     icon: 'credit_card',
   },
 ];
@@ -37,6 +37,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
   const {
     getReservation,
     getPackage,
+    getDestination,
     getCity,
     confirmReservationPayment,
     failReservationPayment,
@@ -45,11 +46,19 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
   } = useApp();
 
   const reservation = getReservation(reservationId);
-  const pkg = reservation ? getPackage(reservation.packageId) : undefined;
-  const city = pkg ? getCity(pkg.cityId) : undefined;
+  const pkg = reservation ? getPackage(reservation.paket_wisata_id) : undefined;
+  const firstDest = pkg?.destinasi?.[0]
+    ? getDestination(pkg.destinasi[0].tempat_wisata_id)
+    : undefined;
+  const city = firstDest ? getCity(firstDest.kota_id) : undefined;
+  const pkgCover = firstDest?.foto[0]?.url_foto;
+  const pkgDuration = pkg
+    ? formatDurationFromDates(pkg.tanggal_mulai, pkg.tanggal_selesai)
+    : '';
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('Transfer Bank');
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
+  const [processing, setProcessing] = useState(false);
 
   if (!reservation || !pkg) {
     return (
@@ -71,20 +80,41 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
     );
   }
 
-  const handlePayNow = () => {
-    confirmReservationPayment(reservation.id, selectedMethod);
-    navigate({ name: 'payment-success', reservationId: reservation.id });
+  const handlePayNow = async () => {
+    setProcessing(true);
+    try {
+      const res = await confirmReservationPayment(reservation.id, selectedMethod);
+      if (res.ok) {
+        navigate({ name: 'payment-success', reservationId: reservation.id });
+      }
+    } finally {
+      setProcessing(false);
+    }
   };
 
-  const handleSimulateFail = () => {
-    failReservationPayment(reservation.id, selectedMethod);
-    navigate({ name: 'payment-failed', reservationId: reservation.id });
+  const handleSimulateFail = async () => {
+    setProcessing(true);
+    try {
+      const res = await failReservationPayment(reservation.id, selectedMethod);
+      if (res.ok) {
+        navigate({ name: 'payment-failed', reservationId: reservation.id });
+      }
+    } finally {
+      setProcessing(false);
+    }
   };
 
-  const handleCancelConfirm = () => {
-    cancelReservation(reservation.id);
-    setConfirmCancelOpen(false);
-    navigate({ name: 'my-reservations' });
+  const handleCancelConfirm = async () => {
+    setProcessing(true);
+    try {
+      const res = await cancelReservation(reservation.id);
+      if (res.ok) {
+        setConfirmCancelOpen(false);
+        navigate({ name: 'my-reservations' });
+      }
+    } finally {
+      setProcessing(false);
+    }
   };
 
   return (
@@ -114,27 +144,27 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
           <section className="lg:col-span-6 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 space-y-5">
             <div className="flex items-center justify-between gap-3 pb-4 border-b border-light-outline-variant">
               <div>
-                <span className="block text-label-md text-light-outline">Kode Booking</span>
+                <span className="block text-label-md text-light-outline">ID Reservasi</span>
                 <span className="font-mono text-title-md font-bold text-light-primary">
-                  {reservation.bookingCode}
+                  #{reservation.id}
                 </span>
               </div>
-              <span className="px-3 py-1 rounded-md bg-warning-container text-on-warning-container text-label-md font-semibold">
-                {reservation.reservationStatus}
+              <span className="px-3 py-1 rounded-md bg-warning-container text-on-warning-container text-label-md font-semibold capitalize">
+                {reservation.status_reservasi}
               </span>
             </div>
 
             <div className="flex items-start gap-4">
               <div className="w-24 h-20 rounded-lg overflow-hidden shrink-0 border border-light-outline-variant">
-                <SafeImage src={pkg.coverUrl} alt={pkg.title} className="w-full h-full object-cover" />
+                <SafeImage src={pkgCover} alt={pkg.nama_paket} className="w-full h-full object-cover" />
               </div>
               <div className="min-w-0">
                 <span className="text-label-sm font-semibold text-light-primary uppercase">
-                  {city?.name} • {pkg.durationLabel}
+                  {city?.nama_kota ?? 'Nusantara'} • {pkgDuration}
                 </span>
-                <h2 className="text-title-md font-bold text-light-on-surface mt-0.5">{pkg.title}</h2>
+                <h2 className="text-title-md font-bold text-light-on-surface mt-0.5">{pkg.nama_paket}</h2>
                 <p className="text-body-md text-light-on-surface-variant mt-1">
-                  Tanggal Kunjungan: <strong>{formatDateId(reservation.visitDate)}</strong>
+                  Tanggal Kunjungan: <strong>{formatDateId(reservation.tanggal_kunjungan)}</strong>
                 </p>
               </div>
             </div>
@@ -143,38 +173,36 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
               <div className="flex justify-between">
                 <span className="text-light-on-surface-variant">Nama Pemesan</span>
                 <span className="font-semibold text-light-on-surface">
-                  {reservation.touristName}
+                  {reservation.wisatawan?.nama ?? '-'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-light-on-surface-variant">Email</span>
-                <span className="text-light-on-surface">{reservation.touristEmail}</span>
+                <span className="text-light-on-surface">
+                  {reservation.wisatawan?.email ?? '-'}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-light-on-surface-variant">Kontak</span>
-                <span className="text-light-on-surface">{reservation.touristPhone}</span>
+                <span className="text-light-on-surface">
+                  {reservation.wisatawan?.kontak ?? '-'}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-light-on-surface-variant">Jumlah Peserta</span>
                 <span className="font-semibold text-light-on-surface tabular-nums">
-                  {reservation.peopleCount} Orang
+                  {reservation.kuantitas} Orang
                 </span>
               </div>
-              {reservation.notes && (
-                <div className="pt-2 border-t border-light-outline-variant">
-                  <span className="block text-label-md text-light-outline">Catatan:</span>
-                  <p className="text-light-on-surface">{reservation.notes}</p>
-                </div>
-              )}
             </div>
 
             <div className="pt-3 border-t border-light-outline-variant space-y-2">
               <div className="flex justify-between text-body-md text-light-on-surface-variant">
                 <span className="tabular-nums">
-                  Harga Paket ({formatRupiah(reservation.unitPrice)} × {reservation.peopleCount})
+                  Harga Paket ({formatRupiah(reservation.harga_satuan)} × {reservation.kuantitas})
                 </span>
                 <span className="tabular-nums font-medium">
-                  {formatRupiah(reservation.totalPrice)}
+                  {formatRupiah(reservation.total)}
                 </span>
               </div>
               <div className="flex justify-between items-baseline pt-2 border-t border-light-outline-variant">
@@ -182,7 +210,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
                   Total Pembayaran
                 </span>
                 <span className="text-headline-md font-extrabold text-light-primary tabular-nums">
-                  {formatRupiah(reservation.totalPrice)}
+                  {formatRupiah(reservation.total)}
                 </span>
               </div>
             </div>
@@ -246,7 +274,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
               <input
                 type="text"
                 readOnly
-                value={formatRupiah(reservation.totalPrice)}
+                value={formatRupiah(reservation.total)}
                 className="w-full px-4 py-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-low text-title-md font-bold text-light-on-surface tabular-nums"
               />
             </div>
@@ -254,25 +282,28 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
             <div className="space-y-3 pt-2">
               <button
                 type="button"
-                onClick={handlePayNow}
-                className="w-full py-3 px-4 rounded-md bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-semibold transition-colors inline-flex items-center justify-center gap-2"
+                disabled={processing || reservation.status_reservasi !== 'pending'}
+                onClick={() => void handlePayNow()}
+                className="w-full py-3 px-4 rounded-md bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-semibold transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <span className="material-symbols-outlined text-[20px]">payments</span>
-                <span>Bayar Sekarang</span>
+                <span>{processing ? 'Memproses...' : 'Bayar Sekarang'}</span>
               </button>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
-                  onClick={handleSimulateFail}
-                  className="py-2.5 px-4 rounded-md border border-warning/50 text-warning hover:bg-warning-container/40 text-label-md font-semibold transition-colors"
+                  disabled={processing || reservation.status_reservasi !== 'pending'}
+                  onClick={() => void handleSimulateFail()}
+                  className="py-2.5 px-4 rounded-md border border-warning/50 text-warning hover:bg-warning-container/40 text-label-md font-semibold transition-colors disabled:opacity-50"
                 >
                   Simulasikan Pembayaran Gagal
                 </button>
                 <button
                   type="button"
+                  disabled={processing || reservation.status_reservasi !== 'pending'}
                   onClick={() => setConfirmCancelOpen(true)}
-                  className="py-2.5 px-4 rounded-md border border-error/40 text-error hover:bg-error-container/50 text-label-md font-semibold transition-colors"
+                  className="py-2.5 px-4 rounded-md border border-error/40 text-error hover:bg-error-container/50 text-label-md font-semibold transition-colors disabled:opacity-50"
                 >
                   Batalkan Reservasi
                 </button>
@@ -290,24 +321,26 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
               Batalkan Reservasi Ini?
             </h3>
             <p className="text-body-md text-light-on-surface-variant">
-              Reservasi <strong>{reservation.bookingCode}</strong> akan dibatalkan dan{' '}
-              <strong>{reservation.peopleCount} kuota kursi</strong> akan dikembalikan ke paket
+              Reservasi <strong>#{reservation.id}</strong> akan dibatalkan dan{' '}
+              <strong>{reservation.kuantitas} kuota kursi</strong> akan dikembalikan ke paket
               wisata.
             </p>
             <div className="flex justify-end gap-3 pt-2">
               <button
                 type="button"
+                disabled={processing}
                 onClick={() => setConfirmCancelOpen(false)}
-                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold"
+                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
               >
                 Kembali
               </button>
               <button
                 type="button"
-                onClick={handleCancelConfirm}
-                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold"
+                disabled={processing}
+                onClick={() => void handleCancelConfirm()}
+                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold disabled:opacity-50"
               >
-                Ya, Batalkan
+                {processing ? 'Membatalkan...' : 'Ya, Batalkan'}
               </button>
             </div>
           </div>

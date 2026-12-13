@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { AuthModal } from './components/AuthModal';
+import { ProfileModal } from './components/ProfileModal';
 import { ToastBanner } from './components/ToastBanner';
 import { AppProvider, useApp } from './context/AppContext';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
@@ -26,10 +27,17 @@ import { PackageDetailPage } from './pages/public/PackageDetailPage';
 import { PackageListPage } from './pages/public/PackageListPage';
 
 const AppRouter: React.FC = () => {
-  const { route, currentUser, quickLoginAs, navigate } = useApp();
+  const { route, currentUser, authLoading, navigate } = useApp();
 
   const requireAdmin = (node: React.ReactNode) => {
-    if (currentUser?.role === 'admin') return node;
+    if (authLoading) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-light-surface p-6 text-body-md text-light-outline">
+          Memeriksa sesi pengelola...
+        </div>
+      );
+    }
+    if (currentUser?.role === 'pengelola') return node;
     return (
       <div className="min-h-screen flex items-center justify-center bg-light-surface p-6">
         <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-8 max-w-md w-full text-center space-y-4 shadow-sm">
@@ -45,10 +53,10 @@ const AppRouter: React.FC = () => {
           <div className="space-y-2.5 pt-2">
             <button
               type="button"
-              onClick={() => quickLoginAs('admin')}
+              onClick={() => navigate({ name: 'login', redirectAfter: route })}
               className="w-full py-2.5 px-4 rounded-md bg-light-primary text-light-on-primary text-label-lg font-semibold"
             >
-              Masuk sebagai Pengelola (Arif Rahmawan)
+              Masuk sebagai Pengelola
             </button>
             <button
               type="button"
@@ -108,6 +116,7 @@ export default function App() {
     <AppProvider>
       <AppRouter />
       <AuthModal />
+      <ProfileModal />
       <ToastBanner />
     </AppProvider>
   );

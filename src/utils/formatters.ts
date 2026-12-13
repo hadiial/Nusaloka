@@ -52,6 +52,23 @@ export function formatShortDuration(durationLabel: string): string {
     .trim();
 }
 
+export function formatDurationFromDates(startStr: string, endStr: string): string {
+  if (!startStr || !endStr) return '1 Hari';
+  const start = new Date(startStr);
+  const end = new Date(endStr);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '1 Hari';
+  const diffDays = Math.max(
+    1,
+    Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1,
+  );
+  if (diffDays <= 1) return '1 Hari';
+  return `${diffDays} Hari ${diffDays - 1} Malam`;
+}
+
+export function formatShortDurationFromDates(startStr: string, endStr: string): string {
+  return formatShortDuration(formatDurationFromDates(startStr, endStr));
+}
+
 export function formatDateLongId(dateStr: string): string {
   if (!dateStr) return '-';
   const date = new Date(dateStr);

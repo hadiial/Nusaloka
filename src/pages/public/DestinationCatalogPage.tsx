@@ -75,34 +75,34 @@ export const DestinationCatalogPage: React.FC = () => {
     const maxPrice = maxHtm ? Number(maxHtm) : null;
 
     const list = destinations.filter((dest) => {
-      const city = getCity(dest.cityId);
+      const city = getCity(dest.kota_id);
       if (kw) {
         const matchText =
-          dest.name.toLowerCase().includes(kw) ||
-          dest.description.toLowerCase().includes(kw) ||
-          (city?.name.toLowerCase().includes(kw) ?? false);
+          dest.nama.toLowerCase().includes(kw) ||
+          (dest.deskripsi ?? '').toLowerCase().includes(kw) ||
+          (city?.nama_kota.toLowerCase().includes(kw) ?? false);
         if (!matchText) return false;
       }
-      if (cityId && dest.cityId !== cityId) return false;
-      if (selectedCategories.length > 0 && !selectedCategories.includes(dest.categoryId)) {
+      if (cityId && dest.kota_id !== cityId) return false;
+      if (selectedCategories.length > 0 && !selectedCategories.includes(dest.kategori_id)) {
         return false;
       }
       if (
         selectedFacilities.length > 0 &&
-        !selectedFacilities.every((fid) => dest.facilityIds.includes(fid))
+        !selectedFacilities.every((fid) => (dest.fasilitas_ids ?? []).includes(fid))
       ) {
         return false;
       }
       if (minPrice !== null && !Number.isNaN(minPrice) && dest.htm < minPrice) return false;
       if (maxPrice !== null && !Number.isNaN(maxPrice) && dest.htm > maxPrice) return false;
-      if (minRating > 0 && dest.rating < minRating) return false;
+      if (minRating > 0 && (dest.rating ?? 0) < minRating) return false;
       return true;
     });
 
     return [...list].sort((a, b) => {
-      if (sortBy === 'rating') return b.rating - a.rating;
+      if (sortBy === 'rating') return (b.rating ?? 0) - (a.rating ?? 0);
       if (sortBy === 'htm-asc') return a.htm - b.htm;
-      return b.createdAt.localeCompare(a.createdAt);
+      return (b.created_at ?? '').localeCompare(a.created_at ?? '');
     });
   }, [
     destinations,
@@ -185,7 +185,7 @@ export const DestinationCatalogPage: React.FC = () => {
             <option value="">Semua Kota</option>
             {cities.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name}
+                {c.nama_kota}
               </option>
             ))}
           </select>
@@ -212,7 +212,7 @@ export const DestinationCatalogPage: React.FC = () => {
                 onChange={() => toggleCategory(cat.id)}
                 className="w-4 h-4 rounded-full border-light-outline-variant text-light-primary focus:ring-light-primary"
               />
-              <span>{cat.name}</span>
+              <span>{cat.nama_kategori}</span>
             </label>
           ))}
         </div>
@@ -235,7 +235,7 @@ export const DestinationCatalogPage: React.FC = () => {
                 onChange={() => toggleFacility(fac.id)}
                 className="w-4 h-4 rounded-full border-light-outline-variant text-light-primary focus:ring-light-primary"
               />
-              <span>{fac.name}</span>
+              <span>{fac.nama_fasilitas}</span>
             </label>
           ))}
         </div>
@@ -424,8 +424,8 @@ export const DestinationCatalogPage: React.FC = () => {
               <>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                   {paginated.map((dest) => {
-                    const city = getCity(dest.cityId);
-                    const cat = getCategory(dest.categoryId);
+                    const city = getCity(dest.kota_id);
+                    const cat = getCategory(dest.kategori_id);
                     return (
                       <article
                         key={dest.id}
@@ -433,13 +433,13 @@ export const DestinationCatalogPage: React.FC = () => {
                       >
                         <div className="relative aspect-[16/10] bg-light-surface-container-low overflow-hidden">
                           <SafeImage
-                            src={dest.photos[0]?.url}
-                            alt={dest.name}
+                            src={(dest.foto ?? [])[0]?.url_foto}
+                            alt={dest.nama}
                             className="w-full h-full object-cover"
                           />
                           <div className="absolute top-3 left-3">
                             <span className="px-2.5 py-1 rounded-full bg-light-surface-container-lowest/95 text-light-primary text-label-sm font-bold shadow-xs">
-                              {shortCategoryLabel(cat?.name)}
+                              {shortCategoryLabel(cat?.nama_kategori)}
                             </span>
                           </div>
                           <div className="absolute top-3 right-3">
@@ -447,7 +447,7 @@ export const DestinationCatalogPage: React.FC = () => {
                               <span className="material-symbols-outlined text-[14px] text-light-secondary filled">
                                 star
                               </span>
-                              {dest.rating.toFixed(1)}
+                              {dest.rating !== null ? dest.rating.toFixed(1) : '-'}
                             </span>
                           </div>
                         </div>
@@ -458,13 +458,13 @@ export const DestinationCatalogPage: React.FC = () => {
                               <span className="material-symbols-outlined text-[15px] text-light-primary">
                                 location_on
                               </span>
-                              <span className="truncate">{city?.name}</span>
+                              <span className="truncate">{city?.nama_kota}</span>
                             </div>
                             <h3 className="text-title-md text-light-on-surface font-bold mt-1 line-clamp-1">
-                              {dest.name}
+                              {dest.nama}
                             </h3>
                             <p className="text-body-md text-light-on-surface-variant mt-1.5 line-clamp-2">
-                              {dest.description}
+                              {dest.deskripsi ?? dest.alamat}
                             </p>
                           </div>
 

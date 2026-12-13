@@ -1,189 +1,199 @@
 import React, { useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { useApp } from '../../context/AppContext';
-import { IMAGES } from '../../data/seedData';
 import { PackageItineraryStop, TourPackage } from '../../types';
-import { formatDateId, formatRupiah } from '../../utils/formatters';
+import { formatDateId, formatDurationFromDates, formatRupiah } from '../../utils/formatters';
 
 export const AdminPackagesPage: React.FC = () => {
   const {
     packages,
+    packagesLoading,
+    packagesError,
+    refreshPackages,
     guides,
-    cities,
     destinations,
+    getCity,
     getGuide,
     getDestination,
     savePackage,
     deletePackage,
   } = useApp();
 
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [editing, setEditing] = useState<TourPackage | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<TourPackage | null>(null);
-  const [dragIdx, setDragIdx] = useState<number | null>(null);
 
-  // Form fields
-  const [title, setTitle] = useState('');
-  const [subtitle, setSubtitle] = useState('');
-  const [cityId, setCityId] = useState(cities[0]?.id ?? '');
-  const [guideId, setGuideId] = useState(guides[0]?.id ?? '');
-  const [startDate, setStartDate] = useState('2026-07-10');
-  const [endDate, setEndDate] = useState('2026-07-12');
-  const [durationLabel, setDurationLabel] = useState('3 Hari 2 Malam');
-  const [pricePerPerson, setPricePerPerson] = useState('2500000');
-  const [totalQuota, setTotalQuota] = useState('15');
-  const [remainingQuota, setRemainingQuota] = useState('15');
-  const [coverUrl, setCoverUrl] = useState(IMAGES.labuanBajo);
-  const [description, setDescription] = useState('');
-  const [inclusionsText, setInclusionsText] = useState(
-    'Penginapan hotel berbintang\nTransportasi lokal ber-AC\nPemandu wisata berlisensi',
-  );
-  const [itinerary, setItinerary] = useState<PackageItineraryStop[]>([]);
+  // Form state (hanya kolom yang ada di paket_wisata & paket_wisata_destinasi)
+  const [namaPaket, setNamaPaket] = useState('');
+  const [tourGuideId, setTourGuideId] = useState(guides[0]?.id ?? '');
+  const [tanggalMulai, setTanggalMulai] = useState('');
+  const [tanggalSelesai, setTanggalSelesai] = useState('');
+  const [hargaSatuan, setHargaSatuan] = useState('500000');
+  const [kuotaTotal, setKuotaTotal] = useState('15');
+  const [deskripsi, setDeskripsi] = useState('');
+  const [destinasiList, setDestinasiList] = useState<PackageItineraryStop[]>([]);
+  const [newStopDestId, setNewStopDestId] = useState('');
 
-  // Itinerary stop adder
-  const [pickDestId, setPickDestId] = useState(destinations[0]?.id ?? '');
-  const [pickDayLabel, setPickDayLabel] = useState('Hari 1');
-  const [pickNote, setPickNote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
   const openCreate = () => {
     setEditing(null);
-    setTitle('');
-    setSubtitle('');
-    setCityId(cities[0]?.id ?? '');
-    setGuideId(guides[0]?.id ?? '');
-    setStartDate('2026-07-10');
-    setEndDate('2026-07-12');
-    setDurationLabel('3 Hari 2 Malam');
-    setPricePerPerson('2500000');
-    setTotalQuota('15');
-    setRemainingQuota('15');
-    setCoverUrl(IMAGES.labuanBajo);
-    setDescription('');
-    setInclusionsText(
-      'Penginapan hotel berbintang\nTransportasi lokal ber-AC\nPemandu wisata berlisensi',
+    setIsFormOpen(true);
+    setNamaPaket('');
+    setTourGuideId(guides[0]?.id ?? '');
+    setTanggalMulai('2026-12-20');
+    setTanggalSelesai('2026-12-22');
+    setHargaSatuan('500000');
+    setKuotaTotal('15');
+    setDeskripsi('');
+    setDestinasiList(
+      destinations[0] ? [{ tempat_wisata_id: destinations[0].id, urutan: 1 }] : [],
     );
-    setItinerary([]);
+    setNewStopDestId(destinations[1]?.id ?? destinations[0]?.id ?? '');
     setFormError('');
-    setShowForm(true);
+    setFieldErrors({});
   };
 
   const openEdit = (pkg: TourPackage) => {
     setEditing(pkg);
-    setTitle(pkg.title);
-    setSubtitle(pkg.subtitle);
-    setCityId(pkg.cityId);
-    setGuideId(pkg.guideId);
-    setStartDate(pkg.startDate);
-    setEndDate(pkg.endDate);
-    setDurationLabel(pkg.durationLabel);
-    setPricePerPerson(String(pkg.pricePerPerson));
-    setTotalQuota(String(pkg.totalQuota));
-    setRemainingQuota(String(pkg.remainingQuota));
-    setCoverUrl(pkg.coverUrl);
-    setDescription(pkg.description);
-    setInclusionsText(pkg.inclusions.join('\n'));
-    setItinerary(pkg.itinerary.map((stop) => ({ ...stop })));
+    setIsFormOpen(true);
+    setNamaPaket(pkg.nama_paket);
+    setTourGuideId(pkg.tour_guide_id);
+    setTanggalMulai(pkg.tanggal_mulai);
+    setTanggalSelesai(pkg.tanggal_selesai);
+    setHargaSatuan(String(pkg.harga_satuan));
+    setKuotaTotal(String(pkg.kuota_total));
+    setDeskripsi(pkg.deskripsi ?? '');
+    setDestinasiList(
+      (pkg.destinasi ?? []).map((d, idx) => ({
+        tempat_wisata_id: d.tempat_wisata_id,
+        urutan: idx + 1,
+      })),
+    );
+    setNewStopDestId(destinations[0]?.id ?? '');
     setFormError('');
-    setShowForm(true);
+    setFieldErrors({});
   };
 
-  const addItineraryStop = () => {
-    if (!pickDestId) return;
-    setItinerary((prev) => [
-      ...prev,
-      {
-        destinationId: pickDestId,
-        dayLabel: pickDayLabel.trim() || `Hari ${prev.length + 1}`,
-        activityNote:
-          pickNote.trim() ||
-          `Kunjungan wisata ke ${getDestination(pickDestId)?.name ?? 'destinasi'}.`,
-      },
-    ]);
-    setPickNote('');
-  };
-
-  const moveStop = (index: number, delta: -1 | 1) => {
-    const nextIdx = index + delta;
-    if (nextIdx < 0 || nextIdx >= itinerary.length) return;
-    const copy = [...itinerary];
-    const [removed] = copy.splice(index, 1);
-    copy.splice(nextIdx, 0, removed);
-    setItinerary(copy);
-  };
-
-  const handleDropStop = (targetIdx: number) => {
-    if (dragIdx === null || dragIdx === targetIdx) return;
-    const copy = [...itinerary];
-    const [dragged] = copy.splice(dragIdx, 1);
-    copy.splice(targetIdx, 0, dragged);
-    setItinerary(copy);
-    setDragIdx(null);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim() || !description.trim()) {
-      setFormError('Nama paket wisata dan deskripsi wajib diisi.');
+  const addStop = () => {
+    if (!newStopDestId) return;
+    if (destinasiList.some((s) => s.tempat_wisata_id === newStopDestId)) {
+      setFormError('Destinasi tersebut sudah ada di dalam rute paket.');
       return;
     }
-    const parsedTotal = Math.max(1, Number(totalQuota) || 10);
-    const parsedRemaining = editing
-      ? Math.min(parsedTotal, Math.max(0, Number(remainingQuota) || 0))
-      : parsedTotal;
+    setFormError('');
+    setDestinasiList((prev) => [
+      ...prev,
+      { tempat_wisata_id: newStopDestId, urutan: prev.length + 1 },
+    ]);
+  };
 
-    savePackage({
-      id: editing?.id,
-      title: title.trim(),
-      subtitle: subtitle.trim() || title.trim(),
-      cityId,
-      guideId,
-      startDate,
-      endDate,
-      durationLabel: durationLabel.trim() || '3 Hari 2 Malam',
-      pricePerPerson: Math.max(0, Number(pricePerPerson) || 0),
-      totalQuota: parsedTotal,
-      remainingQuota: parsedRemaining,
-      coverUrl: coverUrl.trim() || IMAGES.labuanBajo,
-      description: description.trim(),
-      inclusions: inclusionsText
-        .split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean),
-      exclusions: editing?.exclusions ?? ['Tiket pesawat pulang-pergi', 'Pengeluaran pribadi'],
-      itinerary,
+  const moveStop = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= destinasiList.length) return;
+    setDestinasiList((prev) => {
+      const next = [...prev];
+      const temp = next[index];
+      next[index] = next[target];
+      next[target] = temp;
+      return next.map((item, i) => ({ ...item, urutan: i + 1 }));
     });
-    setShowForm(false);
-    setEditing(null);
+  };
+
+  const removeStop = (index: number) => {
+    setDestinasiList((prev) =>
+      prev.filter((_, i) => i !== index).map((item, i) => ({ ...item, urutan: i + 1 })),
+    );
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError('');
+    setFieldErrors({});
+
+    if (!namaPaket.trim() || !tourGuideId || !tanggalMulai || !tanggalSelesai) {
+      setFormError('Nama paket, tour guide, dan tanggal mulai/selesai wajib diisi.');
+      return;
+    }
+    if (tanggalSelesai < tanggalMulai) {
+      setFormError('Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
+      return;
+    }
+    if (destinasiList.length === 0) {
+      setFormError('Minimal pilih 1 destinasi wisata dalam rute paket.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const result = await savePackage({
+        id: editing?.id,
+        tour_guide_id: tourGuideId,
+        nama_paket: namaPaket.trim(),
+        deskripsi: deskripsi.trim() || null,
+        harga_satuan: Math.max(0, Number(hargaSatuan) || 0),
+        kuota_total: Math.max(1, Number(kuotaTotal) || 1),
+        tanggal_mulai: tanggalMulai,
+        tanggal_selesai: tanggalSelesai,
+        destinasi: destinasiList.map((s, idx) => ({
+          tempat_wisata_id: s.tempat_wisata_id,
+          urutan: idx + 1,
+        })),
+      });
+
+      if (result.ok) {
+        setIsFormOpen(false);
+        setEditing(null);
+      } else {
+        setFormError(result.error ?? 'Gagal menyimpan paket wisata.');
+        setFieldErrors(result.fieldErrors ?? {});
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await deletePackage(deleteTarget.id);
+    } finally {
+      setDeleting(false);
+      setDeleteTarget(null);
+    }
   };
 
   return (
     <AdminLayout
       title="Kelola Paket Wisata"
-      subtitle="Atur jadwal keberangkatan, kuota peserta, pemandu, dan urutan destinasi itinerary"
+      subtitle="Atur jadwal keberangkatan, harga satuan, kuota peserta, tour guide, dan urutan destinasi"
     >
-      {showForm ? (
-        <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 space-y-6">
+      {isFormOpen ? (
+        <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-6 space-y-6">
           <div className="flex items-center justify-between pb-4 border-b border-light-outline-variant">
-            <h2 className="text-title-lg font-bold text-light-on-surface">
-              {editing ? `Edit Paket: ${editing.title}` : 'Tambah Paket Wisata Baru'}
+            <h2 className="text-title-lg font-bold">
+              {editing ? `Edit Paket: ${editing.nama_paket}` : 'Tambah Paket Wisata Baru'}
             </h2>
             <button
               type="button"
-              onClick={() => setShowForm(false)}
-              className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold"
+              onClick={() => setIsFormOpen(false)}
+              className="text-label-lg text-light-outline hover:text-light-on-surface"
             >
-              Kembali ke Daftar
+              ✕ Batal
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {formError && (
-              <div className="p-3 rounded-md bg-error-container text-on-error-container text-body-md">
-                {formError}
-              </div>
-            )}
+          {formError && (
+            <div className="p-3 rounded-md bg-error-container text-on-error-container text-body-md font-medium">
+              {formError}
+            </div>
+          )}
 
+          <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2">
                 <label className="block text-label-md text-light-on-surface-variant mb-1.5">
@@ -191,272 +201,233 @@ export const AdminPackagesPage: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Contoh: 3D2N Eksplorasi Raja Ampat"
+                  required
+                  maxLength={255}
+                  value={namaPaket}
+                  onChange={(e) => setNamaPaket(e.target.value)}
+                  placeholder="Contoh: Jelajah Bandung Selatan & Braga 2H1M"
                   className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md"
                 />
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="block text-label-md text-light-on-surface-variant mb-1.5">
-                  Ringkasan Singkat (Subjudul)
-                </label>
-                <input
-                  type="text"
-                  value={subtitle}
-                  onChange={(e) => setSubtitle(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md"
-                />
+                {fieldErrors.nama_paket?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.nama_paket[0]}</p>
+                )}
               </div>
 
               <div>
                 <label className="block text-label-md text-light-on-surface-variant mb-1.5">
-                  Kota Tujuan
+                  Tour Guide Pemandu *
                 </label>
                 <select
-                  value={cityId}
-                  onChange={(e) => setCityId(e.target.value)}
+                  required
+                  value={tourGuideId}
+                  onChange={(e) => setTourGuideId(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md"
                 >
-                  {cities.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-label-md text-light-on-surface-variant mb-1.5">
-                  Tour Guide Pemandu
-                </label>
-                <select
-                  value={guideId}
-                  onChange={(e) => setGuideId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md"
-                >
+                  <option value="">Pilih Tour Guide</option>
                   {guides.map((g) => (
                     <option key={g.id} value={g.id}>
-                      {g.name} ({g.specialty})
+                      {g.nama}
+                      {g.kontak ? ` (${g.kontak})` : ''}
                     </option>
                   ))}
                 </select>
+                {fieldErrors.tour_guide_id?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.tour_guide_id[0]}</p>
+                )}
               </div>
 
               <div>
                 <label className="block text-label-md text-light-on-surface-variant mb-1.5">
-                  Tanggal Mulai
-                </label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md"
-                />
-              </div>
-
-              <div>
-                <label className="block text-label-md text-light-on-surface-variant mb-1.5">
-                  Tanggal Selesai
-                </label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md"
-                />
-              </div>
-
-              <div>
-                <label className="block text-label-md text-light-on-surface-variant mb-1.5">
-                  Harga per Wisatawan (Rp)
+                  Harga Satuan / Orang (Rp) *
                 </label>
                 <input
                   type="number"
+                  required
                   min={0}
-                  value={pricePerPerson}
-                  onChange={(e) => setPricePerPerson(e.target.value)}
+                  value={hargaSatuan}
+                  onChange={(e) => setHargaSatuan(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md tabular-nums"
                 />
+                {fieldErrors.harga_satuan?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.harga_satuan[0]}</p>
+                )}
               </div>
 
               <div>
                 <label className="block text-label-md text-light-on-surface-variant mb-1.5">
-                  Durasi Label
+                  Tanggal Mulai *
                 </label>
                 <input
-                  type="text"
-                  value={durationLabel}
-                  onChange={(e) => setDurationLabel(e.target.value)}
+                  type="date"
+                  required
+                  value={tanggalMulai}
+                  onChange={(e) => setTanggalMulai(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md"
                 />
+                {fieldErrors.tanggal_mulai?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.tanggal_mulai[0]}</p>
+                )}
               </div>
 
               <div>
                 <label className="block text-label-md text-light-on-surface-variant mb-1.5">
-                  Kuota Total
+                  Tanggal Selesai *
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={tanggalSelesai}
+                  onChange={(e) => setTanggalSelesai(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md"
+                />
+                {fieldErrors.tanggal_selesai?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">
+                    {fieldErrors.tanggal_selesai[0]}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-label-md text-light-on-surface-variant mb-1.5">
+                  Kuota Total (Peserta) *
                 </label>
                 <input
                   type="number"
+                  required
                   min={1}
-                  value={totalQuota}
-                  onChange={(e) => setTotalQuota(e.target.value)}
+                  value={kuotaTotal}
+                  onChange={(e) => setKuotaTotal(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md tabular-nums"
                 />
+                {fieldErrors.kuota_total?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.kuota_total[0]}</p>
+                )}
               </div>
 
-              <div>
-                <label className="block text-label-md text-light-on-surface-variant mb-1.5">
-                  Sisa Kuota (Read-only)
-                </label>
-                <input
-                  type="text"
-                  readOnly
-                  value={editing ? `${remainingQuota} kursi tersisa` : `${totalQuota} kursi`}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface-variant tabular-nums"
-                />
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="block text-label-md text-light-on-surface-variant mb-1.5">
-                  Deskripsi Paket *
-                </label>
-                <textarea
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md"
-                />
-              </div>
+              {editing && (
+                <div>
+                  <label className="block text-label-md text-light-on-surface-variant mb-1.5">
+                    Sisa Kuota Saat Ini (Otomatis dari Sistem)
+                  </label>
+                  <input
+                    type="text"
+                    readOnly
+                    value={`${editing.sisa_kuota} dari ${editing.kuota_total} kursi`}
+                    className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface-variant tabular-nums"
+                  />
+                </div>
+              )}
 
               <div className="md:col-span-2">
                 <label className="block text-label-md text-light-on-surface-variant mb-1.5">
-                  Fasilitas Termasuk (1 baris per poin)
+                  Deskripsi Paket (Opsional)
                 </label>
                 <textarea
                   rows={3}
-                  value={inclusionsText}
-                  onChange={(e) => setInclusionsText(e.target.value)}
+                  value={deskripsi}
+                  onChange={(e) => setDeskripsi(e.target.value)}
+                  placeholder="Jelaskan ringkasan perjalanan paket wisata..."
                   className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md"
                 />
               </div>
             </div>
 
-            {/* Sortable Destination Itinerary Picker */}
-            <div className="p-5 rounded-lg bg-light-surface-container-low border border-light-outline-variant space-y-4">
+            {/* Rute Destinasi (paket_wisata_destinasi) */}
+            <div className="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant space-y-4">
               <div>
                 <h3 className="text-title-md font-bold text-light-on-surface">
-                  Urutan Destinasi Perjalanan (Drag &amp; Drop atau Naik/Turun)
+                  Urutan Destinasi (paket_wisata_destinasi) *
                 </h3>
                 <p className="text-label-md text-light-outline">
-                  Tambahkan destinasi ke rencana perjalanan dan seret kartu untuk mengubah urutan.
+                  Pilih destinasi yang dikunjungi dan atur urutannya dengan tombol panah.
                 </p>
+                {fieldErrors.destinasi?.[0] && (
+                  <p className="mt-1 text-label-sm text-error">{fieldErrors.destinasi[0]}</p>
+                )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-                <select
-                  value={pickDestId}
-                  onChange={(e) => setPickDestId(e.target.value)}
-                  className="md:col-span-4 px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-body-md"
-                >
-                  {destinations.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="text"
-                  value={pickDayLabel}
-                  onChange={(e) => setPickDayLabel(e.target.value)}
-                  placeholder="Hari 1"
-                  className="md:col-span-2 px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-body-md"
-                />
-                <input
-                  type="text"
-                  value={pickNote}
-                  onChange={(e) => setPickNote(e.target.value)}
-                  placeholder="Aktivitas di destinasi..."
-                  className="md:col-span-4 px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-body-md"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div className="sm:col-span-9">
+                  <label className="block text-label-sm text-light-outline mb-1">
+                    Pilih Destinasi Wisata
+                  </label>
+                  <select
+                    value={newStopDestId}
+                    onChange={(e) => setNewStopDestId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-body-md"
+                  >
+                    <option value="">-- Pilih Destinasi --</option>
+                    {destinations.map((d) => {
+                      const city = getCity(d.kota_id);
+                      return (
+                        <option key={d.id} value={d.id}>
+                          {d.nama}
+                          {city ? ` (${city.nama_kota})` : ''}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
                 <button
                   type="button"
-                  onClick={addItineraryStop}
-                  className="md:col-span-2 px-3 py-2 rounded-md bg-light-primary text-light-on-primary text-label-md font-semibold"
+                  onClick={addStop}
+                  className="sm:col-span-3 px-4 py-2 rounded-md bg-light-primary text-light-on-primary text-label-md font-semibold"
                 >
-                  + Tambah Rute
+                  + Tambah ke Rute
                 </button>
               </div>
 
-              {itinerary.length === 0 ? (
-                <div className="p-4 rounded-md border border-dashed border-light-outline-variant text-center text-body-md text-light-outline">
-                  Belum ada rute destinasi ditambahkan.
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  {itinerary.map((stop, idx) => {
-                    const dest = getDestination(stop.destinationId);
+              {destinasiList.length > 0 && (
+                <div className="space-y-2">
+                  {destinasiList.map((stop, idx) => {
+                    const dest = getDestination(stop.tempat_wisata_id);
+                    const city = dest ? getCity(dest.kota_id) : undefined;
                     return (
                       <div
-                        key={`${stop.destinationId}-${idx}`}
-                        draggable
-                        onDragStart={() => setDragIdx(idx)}
-                        onDragOver={(e) => e.preventDefault()}
-                        onDrop={() => handleDropStop(idx)}
-                        className="flex items-center gap-3 p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-xs cursor-grab active:cursor-grabbing"
+                        key={`${stop.tempat_wisata_id}-${idx}`}
+                        className="flex items-center gap-3 p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant"
                       >
-                        <span className="material-symbols-outlined text-[20px] text-light-outline">
-                          drag_indicator
-                        </span>
-                        <div className="w-7 h-7 rounded-full bg-light-primary text-light-on-primary text-label-md font-bold flex items-center justify-center shrink-0 tabular-nums">
+                        <span className="w-7 h-7 rounded-full bg-light-primary text-light-on-primary text-label-md font-bold flex items-center justify-center shrink-0 tabular-nums">
                           {idx + 1}
-                        </div>
+                        </span>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="px-2 py-0.5 rounded bg-light-primary-container text-light-on-primary-container text-label-sm font-semibold">
-                              {stop.dayLabel}
-                            </span>
-                            <span className="font-bold text-light-on-surface truncate">
-                              {dest?.name ?? 'Destinasi'}
-                            </span>
+                          <div className="text-body-md font-semibold text-light-on-surface truncate">
+                            {dest?.nama ?? `Destinasi #${stop.tempat_wisata_id}`}
                           </div>
-                          <p className="text-label-md text-light-on-surface-variant truncate mt-0.5">
-                            {stop.activityNote}
-                          </p>
+                          {city && (
+                            <div className="text-label-sm text-light-outline">
+                              {city.nama_kota}
+                            </div>
+                          )}
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
                             disabled={idx === 0}
                             onClick={() => moveStop(idx, -1)}
-                            className="p-1.5 rounded border border-light-outline-variant disabled:opacity-40 hover:bg-light-surface-container-low"
-                            aria-label="Naikkan urutan"
+                            className="p-1.5 rounded border border-light-outline-variant disabled:opacity-30 hover:bg-light-surface-container-low"
+                            title="Naikkan urutan"
                           >
-                            <span className="material-symbols-outlined text-[17px]">
-                              arrow_upward
-                            </span>
+                            <span className="material-symbols-outlined text-[16px]">arrow_upward</span>
                           </button>
                           <button
                             type="button"
-                            disabled={idx === itinerary.length - 1}
+                            disabled={idx === destinasiList.length - 1}
                             onClick={() => moveStop(idx, 1)}
-                            className="p-1.5 rounded border border-light-outline-variant disabled:opacity-40 hover:bg-light-surface-container-low"
-                            aria-label="Turunkan urutan"
+                            className="p-1.5 rounded border border-light-outline-variant disabled:opacity-30 hover:bg-light-surface-container-low"
+                            title="Turunkan urutan"
                           >
-                            <span className="material-symbols-outlined text-[17px]">
+                            <span className="material-symbols-outlined text-[16px]">
                               arrow_downward
                             </span>
                           </button>
                           <button
                             type="button"
-                            onClick={() =>
-                              setItinerary((prev) => prev.filter((_, i) => i !== idx))
-                            }
+                            onClick={() => removeStop(idx)}
                             className="p-1.5 rounded border border-error/40 text-error hover:bg-error-container/40"
-                            aria-label="Hapus rute"
+                            title="Hapus dari rute"
                           >
-                            <span className="material-symbols-outlined text-[17px]">delete</span>
+                            <span className="material-symbols-outlined text-[16px]">delete</span>
                           </button>
                         </div>
                       </div>
@@ -469,16 +440,18 @@ export const AdminPackagesPage: React.FC = () => {
             <div className="flex justify-end gap-3 pt-4 border-t border-light-outline-variant">
               <button
                 type="button"
-                onClick={() => setShowForm(false)}
-                className="px-5 py-2.5 rounded-md border border-light-outline-variant text-label-lg font-semibold"
+                disabled={submitting}
+                onClick={() => setIsFormOpen(false)}
+                className="px-4 py-2.5 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-md bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-semibold"
+                disabled={submitting}
+                className="px-5 py-2.5 rounded-md bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-semibold disabled:opacity-50"
               >
-                {editing ? 'Simpan Perubahan' : 'Simpan Paket'}
+                {submitting ? 'Menyimpan...' : 'Simpan Paket Wisata'}
               </button>
             </div>
           </form>
@@ -496,6 +469,19 @@ export const AdminPackagesPage: React.FC = () => {
             </button>
           </div>
 
+          {packagesError && (
+            <div className="p-3.5 rounded-lg bg-error-container/70 text-on-error-container text-body-md flex items-center justify-between gap-3">
+              <span>{packagesError}</span>
+              <button
+                type="button"
+                onClick={() => void refreshPackages()}
+                className="px-3 py-1 rounded-md bg-error text-on-error text-label-md font-semibold whitespace-nowrap"
+              >
+                Muat Ulang
+              </button>
+            </div>
+          )}
+
           <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
@@ -503,7 +489,7 @@ export const AdminPackagesPage: React.FC = () => {
                   <tr>
                     <th className="py-3.5 px-4 font-semibold">Nama Paket</th>
                     <th className="py-3.5 px-4 font-semibold">Tour Guide</th>
-                    <th className="py-3.5 px-4 font-semibold">Tanggal Mulai - Selesai</th>
+                    <th className="py-3.5 px-4 font-semibold">Tanggal Mulai – Selesai</th>
                     <th className="py-3.5 px-4 font-semibold">Harga Satuan</th>
                     <th className="py-3.5 px-4 font-semibold">Kuota Total</th>
                     <th className="py-3.5 px-4 font-semibold">Sisa Kuota</th>
@@ -511,56 +497,76 @@ export const AdminPackagesPage: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-light-outline-variant text-body-md">
-                  {packages.map((pkg) => {
-                    const guide = getGuide(pkg.guideId);
-                    return (
-                      <tr key={pkg.id} className="hover:bg-light-surface-container-low/40">
-                        <td className="py-3.5 px-4">
-                          <div className="font-semibold text-light-on-surface">{pkg.title}</div>
-                          <div className="text-label-sm text-light-outline">
-                            {pkg.itinerary.length} destinasi rute • {pkg.durationLabel}
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">{guide?.name ?? '-'}</td>
-                        <td className="py-3.5 px-4 whitespace-nowrap tabular-nums">
-                          {formatDateId(pkg.startDate)} – {formatDateId(pkg.endDate)}
-                        </td>
-                        <td className="py-3.5 px-4 font-bold text-light-primary tabular-nums whitespace-nowrap">
-                          {formatRupiah(pkg.pricePerPerson)}
-                        </td>
-                        <td className="py-3.5 px-4 tabular-nums">{pkg.totalQuota}</td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span
-                            className={`px-2.5 py-0.5 rounded text-label-sm font-bold tabular-nums ${
-                              pkg.remainingQuota === 0
-                                ? 'bg-error-container text-on-error-container'
-                                : pkg.remainingQuota <= 3
-                                  ? 'bg-warning-container text-on-warning-container'
-                                  : 'bg-success-container text-on-success-container'
-                            }`}
-                          >
-                            {pkg.remainingQuota} kursi
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap space-x-2">
-                          <button
-                            type="button"
-                            onClick={() => openEdit(pkg)}
-                            className="px-3 py-1.5 rounded-md border border-light-outline-variant hover:bg-light-surface-container-low text-label-md font-semibold"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTarget(pkg)}
-                            className="px-3 py-1.5 rounded-md border border-error/40 text-error hover:bg-error-container/40 text-label-md font-semibold"
-                          >
-                            Hapus
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {packagesLoading && packages.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-10 text-center text-light-outline">
+                        Memuat data paket wisata dari server...
+                      </td>
+                    </tr>
+                  ) : packages.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-10 text-center text-light-outline">
+                        Belum ada data paket wisata.
+                      </td>
+                    </tr>
+                  ) : (
+                    packages.map((pkg) => {
+                      const guide = getGuide(pkg.tour_guide_id);
+                      const durationLabel = formatDurationFromDates(
+                        pkg.tanggal_mulai,
+                        pkg.tanggal_selesai,
+                      );
+                      return (
+                        <tr key={pkg.id} className="hover:bg-light-surface-container-low/40">
+                          <td className="py-3.5 px-4">
+                            <div className="font-semibold text-light-on-surface">
+                              {pkg.nama_paket}
+                            </div>
+                            <div className="text-label-sm text-light-outline">
+                              {(pkg.destinasi ?? []).length} destinasi rute • {durationLabel}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4 whitespace-nowrap">{guide?.nama ?? '-'}</td>
+                          <td className="py-3.5 px-4 whitespace-nowrap tabular-nums">
+                            {formatDateId(pkg.tanggal_mulai)} – {formatDateId(pkg.tanggal_selesai)}
+                          </td>
+                          <td className="py-3.5 px-4 font-bold text-light-primary tabular-nums whitespace-nowrap">
+                            {formatRupiah(pkg.harga_satuan)}
+                          </td>
+                          <td className="py-3.5 px-4 tabular-nums">{pkg.kuota_total}</td>
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <span
+                              className={`px-2.5 py-0.5 rounded text-label-sm font-bold tabular-nums ${
+                                pkg.sisa_kuota === 0
+                                  ? 'bg-error-container text-on-error-container'
+                                  : pkg.sisa_kuota <= 3
+                                    ? 'bg-warning-container text-on-warning-container'
+                                    : 'bg-success-container text-on-success-container'
+                              }`}
+                            >
+                              {pkg.sisa_kuota} kursi
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4 text-right whitespace-nowrap space-x-2">
+                            <button
+                              type="button"
+                              onClick={() => openEdit(pkg)}
+                              className="px-3 py-1.5 rounded-md border border-light-outline-variant hover:bg-light-surface-container-low text-label-md font-semibold"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(pkg)}
+                              className="px-3 py-1.5 rounded-md border border-error/40 text-error hover:bg-error-container/40 text-label-md font-semibold"
+                            >
+                              Hapus
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
                 </tbody>
               </table>
             </div>
@@ -571,28 +577,27 @@ export const AdminPackagesPage: React.FC = () => {
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/60 p-4">
           <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="text-title-lg font-bold">Hapus Paket Wisata?</h3>
+            <h3 className="text-title-lg font-bold text-light-on-surface">Hapus Paket Wisata?</h3>
             <p className="text-body-md text-light-on-surface-variant">
-              Paket <strong>{deleteTarget.title}</strong> akan dihapus jika tidak memiliki
-              reservasi aktif.
+              Paket <strong>{deleteTarget.nama_paket}</strong> akan dihapus jika belum memiliki
+              riwayat reservasi.
             </p>
             <div className="flex justify-end gap-3">
               <button
                 type="button"
+                disabled={deleting}
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold"
+                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
               >
                 Batal
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  deletePackage(deleteTarget.id);
-                  setDeleteTarget(null);
-                }}
-                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold"
+                disabled={deleting}
+                onClick={() => void handleConfirmDelete()}
+                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold disabled:opacity-50"
               >
-                Hapus
+                {deleting ? 'Menghapus...' : 'Hapus'}
               </button>
             </div>
           </div>

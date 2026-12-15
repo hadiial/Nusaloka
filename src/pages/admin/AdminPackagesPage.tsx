@@ -59,10 +59,8 @@ export const AdminPackagesPage: React.FC = () => {
     setHargaSatuan('500000');
     setKuotaTotal('15');
     setDeskripsi('');
-    setDestinasiList(
-      destinations[0] ? [{ tempat_wisata_id: destinations[0].id, urutan: 1 }] : [],
-    );
-    setNewStopDestId(destinations[1]?.id ?? destinations[0]?.id ?? '');
+    setDestinasiList([]);
+    setNewStopDestId('');
     setFormError('');
     setFieldErrors({});
   };
@@ -83,7 +81,7 @@ export const AdminPackagesPage: React.FC = () => {
         urutan: idx + 1,
       })),
     );
-    setNewStopDestId(destinations[0]?.id ?? '');
+    setNewStopDestId('');
     setFormError('');
     setFieldErrors({});
   };
@@ -99,6 +97,7 @@ export const AdminPackagesPage: React.FC = () => {
       ...prev,
       { tempat_wisata_id: newStopDestId, urutan: prev.length + 1 },
     ]);
+    setNewStopDestId('');
   };
 
   const moveStop = (index: number, direction: -1 | 1) => {
@@ -356,37 +355,6 @@ export const AdminPackagesPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                <div className="sm:col-span-9">
-                  <label className="block text-label-sm text-light-outline mb-1">
-                    Pilih Destinasi Wisata
-                  </label>
-                  <select
-                    value={newStopDestId}
-                    onChange={(e) => setNewStopDestId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-body-md"
-                  >
-                    <option value="">-- Pilih Destinasi --</option>
-                    {destinations.map((d) => {
-                      const city = getCity(d.kota_id);
-                      return (
-                        <option key={d.id} value={d.id}>
-                          {d.nama}
-                          {city ? ` (${city.nama_kota})` : ''}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </div>
-                <button
-                  type="button"
-                  onClick={addStop}
-                  className="sm:col-span-3 px-4 py-2 rounded-md bg-light-primary text-light-on-primary text-label-md font-semibold"
-                >
-                  + Tambah ke Rute
-                </button>
-              </div>
-
               {destinasiList.length > 0 && (
                 <div className="space-y-2">
                   {destinasiList.map((stop, idx) => {
@@ -445,6 +413,42 @@ export const AdminPackagesPage: React.FC = () => {
                   })}
                 </div>
               )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div className="sm:col-span-9">
+                  <label className="block text-label-sm text-light-outline mb-1">
+                    Pilih Destinasi Wisata
+                  </label>
+                  <select
+                    value={newStopDestId}
+                    onChange={(e) => setNewStopDestId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-body-md"
+                  >
+                    <option value="">-- Pilih Destinasi --</option>
+                    {destinations
+                      .filter(
+                        (d) => !destinasiList.some((stop) => stop.tempat_wisata_id === d.id),
+                      )
+                      .map((d) => {
+                        const city = getCity(d.kota_id);
+                        return (
+                          <option key={d.id} value={d.id}>
+                            {d.nama}
+                            {city ? ` (${city.nama_kota})` : ''}
+                          </option>
+                        );
+                      })}
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  disabled={!newStopDestId}
+                  onClick={addStop}
+                  className="sm:col-span-3 px-4 py-2 rounded-md bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-md font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  + Tambah ke Rute
+                </button>
+              </div>
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t border-light-outline-variant">

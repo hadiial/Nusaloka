@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { BrandMark } from '../../components/BrandMark';
+import { ReservationStatusBadge } from '../../components/ReservationStatusBadge';
+import { TablePagination } from '../../components/TablePagination';
 import { useApp } from '../../context/AppContext';
 import { ReservationStatus } from '../../types';
 import { formatDateId, formatRupiah } from '../../utils/formatters';
@@ -51,13 +53,6 @@ export const AdminReportsPage: React.FC = () => {
       window.print();
     }, 200);
   };
-
-  const badgeTone = (status: ReservationStatus) =>
-    status === 'confirmed'
-      ? 'bg-success-container text-on-success-container'
-      : status === 'pending'
-        ? 'bg-warning-container text-on-warning-container'
-        : 'bg-error-container text-on-error-container';
 
   const todayFormatted = formatDateId(new Date().toISOString().slice(0, 10));
 
@@ -258,13 +253,7 @@ export const AdminReportsPage: React.FC = () => {
                           {formatRupiah(res.total)}
                         </td>
                         <td className="py-3.5 px-6 text-right whitespace-nowrap">
-                          <span
-                            className={`inline-block px-2.5 py-0.5 rounded-full text-label-sm font-bold capitalize ${badgeTone(
-                              res.status_reservasi,
-                            )}`}
-                          >
-                            {res.status_reservasi}
-                          </span>
+                          <ReservationStatusBadge status={res.status_reservasi} pill />
                         </td>
                       </tr>
                     );
@@ -274,31 +263,14 @@ export const AdminReportsPage: React.FC = () => {
             </table>
           </div>
 
-          <div className="px-6 py-3 border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between gap-4 text-label-md text-light-on-surface-variant">
-            <span className="tabular-nums">
-              Halaman <strong className="text-light-on-surface">{currentPage}</strong> dari{' '}
-              <strong className="text-light-on-surface">{totalPages}</strong> ({filtered.length}{' '}
-              data)
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={currentPage <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
-              >
-                Sebelumnya
-              </button>
-              <button
-                type="button"
-                disabled={currentPage >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
-              >
-                Berikutnya
-              </button>
-            </div>
-          </div>
+          <TablePagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filtered.length}
+            itemLabel="data"
+            onPageChange={setPage}
+            className="px-6 py-3 border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between gap-4 text-label-md text-light-on-surface-variant"
+          />
         </section>
 
         {/* Pratinjau Dokumen Cetak / PDF */}

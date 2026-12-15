@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
+import { ReservationStatusBadge } from '../../components/ReservationStatusBadge';
 import { useApp } from '../../context/AppContext';
 import { formatDateId, formatRupiah } from '../../utils/formatters';
 
@@ -422,12 +423,6 @@ export const AdminDashboardPage: React.FC = () => {
                 <tbody className="divide-y divide-light-outline-variant text-body-md">
                   {recentReservations.map((res) => {
                     const pkg = getPackage(res.paket_wisata_id);
-                    const badge =
-                      res.status_reservasi === 'confirmed'
-                        ? 'bg-success-container text-on-success-container'
-                        : res.status_reservasi === 'pending'
-                          ? 'bg-warning-container text-on-warning-container'
-                          : 'bg-error-container text-on-error-container';
                     return (
                       <tr key={res.id} className="hover:bg-light-surface-container-low/40">
                         <td className="py-3 px-4 font-mono text-label-md font-bold text-light-primary whitespace-nowrap">
@@ -443,11 +438,7 @@ export const AdminDashboardPage: React.FC = () => {
                           {formatRupiah(res.total)}
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
-                          <span
-                            className={`px-2.5 py-0.5 rounded text-label-sm font-bold capitalize ${badge}`}
-                          >
-                            {res.status_reservasi}
-                          </span>
+                          <ReservationStatusBadge status={res.status_reservasi} />
                         </td>
                       </tr>
                     );

@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from 'react';
+import { ConfirmModal } from '../../components/ConfirmModal';
+import { ErrorAlertBanner } from '../../components/ErrorAlertBanner';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
+import { ReservationStatusBadge } from '../../components/ReservationStatusBadge';
 import { useApp } from '../../context/AppContext';
 import { Reservation, ReservationStatus } from '../../types';
 import { formatDateId, formatDateTimeId, formatRupiah } from '../../utils/formatters';
@@ -36,12 +39,6 @@ export const ReservationHistoryPage: React.FC = () => {
     if (activeTab === 'Semua') return userReservations;
     return userReservations.filter((r) => r.status_reservasi === activeTab);
   }, [userReservations, activeTab]);
-
-  const statusBadge = (status: ReservationStatus) => {
-    if (status === 'confirmed') return 'bg-success-container text-on-success-container';
-    if (status === 'pending') return 'bg-warning-container text-on-warning-container';
-    return 'bg-error-container text-on-error-container';
-  };
 
   const paymentStatusLabel = (res: Reservation) => {
     if (res.pembayaran_simulasi?.status_pembayaran === 'berhasil') return 'Berhasil';
@@ -148,18 +145,10 @@ export const ReservationHistoryPage: React.FC = () => {
           })}
         </div>
 
-        {reservationsError && (
-          <div className="p-3.5 rounded-lg bg-error-container/70 text-on-error-container text-body-md flex items-center justify-between gap-3">
-            <span>{reservationsError}</span>
-            <button
-              type="button"
-              onClick={() => void refreshReservations()}
-              className="px-3 py-1 rounded-md bg-error text-on-error text-label-md font-semibold whitespace-nowrap"
-            >
-              Muat Ulang
-            </button>
-          </div>
-        )}
+        <ErrorAlertBanner
+          message={reservationsError}
+          onRetry={() => void refreshReservations()}
+        />
 
         {reservationsLoading && userReservations.length === 0 ? (
           <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-12 text-center text-body-md text-light-outline">
@@ -231,13 +220,7 @@ export const ReservationHistoryPage: React.FC = () => {
                             {formatRupiah(res.total)}
                           </td>
                           <td className="py-4 px-4 whitespace-nowrap">
-                            <span
-                              className={`inline-flex px-2.5 py-1 rounded text-label-sm font-bold capitalize ${statusBadge(
-                                res.status_reservasi,
-                              )}`}
-                            >
-                              {res.status_reservasi}
-                            </span>
+                            <ReservationStatusBadge status={res.status_reservasi} className="py-1" />
                             <div className="text-[11px] text-light-outline mt-0.5">
                               {paymentStatusLabel(res)}
                             </div>
@@ -292,13 +275,7 @@ export const ReservationHistoryPage: React.FC = () => {
                       <span className="font-mono text-label-md font-bold text-light-primary">
                         #{res.id}
                       </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded text-label-sm font-bold capitalize ${statusBadge(
-                          res.status_reservasi,
-                        )}`}
-                      >
-                        {res.status_reservasi}
-                      </span>
+                      <ReservationStatusBadge status={res.status_reservasi} />
                     </div>
                     <div>
                       <h3 className="text-title-md font-bold text-light-on-surface">
@@ -435,35 +412,25 @@ export const ReservationHistoryPage: React.FC = () => {
       )}
 
       {/* Cancel Modal */}
-      {cancelTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/60 p-4">
-          <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="text-title-lg font-bold">Batalkan Reservasi #{cancelTarget.id}?</h3>
-            <p className="text-body-md text-light-on-surface-variant">
+      <ConfirmModal
+        open={Boolean(cancelTarget)}
+        title={cancelTarget ? `Batalkan Reservasi #${cancelTarget.id}?` : 'Batalkan Reservasi?'}
+        description={
+          cancelTarget ? (
+            <>
               Kuota sebanyak <strong>{cancelTarget.kuantitas} kursi</strong> akan otomatis
               dikembalikan ke ketersediaan paket wisata.
-            </p>
-            <div className="flex justify-end gap-3">
-              <button
-                type="button"
-                disabled={cancelling}
-                onClick={() => setCancelTarget(null)}
-                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
-              >
-                Kembali
-              </button>
-              <button
-                type="button"
-                disabled={cancelling}
-                onClick={() => void handleConfirmCancel()}
-                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold disabled:opacity-50"
-              >
-                {cancelling ? 'Membatalkan...' : 'Ya, Batalkan'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+            </>
+          ) : null
+        }
+        cancelLabel="Kembali"
+        confirmLabel="Ya, Batalkan"
+        loadingLabel="Membatalkan..."
+        variant="danger"
+        loading={cancelling}
+        onCancel={() => setCancelTarget(null)}
+        onConfirm={() => void handleConfirmCancel()}
+      />
 
       <PublicFooter />
     </div>

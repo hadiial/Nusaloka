@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { CancelFormConfirmModal } from '../../components/CancelFormConfirmModal';
+import { ConfirmModal } from '../../components/ConfirmModal';
+import { ErrorAlertBanner } from '../../components/ErrorAlertBanner';
+import { TablePagination } from '../../components/TablePagination';
 import { useApp } from '../../context/AppContext';
 
 type MasterTab = 'kota' | 'kategori' | 'fasilitas' | 'tour-guide';
@@ -361,18 +364,11 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
           </div>
         </div>
 
-        {activeError && (
-          <div className="mx-5 sm:mx-6 mt-4 p-3.5 rounded-md bg-error-container/70 text-on-error-container text-body-md flex items-center justify-between gap-3">
-            <span>{activeError}</span>
-            <button
-              type="button"
-              onClick={handleReload}
-              className="px-3 py-1 rounded-md bg-error text-on-error text-label-md font-semibold whitespace-nowrap"
-            >
-              Muat Ulang
-            </button>
-          </div>
-        )}
+        <ErrorAlertBanner
+          message={activeError}
+          onRetry={handleReload}
+          className="mx-5 sm:mx-6 mt-4 rounded-md"
+        />
 
         {/* Table Content */}
         <div className="overflow-x-auto">
@@ -706,44 +702,16 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
         </div>
 
         {/* Pagination Footer */}
-        <div className="px-5 sm:px-6 py-3.5 border-t border-light-outline-variant bg-light-surface-container-low/50 flex flex-wrap items-center justify-between gap-3 text-label-md text-light-on-surface-variant">
-          <span className="tabular-nums">
-            Halaman {currentPage} dari {totalPages} ({activeTotalItems} {meta.itemUnit})
-          </span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              disabled={currentPage <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
-            >
-              Sebelumnya
-            </button>
-            {totalPages > 1 &&
-              Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
-                <button
-                  key={pageNum}
-                  type="button"
-                  onClick={() => setPage(pageNum)}
-                  className={`min-w-[34px] px-2.5 py-1.5 rounded border text-label-md font-semibold tabular-nums transition-colors ${
-                    pageNum === currentPage
-                      ? 'border-light-primary bg-light-primary text-light-on-primary'
-                      : 'border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-light-on-surface'
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              ))}
-            <button
-              type="button"
-              disabled={currentPage >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
-            >
-              Berikutnya
-            </button>
-          </div>
-        </div>
+        <TablePagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={activeTotalItems}
+          itemLabel={meta.itemUnit}
+          showPageNumbers
+          strongNumbers={false}
+          onPageChange={setPage}
+          className="px-5 sm:px-6 py-3.5 border-t border-light-outline-variant bg-light-surface-container-low/50 flex flex-wrap items-center justify-between gap-3 text-label-md text-light-on-surface-variant"
+        />
       </div>
 
       {/* Add/Edit Modal */}
@@ -844,36 +812,18 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
       />
 
       {/* Delete Confirmation Modal */}
-      {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/60 p-4">
-          <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="text-title-lg font-bold text-light-on-surface">
-              Hapus {deleteConfirm.label}?
-            </h3>
-            <p className="text-body-md text-light-on-surface-variant">
-              Item ini belum digunakan pada data lain dan aman untuk dihapus permanen.
-            </p>
-            <div className="flex justify-end gap-3">
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => setDeleteConfirm(null)}
-                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => void confirmDelete()}
-                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold disabled:opacity-50"
-              >
-                {deleting ? 'Menghapus...' : 'Ya, Hapus'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        open={Boolean(deleteConfirm)}
+        title={deleteConfirm ? `Hapus ${deleteConfirm.label}?` : 'Hapus Data?'}
+        description="Item ini belum digunakan pada data lain dan aman untuk dihapus permanen."
+        cancelLabel="Batal"
+        confirmLabel="Ya, Hapus"
+        loadingLabel="Menghapus..."
+        variant="danger"
+        loading={deleting}
+        onCancel={() => setDeleteConfirm(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </AdminLayout>
   );
 };

@@ -1,7 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { CancelFormConfirmModal } from '../../components/CancelFormConfirmModal';
+import { ConfirmModal } from '../../components/ConfirmModal';
+import { ErrorAlertBanner } from '../../components/ErrorAlertBanner';
 import { SafeImage } from '../../components/SafeImage';
+import { TablePagination } from '../../components/TablePagination';
 import { useApp } from '../../context/AppContext';
 import { Destination } from '../../types';
 import { formatRupiah } from '../../utils/formatters';
@@ -745,18 +748,10 @@ export const AdminDestinationsPage: React.FC = () => {
             </button>
           </div>
 
-          {destinationsError && (
-            <div className="p-3.5 rounded-lg bg-error-container/70 text-on-error-container text-body-md flex items-center justify-between gap-3">
-              <span>{destinationsError}</span>
-              <button
-                type="button"
-                onClick={() => void refreshDestinations()}
-                className="px-3 py-1 rounded-md bg-error text-on-error text-label-md font-semibold whitespace-nowrap"
-              >
-                Muat Ulang
-              </button>
-            </div>
-          )}
+          <ErrorAlertBanner
+            message={destinationsError}
+            onRetry={() => void refreshDestinations()}
+          />
 
           {/* Table */}
           <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden">
@@ -852,29 +847,14 @@ export const AdminDestinationsPage: React.FC = () => {
             </div>
 
             {/* Pagination Footer */}
-            <div className="px-4 py-3 border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between text-label-md text-light-on-surface-variant">
-              <span className="tabular-nums">
-                Halaman {currentPage} dari {totalPages} ({filtered.length} destinasi)
-              </span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={currentPage <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
-                >
-                  Sebelumnya
-                </button>
-                <button
-                  type="button"
-                  disabled={currentPage >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
-                >
-                  Berikutnya
-                </button>
-              </div>
-            </div>
+            <TablePagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={filtered.length}
+              itemLabel="destinasi"
+              strongNumbers={false}
+              onPageChange={setPage}
+            />
           </div>
         </div>
       )}
@@ -897,37 +877,25 @@ export const AdminDestinationsPage: React.FC = () => {
       />
 
       {/* Delete Modal */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/60 p-4">
-          <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="text-title-lg font-bold text-light-on-surface">
-              Hapus Destinasi Wisata?
-            </h3>
-            <p className="text-body-md text-light-on-surface-variant">
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Hapus Destinasi Wisata?"
+        description={
+          deleteTarget ? (
+            <>
               Destinasi <strong>{deleteTarget.nama}</strong> akan dihapus permanen jika tidak sedang
               digunakan dalam rute paket wisata aktif.
-            </p>
-            <div className="flex justify-end gap-3">
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => void handleConfirmDelete()}
-                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold disabled:opacity-50"
-              >
-                {deleting ? 'Menghapus...' : 'Hapus'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+            </>
+          ) : null
+        }
+        cancelLabel="Batal"
+        confirmLabel="Hapus"
+        loadingLabel="Menghapus..."
+        variant="danger"
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
     </AdminLayout>
   );
 };

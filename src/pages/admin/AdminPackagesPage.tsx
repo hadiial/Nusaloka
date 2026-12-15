@@ -19,6 +19,9 @@ export const AdminPackagesPage: React.FC = () => {
     deletePackage,
   } = useApp();
 
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editing, setEditing] = useState<TourPackage | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TourPackage | null>(null);
@@ -38,6 +41,13 @@ export const AdminPackagesPage: React.FC = () => {
   const [deleting, setDeleting] = useState(false);
   const [formError, setFormError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+
+  const totalPages = Math.max(1, Math.ceil(packages.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedPackages = packages.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
 
   const openCreate = () => {
     setEditing(null);
@@ -503,14 +513,14 @@ export const AdminPackagesPage: React.FC = () => {
                         Memuat data paket wisata dari server...
                       </td>
                     </tr>
-                  ) : packages.length === 0 ? (
+                  ) : paginatedPackages.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-10 text-center text-light-outline">
                         Belum ada data paket wisata.
                       </td>
                     </tr>
                   ) : (
-                    packages.map((pkg) => {
+                    paginatedPackages.map((pkg) => {
                       const guide = getGuide(pkg.tour_guide_id);
                       const durationLabel = formatDurationFromDates(
                         pkg.tanggal_mulai,
@@ -569,6 +579,32 @@ export const AdminPackagesPage: React.FC = () => {
                   )}
                 </tbody>
               </table>
+            </div>
+
+            <div className="px-4 py-3 border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between gap-4 text-label-md text-light-on-surface-variant">
+              <span className="tabular-nums">
+                Halaman <strong className="text-light-on-surface">{currentPage}</strong> dari{' '}
+                <strong className="text-light-on-surface">{totalPages}</strong> ({packages.length}{' '}
+                paket wisata)
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
+                >
+                  Sebelumnya
+                </button>
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
+                >
+                  Berikutnya
+                </button>
+              </div>
             </div>
           </div>
         </div>

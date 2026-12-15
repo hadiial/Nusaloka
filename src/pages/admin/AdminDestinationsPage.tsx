@@ -29,7 +29,7 @@ export const AdminDestinationsPage: React.FC = () => {
   const [cityFilter, setCityFilter] = useState('');
   const [catFilter, setCatFilter] = useState('');
   const [page, setPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 10;
 
   const [editing, setEditing] = useState<Destination | null>(null);
   const [isCreating, setIsCreating] = useState(false);

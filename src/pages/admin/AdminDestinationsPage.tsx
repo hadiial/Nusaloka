@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
+import { CancelFormConfirmModal } from '../../components/CancelFormConfirmModal';
 import { SafeImage } from '../../components/SafeImage';
 import { useApp } from '../../context/AppContext';
 import { Destination } from '../../types';
@@ -33,6 +34,8 @@ export const AdminDestinationsPage: React.FC = () => {
 
   const [editing, setEditing] = useState<Destination | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [cancelFormConfirmOpen, setCancelFormConfirmOpen] = useState(false);
+  const [resetFormConfirmOpen, setResetFormConfirmOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Destination | null>(null);
 
   // Form state (hanya kolom yang ada di tabel tempat_wisata, foto_tempat_wisata, tempat_wisata_fasilitas)
@@ -109,6 +112,41 @@ export const AdminDestinationsPage: React.FC = () => {
     setEditing(dest);
     setIsCreating(true);
     populateFromDest(dest);
+  };
+
+  const handleRequestCancelForm = () => {
+    if (submitting) return;
+    setCancelFormConfirmOpen(true);
+  };
+
+  const handleConfirmCancelForm = () => {
+    photos.forEach((p) => {
+      if (p.kind === 'file') {
+        URL.revokeObjectURL(p.previewUrl);
+      }
+    });
+    setCancelFormConfirmOpen(false);
+    setIsCreating(false);
+    setEditing(null);
+    setPhotos([]);
+    setDeletedFotoIds([]);
+    setFormError('');
+    setFieldErrors({});
+  };
+
+  const handleRequestResetForm = () => {
+    if (submitting) return;
+    setResetFormConfirmOpen(true);
+  };
+
+  const handleConfirmResetForm = () => {
+    photos.forEach((p) => {
+      if (p.kind === 'file') {
+        URL.revokeObjectURL(p.previewUrl);
+      }
+    });
+    setResetFormConfirmOpen(false);
+    handleResetForm();
   };
 
   const handleResetForm = () => {
@@ -286,11 +324,9 @@ export const AdminDestinationsPage: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() => {
-                setIsCreating(false);
-                setEditing(null);
-              }}
-              className="px-3.5 py-2 rounded-md border border-light-outline-variant hover:bg-light-surface-container-low text-label-md font-semibold text-light-on-surface-variant inline-flex items-center gap-1.5 transition-colors"
+              disabled={submitting}
+              onClick={handleRequestCancelForm}
+              className="px-3.5 py-2 rounded-md border border-light-outline-variant hover:bg-light-surface-container-low text-label-md font-semibold text-light-on-surface-variant inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-[17px]">arrow_back</span>
               <span>Kembali ke Daftar</span>
@@ -637,7 +673,7 @@ export const AdminDestinationsPage: React.FC = () => {
               <button
                 type="button"
                 disabled={submitting}
-                onClick={handleResetForm}
+                onClick={handleRequestResetForm}
                 className="px-4 py-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-lg font-semibold text-light-on-surface transition-colors disabled:opacity-50"
               >
                 Reset Formulir
@@ -842,6 +878,23 @@ export const AdminDestinationsPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <CancelFormConfirmModal
+        open={cancelFormConfirmOpen}
+        mode={editing ? 'edit' : 'create'}
+        entityLabel="Destinasi Wisata"
+        onContinueEditing={() => setCancelFormConfirmOpen(false)}
+        onConfirmCancel={handleConfirmCancelForm}
+      />
+
+      <CancelFormConfirmModal
+        open={resetFormConfirmOpen}
+        action="reset"
+        mode={editing ? 'edit' : 'create'}
+        entityLabel="Destinasi Wisata"
+        onContinueEditing={() => setResetFormConfirmOpen(false)}
+        onConfirmCancel={handleConfirmResetForm}
+      />
 
       {/* Delete Modal */}
       {deleteTarget && (

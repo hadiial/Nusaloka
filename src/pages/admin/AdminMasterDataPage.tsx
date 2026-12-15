@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
+import { CancelFormConfirmModal } from '../../components/CancelFormConfirmModal';
 import { useApp } from '../../context/AppContext';
 
 type MasterTab = 'kota' | 'kategori' | 'fasilitas' | 'tour-guide';
@@ -43,6 +44,7 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
   const [page, setPage] = useState(1);
   const pageSize = 10;
   const [modalOpen, setModalOpen] = useState(false);
+  const [cancelFormConfirmOpen, setCancelFormConfirmOpen] = useState(false);
   const [editId, setEditId] = useState<string | undefined>(undefined);
   const [deleteConfirm, setDeleteConfirm] = useState<{
     id: string;
@@ -167,6 +169,21 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
     setFormError(null);
     setFieldErrors({});
     setModalOpen(true);
+  };
+
+  const handleRequestCancelModal = () => {
+    if (submitting) return;
+    setCancelFormConfirmOpen(true);
+  };
+
+  const handleConfirmCancelModal = () => {
+    setCancelFormConfirmOpen(false);
+    setModalOpen(false);
+    setEditId(undefined);
+    setNameInput('');
+    setKontakInput('');
+    setFormError(null);
+    setFieldErrors({});
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -792,7 +809,7 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
                 <button
                   type="button"
                   disabled={submitting}
-                  onClick={() => setModalOpen(false)}
+                  onClick={handleRequestCancelModal}
                   className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
                 >
                   Batal
@@ -809,6 +826,22 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
           </div>
         </div>
       )}
+
+      <CancelFormConfirmModal
+        open={cancelFormConfirmOpen}
+        mode={editId ? 'edit' : 'create'}
+        entityLabel={
+          tab === 'kota'
+            ? 'Kota'
+            : tab === 'kategori'
+              ? 'Kategori'
+              : tab === 'fasilitas'
+                ? 'Fasilitas'
+                : 'Tour Guide'
+        }
+        onContinueEditing={() => setCancelFormConfirmOpen(false)}
+        onConfirmCancel={handleConfirmCancelModal}
+      />
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (

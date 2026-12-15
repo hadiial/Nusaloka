@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
+import { CancelFormConfirmModal } from '../../components/CancelFormConfirmModal';
 import { useApp } from '../../context/AppContext';
 import { PackageItineraryStop, TourPackage } from '../../types';
 import { formatDateId, formatDurationFromDates, formatRupiah } from '../../utils/formatters';
@@ -23,6 +24,7 @@ export const AdminPackagesPage: React.FC = () => {
   const pageSize = 10;
 
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [cancelFormConfirmOpen, setCancelFormConfirmOpen] = useState(false);
   const [editing, setEditing] = useState<TourPackage | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TourPackage | null>(null);
 
@@ -82,6 +84,19 @@ export const AdminPackagesPage: React.FC = () => {
       })),
     );
     setNewStopDestId('');
+    setFormError('');
+    setFieldErrors({});
+  };
+
+  const handleRequestCancelForm = () => {
+    if (submitting) return;
+    setCancelFormConfirmOpen(true);
+  };
+
+  const handleConfirmCancelForm = () => {
+    setCancelFormConfirmOpen(false);
+    setIsFormOpen(false);
+    setEditing(null);
     setFormError('');
     setFieldErrors({});
   };
@@ -189,8 +204,9 @@ export const AdminPackagesPage: React.FC = () => {
             </h2>
             <button
               type="button"
-              onClick={() => setIsFormOpen(false)}
-              className="text-label-lg text-light-outline hover:text-light-on-surface"
+              disabled={submitting}
+              onClick={handleRequestCancelForm}
+              className="text-label-lg text-light-outline hover:text-light-on-surface disabled:opacity-50"
             >
               ✕ Batal
             </button>
@@ -455,7 +471,7 @@ export const AdminPackagesPage: React.FC = () => {
               <button
                 type="button"
                 disabled={submitting}
-                onClick={() => setIsFormOpen(false)}
+                onClick={handleRequestCancelForm}
                 className="px-4 py-2.5 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
               >
                 Batal
@@ -613,6 +629,14 @@ export const AdminPackagesPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <CancelFormConfirmModal
+        open={cancelFormConfirmOpen}
+        mode={editing ? 'edit' : 'create'}
+        entityLabel="Paket Wisata"
+        onContinueEditing={() => setCancelFormConfirmOpen(false)}
+        onConfirmCancel={handleConfirmCancelForm}
+      />
 
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/60 p-4">

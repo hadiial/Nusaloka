@@ -54,31 +54,27 @@ export const PublicFooter: React.FC = () => {
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-label-lg text-white font-semibold">Kontak &amp; Akun</h3>
+            <h3 className="text-label-lg text-white font-semibold">Kontak Kami</h3>
             <ul className="space-y-2 text-body-md text-slate-300">
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigate({ name: 'login' })}
+                <a
+                  href="https://mail.google.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="hover:text-light-inverse-primary transition-colors"
                 >
-                  Login Wisatawan
-                </button>
+                  Email
+                </a>
               </li>
-              <li className="text-slate-400">halo@nusaloka.id · +62 21 5098 4410</li>
-              <li className="pt-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate({ name: 'login', redirectAfter: { name: 'admin-dashboard' } })
-                  }
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-light-primary/25 hover:bg-light-primary text-light-inverse-primary hover:text-white border border-light-inverse-primary/30 text-label-md font-semibold transition-colors"
+              <li>
+                <a
+                  href="https://www.whatsapp.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-light-inverse-primary transition-colors"
                 >
-                  <span className="material-symbols-outlined text-[18px]">
-                    admin_panel_settings
-                  </span>
-                  <span>Masuk Admin / Pengelola</span>
-                </button>
+                  WhatsApp
+                </a>
               </li>
             </ul>
           </div>

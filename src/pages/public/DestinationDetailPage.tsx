@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { DestinationPhotoModal } from '../../components/DestinationPhotoModal';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { SafeImage } from '../../components/SafeImage';
@@ -28,6 +29,17 @@ export const DestinationDetailPage: React.FC<DestinationDetailPageProps> = ({
 
   const dest = getDestination(destinationId);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const [photoModalOpen, setPhotoModalOpen] = useState(false);
+
+  const photos = dest?.foto ?? [];
+  const totalPhotos = photos.length;
+  const safeIndex = totalPhotos > 0 ? Math.min(activePhotoIndex, totalPhotos - 1) : 0;
+  const activePhoto = photos[safeIndex] ?? photos[0];
+
+  useEffect(() => {
+    setActivePhotoIndex(0);
+    setPhotoModalOpen(false);
+  }, [destinationId]);
 
   if (!dest) {
     return (
@@ -53,8 +65,16 @@ export const DestinationDetailPage: React.FC<DestinationDetailPageProps> = ({
 
   const city = getCity(dest.kota_id);
   const category = getCategory(dest.kategori_id);
-  const photos = dest.foto ?? [];
-  const activePhoto = photos[activePhotoIndex] ?? photos[0];
+
+  const handlePrevPhoto = () => {
+    if (totalPhotos <= 1) return;
+    setActivePhotoIndex((prev) => (prev <= 0 ? totalPhotos - 1 : prev - 1));
+  };
+
+  const handleNextPhoto = () => {
+    if (totalPhotos <= 1) return;
+    setActivePhotoIndex((prev) => (prev >= totalPhotos - 1 ? 0 : prev + 1));
+  };
 
   const itineraryMatches = packages.filter((p) =>
     (p.destinasi ?? []).some((stop) => stop.tempat_wisata_id === dest.id),
@@ -65,103 +85,170 @@ export const DestinationDetailPage: React.FC<DestinationDetailPageProps> = ({
     <div className="min-h-screen flex flex-col bg-light-surface">
       <PublicNavbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Breadcrumb */}
-        <nav className="flex flex-wrap items-center gap-2 text-label-md text-light-outline">
-          <button
-            type="button"
-            onClick={() => navigate({ name: 'home' })}
-            className="hover:text-light-primary"
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-7">
+        {/* Breadcrumb + Back Button */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2 text-label-md text-light-outline"
           >
-            Beranda
-          </button>
-          <span>/</span>
+            <button
+              type="button"
+              onClick={() => navigate({ name: 'home' })}
+              className="hover:text-light-primary"
+            >
+              Beranda
+            </button>
+            <span>/</span>
+            <button
+              type="button"
+              onClick={() => navigate({ name: 'destinations' })}
+              className="hover:text-light-primary"
+            >
+              Destinasi
+            </button>
+            <span>/</span>
+            <span className="text-light-on-surface font-semibold">{dest.nama}</span>
+          </nav>
+
           <button
             type="button"
             onClick={() => navigate({ name: 'destinations' })}
-            className="hover:text-light-primary"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low hover:border-light-primary text-label-md font-semibold text-light-on-surface transition-colors whitespace-nowrap"
           >
-            Destinasi
+            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span>Kembali</span>
           </button>
-          <span>/</span>
-          <span className="text-light-on-surface font-semibold">{dest.nama}</span>
-        </nav>
+        </div>
 
-        {/* Photo Gallery */}
-        <section className="space-y-3">
-          <div className="relative aspect-[16/9] max-h-[480px] w-full rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-            <SafeImage
-              src={activePhoto?.url_foto}
-              alt={activePhoto?.keterangan || dest.nama}
-              className="w-full h-full object-cover"
-            />
-            {activePhoto?.keterangan && (
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent p-4 sm:p-6">
-                <p className="text-body-md sm:text-body-lg text-white font-medium">
+        {/* Photo Carousel + Compact Header */}
+        <section className="space-y-4">
+          <div className="relative aspect-[16/9] sm:aspect-[21/9] max-h-[380px] w-full rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-low group">
+            <button
+              type="button"
+              onClick={() => totalPhotos > 0 && setPhotoModalOpen(true)}
+              aria-label="Perbesar foto destinasi"
+              className="block w-full h-full text-left cursor-zoom-in"
+            >
+              <SafeImage
+                src={activePhoto?.url_foto}
+                alt={activePhoto?.keterangan || dest.nama}
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.01]"
+              />
+            </button>
+
+            {totalPhotos > 0 && (
+              <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+                {totalPhotos > 1 && (
+                  <span className="px-2.5 py-1 rounded-full bg-slate-950/70 text-white text-label-sm font-semibold tabular-nums">
+                    {safeIndex + 1} / {totalPhotos}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setPhotoModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/75 hover:bg-slate-950/90 text-white text-label-sm font-semibold shadow-sm backdrop-blur-xs transition-colors cursor-pointer"
+                  aria-label="Tampilkan foto penuh tanpa terpotong"
+                >
+                  <span className="material-symbols-outlined text-[16px]">fullscreen</span>
+                  <span>Lihat Penuh</span>
+                </button>
+              </div>
+            )}
+
+            {totalPhotos > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handlePrevPhoto}
+                  aria-label="Foto sebelumnya"
+                  className="hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest/90 hover:bg-light-surface-container-lowest text-light-on-surface shadow-md transition-colors absolute left-3 top-1/2 -translate-y-1/2 z-10 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[20px]">chevron_left</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleNextPhoto}
+                  aria-label="Foto berikutnya"
+                  className="hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest/90 hover:bg-light-surface-container-lowest text-light-on-surface shadow-md transition-colors absolute right-3 top-1/2 -translate-y-1/2 z-10 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+                </button>
+              </>
+            )}
+
+            <div
+              className={`pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent px-4 sm:px-6 ${
+                totalPhotos > 1 ? 'pt-8 pb-8' : 'pt-6 pb-4'
+              }`}
+            >
+              {activePhoto?.keterangan && (
+                <p className="text-body-md text-white font-medium text-center sm:text-left">
                   {activePhoto.keterangan}
                 </p>
+              )}
+            </div>
+
+            {totalPhotos > 1 && (
+              <div
+                className="absolute inset-x-0 bottom-2.5 z-10 flex items-center justify-center gap-1.5"
+                role="tablist"
+                aria-label="Indikator foto destinasi"
+              >
+                {photos.map((photo, idx) => {
+                  const isActive = idx === safeIndex;
+                  return (
+                    <button
+                      key={photo.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-label={`Tampilkan foto ke-${idx + 1}`}
+                      onClick={() => setActivePhotoIndex(idx)}
+                      className={`h-2 rounded-full transition-all cursor-pointer ${
+                        isActive
+                          ? 'w-5 bg-white shadow-xs'
+                          : 'w-2 bg-white/55 hover:bg-white/80'
+                      }`}
+                    />
+                  );
+                })}
               </div>
             )}
           </div>
 
-          {photos.length > 1 && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {photos.map((photo, idx) => (
-                <button
-                  key={photo.id}
-                  type="button"
-                  onClick={() => setActivePhotoIndex(idx)}
-                  className={`group relative aspect-[16/10] rounded-lg overflow-hidden border-2 transition-all text-left ${
-                    idx === activePhotoIndex
-                      ? 'border-light-primary ring-2 ring-light-primary/30'
-                      : 'border-light-outline-variant opacity-80 hover:opacity-100'
-                  }`}
-                >
-                  <SafeImage
-                    src={photo.url_foto}
-                    alt={photo.keterangan || dest.nama}
-                    className="w-full h-full object-cover"
-                  />
-                  {photo.keterangan && (
-                    <div className="absolute inset-x-0 bottom-0 bg-slate-950/65 px-2.5 py-1.5">
-                      <p className="text-[11px] text-white line-clamp-1">{photo.keterangan}</p>
-                    </div>
-                  )}
-                </button>
-              ))}
+          {/* Destination Title & Badges */}
+          <div className="space-y-2.5 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="px-3 py-1 rounded-md bg-light-primary-container text-light-on-primary-container text-label-md font-semibold">
+                {category?.nama_kategori}
+              </span>
+              {dest.rating !== null && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-light-secondary-container text-light-on-secondary-container text-label-md font-semibold tabular-nums">
+                  <span className="material-symbols-outlined text-[16px] text-light-secondary filled">
+                    star
+                  </span>
+                  {dest.rating.toFixed(1)}
+                </span>
+              )}
             </div>
-          )}
+            <h1 className="text-headline-lg-mobile sm:text-headline-lg text-light-on-surface font-extrabold">
+              {dest.nama}
+            </h1>
+            <p className="text-body-lg text-light-on-surface-variant flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[20px] text-light-primary">
+                location_on
+              </span>
+              <span>{city?.nama_kota ?? 'Nusantara'}</span>
+            </p>
+          </div>
         </section>
 
         {/* Main Detail Grid */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Content */}
-          <div className="lg:col-span-8 space-y-8">
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="px-3 py-1 rounded-md bg-light-primary-container text-light-on-primary-container text-label-md font-semibold">
-                  {category?.nama_kategori}
-                </span>
-                {dest.rating !== null && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-light-secondary-container text-light-on-secondary-container text-label-md font-semibold tabular-nums">
-                    <span className="material-symbols-outlined text-[16px] text-light-secondary filled">
-                      star
-                    </span>
-                    {dest.rating.toFixed(1)}
-                  </span>
-                )}
-              </div>
-              <h1 className="text-headline-lg-mobile sm:text-headline-lg text-light-on-surface font-extrabold">
-                {dest.nama}
-              </h1>
-              <p className="text-body-lg text-light-on-surface-variant flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[20px] text-light-primary">
-                  location_on
-                </span>
-                <span>{city?.nama_kota ?? 'Nusantara'}</span>
-              </p>
-            </div>
-
+          <div className="lg:col-span-8 space-y-6">
             <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-6 space-y-3">
               <h2 className="text-title-lg font-bold text-light-on-surface">Tentang Destinasi</h2>
               <p className="text-body-lg text-light-on-surface-variant leading-relaxed">
@@ -346,6 +433,17 @@ export const DestinationDetailPage: React.FC<DestinationDetailPageProps> = ({
           )}
         </section>
       </main>
+
+      <DestinationPhotoModal
+        open={photoModalOpen}
+        destinationName={dest.nama}
+        photos={photos}
+        activeIndex={safeIndex}
+        onSelectIndex={setActivePhotoIndex}
+        onPrev={handlePrevPhoto}
+        onNext={handleNextPhoto}
+        onClose={() => setPhotoModalOpen(false)}
+      />
 
       <PublicFooter />
     </div>

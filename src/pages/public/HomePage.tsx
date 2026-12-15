@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { SafeImage } from '../../components/SafeImage';
@@ -9,6 +9,109 @@ import {
   formatRupiah,
   formatShortDurationFromDates,
 } from '../../utils/formatters';
+
+interface HorizontalShowcaseProps {
+  itemsCount: number;
+  ariaLabel: string;
+  children: React.ReactNode;
+}
+
+const HorizontalShowcase: React.FC<HorizontalShowcaseProps> = ({
+  itemsCount,
+  ariaLabel,
+  children,
+}) => {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  const hasOverflow = itemsCount > 3;
+
+  const updateScrollState = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const maxScrollLeft = el.scrollWidth - el.clientWidth;
+    setCanPrev(el.scrollLeft > 4);
+    setCanNext(maxScrollLeft > 4 && el.scrollLeft < maxScrollLeft - 4);
+  };
+
+  useEffect(() => {
+    updateScrollState();
+    window.addEventListener('resize', updateScrollState);
+    return () => window.removeEventListener('resize', updateScrollState);
+  }, [itemsCount]);
+
+  const scrollByStep = (direction: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const firstCard = el.firstElementChild as HTMLElement | null;
+    const gap = 24;
+    const singleCardStep = firstCard
+      ? firstCard.getBoundingClientRect().width + gap
+      : el.clientWidth * 0.85;
+    const twoCardsStep = singleCardStep * 2;
+    const maxScrollLeft = Math.max(0, el.scrollWidth - el.clientWidth);
+    const nextScrollLeft = Math.max(
+      0,
+      Math.min(maxScrollLeft, el.scrollLeft + direction * twoCardsStep),
+    );
+
+    el.scrollTo({
+      left: nextScrollLeft,
+      behavior: 'smooth',
+    });
+  };
+
+  if (!hasOverflow) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {children}
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative group/carousel">
+      <div
+        ref={trackRef}
+        onScroll={updateScrollState}
+        role="region"
+        aria-label={ariaLabel}
+        className="flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {children}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => scrollByStep(-1)}
+        disabled={!canPrev}
+        aria-label={`Geser ${ariaLabel} ke kiri`}
+        className={`hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface shadow-md transition-all absolute left-3 top-1/2 -translate-y-1/2 z-10 ${
+          canPrev
+            ? 'opacity-95 hover:bg-light-surface-container-low hover:border-light-primary cursor-pointer'
+            : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        <span className="material-symbols-outlined text-[20px]">chevron_left</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={() => scrollByStep(1)}
+        disabled={!canNext}
+        aria-label={`Geser ${ariaLabel} ke kanan`}
+        className={`hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface shadow-md transition-all absolute right-3 top-1/2 -translate-y-1/2 z-10 ${
+          canNext
+            ? 'opacity-95 hover:bg-light-surface-container-low hover:border-light-primary cursor-pointer'
+            : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+      </button>
+    </div>
+  );
+};
 
 export const HomePage: React.FC = () => {
   const {
@@ -43,10 +146,15 @@ export const HomePage: React.FC = () => {
     navigate({ name: 'destinations' });
   };
 
-  const featuredDestinations = [...destinations]
-    .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
-    .slice(0, 6);
-  const latestPackages = packages.slice(0, 3);
+  const featuredDestinations = [...destinations].sort(
+    (a, b) => (b.rating ?? 0) - (a.rating ?? 0),
+  );
+  const latestPackages = packages;
+  const hasMoreDestinations = featuredDestinations.length > 3;
+  const hasMorePackages = latestPackages.length > 3;
+
+  const carouselCardWidthClass =
+    'shrink-0 snap-start w-[88%] sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]';
 
   return (
     <div className="min-h-screen flex flex-col bg-light-surface">
@@ -73,7 +181,7 @@ export const HomePage: React.FC = () => {
               Temukan Pesona Terbaik Nusantara
             </h1>
             <p className="text-body-lg text-slate-200 max-w-2xl">
-              Jelajahi ratusan destinasi alam, budaya, dan bahari Indonesia serta pesan paket
+              Jelajahi berbagai destinasi alam, budaya, dan bahari Indonesia serta pesan paket
               wisata terkurasi bersama pemandu lokal tepercaya.
             </p>
           </div>
@@ -224,7 +332,7 @@ export const HomePage: React.FC = () => {
                 Destinasi Unggulan
               </h2>
               <p className="text-body-md text-light-on-surface-variant mt-1">
-                Tempat wisata pilihan dengan ulasan tertinggi dari wisatawan Nusantara
+                Jelajahi destinasi wisata pilihan yang direkomendasikan oleh kami.
               </p>
             </div>
             <button
@@ -239,7 +347,10 @@ export const HomePage: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <HorizontalShowcase
+            itemsCount={featuredDestinations.length}
+            ariaLabel="Destinasi Unggulan"
+          >
             {featuredDestinations.map((dest) => {
               const city = getCity(dest.kota_id);
               const cat = getCategory(dest.kategori_id);
@@ -248,7 +359,9 @@ export const HomePage: React.FC = () => {
               return (
                 <article
                   key={dest.id}
-                  className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col hover:shadow-lg transition-shadow"
+                  className={`bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col hover:shadow-lg transition-shadow ${
+                    hasMoreDestinations ? carouselCardWidthClass : ''
+                  }`}
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-light-surface-container-low">
                     <SafeImage
@@ -308,22 +421,34 @@ export const HomePage: React.FC = () => {
                 </article>
               );
             })}
-          </div>
+          </HorizontalShowcase>
         </section>
 
         {/* Paket Wisata Terbaru */}
         <section>
-          <div className="mb-6">
-            <h2 className="text-headline-md text-light-on-surface font-bold">
-              Paket Wisata Terbaru
-            </h2>
-            <p className="text-body-md text-light-on-surface-variant mt-1">
-              Jadwal keberangkatan terdekat dengan kuota terbatas. Login sebagai Wisatawan untuk
-              memesan.
-            </p>
+          <div className="flex items-end justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-headline-md text-light-on-surface font-bold">
+                Paket Wisata Terbaru
+              </h2>
+              <p className="text-body-md text-light-on-surface-variant mt-1">
+                Jadwal keberangkatan terdekat dengan kuota terbatas. Login sebagai Wisatawan untuk
+                memesan.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate({ name: 'packages' })}
+              className="px-4 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-lg text-light-on-surface transition-colors whitespace-nowrap"
+            >
+              Jelajahi Paket
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <HorizontalShowcase
+            itemsCount={latestPackages.length}
+            ariaLabel="Paket Wisata Terbaru"
+          >
             {latestPackages.map((pkg) => {
               const guide = getGuide(pkg.tour_guide_id);
               const firstDest = (pkg.destinasi ?? [])[0]
@@ -367,7 +492,9 @@ export const HomePage: React.FC = () => {
               return (
                 <article
                   key={pkg.id}
-                  className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col justify-between gap-5 hover:shadow-md transition-shadow"
+                  className={`bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col justify-between gap-5 hover:shadow-md transition-shadow ${
+                    hasMorePackages ? carouselCardWidthClass : ''
+                  }`}
                 >
                   <div className="space-y-4">
                     {/* Top Pills */}
@@ -453,7 +580,7 @@ export const HomePage: React.FC = () => {
                 </article>
               );
             })}
-          </div>
+          </HorizontalShowcase>
         </section>
       </main>
 

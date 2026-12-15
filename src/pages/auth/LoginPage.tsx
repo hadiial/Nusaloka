@@ -113,7 +113,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectAfter }) => {
               Masuk ke Akun Anda
             </h1>
             <p className="text-body-md text-light-on-surface-variant mt-1.5 leading-relaxed">
-              Gunakan email dan kata sandi akun Wisatawan atau Pengelola yang terdaftar.
+              Gunakan email dan kata sandi dari akun yang terdaftar.
             </p>
           </div>
 
@@ -214,7 +214,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectAfter }) => {
 
           <div className="pt-4 border-t border-light-outline-variant">
             <div className="text-center text-body-md text-light-on-surface-variant">
-              <span>Belum punya akun Wisatawan? </span>
+              <span>Belum punya akun? </span>
               <button
                 type="button"
                 onClick={() => navigate({ name: 'register' })}

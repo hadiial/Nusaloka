@@ -17,7 +17,10 @@ export const PackageListPage: React.FC = () => {
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [sortBy, setSortBy] = useState<PackageSort>('date-asc');
+  const [page, setPage] = useState(1);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  const pageSize = 4;
 
   const resetFilters = () => {
     setKeyword('');
@@ -27,6 +30,7 @@ export const PackageListPage: React.FC = () => {
     setMinPrice('');
     setMaxPrice('');
     setSortBy('date-asc');
+    setPage(1);
   };
 
   const filtered = useMemo(() => {
@@ -78,6 +82,10 @@ export const PackageListPage: React.FC = () => {
     getDestination,
   ]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
   const filterPanel = (
     <div className="space-y-4">
       <div className="flex items-center justify-between pb-3 border-b border-light-outline-variant/60">
@@ -108,7 +116,10 @@ export const PackageListPage: React.FC = () => {
           <input
             type="text"
             value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
+            onChange={(e) => {
+              setKeyword(e.target.value);
+              setPage(1);
+            }}
             placeholder="Nama paket, pemandu..."
             className="w-full pl-9 pr-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
           />
@@ -123,7 +134,10 @@ export const PackageListPage: React.FC = () => {
         <div className="relative">
           <select
             value={cityId}
-            onChange={(e) => setCityId(e.target.value)}
+            onChange={(e) => {
+              setCityId(e.target.value);
+              setPage(1);
+            }}
             className="w-full px-3 py-2 pr-8 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface appearance-none focus:outline-none focus:ring-2 focus:ring-light-primary"
           >
             <option value="">Semua Kota Tujuan</option>
@@ -151,7 +165,10 @@ export const PackageListPage: React.FC = () => {
           <input
             type="date"
             value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
+            onChange={(e) => {
+              setDateFrom(e.target.value);
+              setPage(1);
+            }}
             className="w-full px-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
           />
         </div>
@@ -162,7 +179,10 @@ export const PackageListPage: React.FC = () => {
           <input
             type="date"
             value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
+            onChange={(e) => {
+              setDateTo(e.target.value);
+              setPage(1);
+            }}
             className="w-full px-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
           />
         </div>
@@ -179,7 +199,10 @@ export const PackageListPage: React.FC = () => {
             min={0}
             step={100000}
             value={minPrice}
-            onChange={(e) => setMinPrice(e.target.value)}
+            onChange={(e) => {
+              setMinPrice(e.target.value);
+              setPage(1);
+            }}
             placeholder="Min"
             className="w-full px-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-light-primary"
           />
@@ -188,7 +211,10 @@ export const PackageListPage: React.FC = () => {
             min={0}
             step={100000}
             value={maxPrice}
-            onChange={(e) => setMaxPrice(e.target.value)}
+            onChange={(e) => {
+              setMaxPrice(e.target.value);
+              setPage(1);
+            }}
             placeholder="Maks"
             className="w-full px-3 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-light-primary"
           />
@@ -271,7 +297,8 @@ export const PackageListPage: React.FC = () => {
           <div className="lg:col-span-9 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-light-surface-container-lowest px-4 py-3 rounded-lg border border-light-outline-variant">
               <p className="text-body-md text-light-on-surface-variant tabular-nums">
-                Ditemukan <strong className="text-light-on-surface">{filtered.length}</strong> paket
+                Menampilkan <strong className="text-light-on-surface">{paginated.length}</strong>{' '}
+                dari <strong className="text-light-on-surface">{filtered.length}</strong> paket
                 wisata
               </p>
               <div className="flex items-center gap-2">
@@ -280,7 +307,10 @@ export const PackageListPage: React.FC = () => {
                 </label>
                 <select
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as PackageSort)}
+                  onChange={(e) => {
+                    setSortBy(e.target.value as PackageSort);
+                    setPage(1);
+                  }}
                   className="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
                 >
                   <option value="date-asc">Keberangkatan Terdekat</option>
@@ -290,7 +320,7 @@ export const PackageListPage: React.FC = () => {
               </div>
             </div>
 
-            {filtered.length === 0 ? (
+            {paginated.length === 0 ? (
               <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-12 text-center space-y-3">
                 <span className="material-symbols-outlined text-5xl text-light-outline">
                   luggage
@@ -308,142 +338,186 @@ export const PackageListPage: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {filtered.map((pkg) => {
-                  const firstDest = (pkg.destinasi ?? [])[0]
-                    ? getDestination((pkg.destinasi ?? [])[0].tempat_wisata_id)
-                    : undefined;
-                  const city = firstDest ? getCity(firstDest.kota_id) : undefined;
-                  const guide = getGuide(pkg.tour_guide_id);
-                  const isFull = pkg.sisa_kuota === 0;
-                  const usedPct = Math.round(
-                    ((pkg.kuota_total - pkg.sisa_kuota) / Math.max(1, pkg.kuota_total)) * 100,
-                  );
-                  const durationLabel = formatDurationFromDates(
-                    pkg.tanggal_mulai,
-                    pkg.tanggal_selesai,
-                  );
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {paginated.map((pkg) => {
+                    const firstDest = (pkg.destinasi ?? [])[0]
+                      ? getDestination((pkg.destinasi ?? [])[0].tempat_wisata_id)
+                      : undefined;
+                    const city = firstDest ? getCity(firstDest.kota_id) : undefined;
+                    const guide = getGuide(pkg.tour_guide_id);
+                    const isFull = pkg.sisa_kuota === 0;
+                    const usedPct = Math.round(
+                      ((pkg.kuota_total - pkg.sisa_kuota) / Math.max(1, pkg.kuota_total)) * 100,
+                    );
+                    const durationLabel = formatDurationFromDates(
+                      pkg.tanggal_mulai,
+                      pkg.tanggal_selesai,
+                    );
 
-                  return (
-                    <article
-                      key={pkg.id}
-                      className={`bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col ${
-                        isFull ? 'opacity-85' : 'hover:shadow-md transition-shadow'
-                      }`}
+                    return (
+                      <article
+                        key={pkg.id}
+                        className={`bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden flex flex-col ${
+                          isFull ? 'opacity-85' : 'hover:shadow-md transition-shadow'
+                        }`}
+                      >
+                        <div className="relative aspect-[16/9] bg-light-surface-container-low overflow-hidden">
+                          <SafeImage
+                            src={firstDest?.foto[0]?.url_foto}
+                            alt={pkg.nama_paket}
+                            className={`w-full h-full object-cover ${isFull ? 'grayscale-[40%]' : ''}`}
+                          />
+                          <div className="absolute top-3 left-3 flex items-center gap-2">
+                            <span className="px-2.5 py-1 rounded bg-slate-900/80 text-white text-label-md font-semibold">
+                              {durationLabel}
+                            </span>
+                            <span className="px-2.5 py-1 rounded bg-light-surface-container-lowest/95 text-light-on-surface text-label-md font-semibold">
+                              {city?.nama_kota ?? 'Nusantara'}
+                            </span>
+                          </div>
+                          {isFull && (
+                            <div className="absolute top-3 right-3">
+                              <span className="px-2.5 py-1 rounded bg-error text-on-error text-label-md font-bold">
+                                Penuh
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                          <div className="space-y-3">
+                            <div>
+                              <h3 className="text-title-lg font-bold text-light-on-surface">
+                                {pkg.nama_paket}
+                              </h3>
+                              {pkg.deskripsi && (
+                                <p className="text-body-md text-light-on-surface-variant mt-1 line-clamp-2">
+                                  {pkg.deskripsi}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2 text-label-md text-light-on-surface-variant">
+                              <div className="flex items-center gap-1.5">
+                                <span className="material-symbols-outlined text-[16px] text-light-primary">
+                                  event
+                                </span>
+                                <span className="truncate">
+                                  {formatDateId(pkg.tanggal_mulai)} –{' '}
+                                  {formatDateId(pkg.tanggal_selesai)}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                <span className="material-symbols-outlined text-[16px] text-light-primary">
+                                  badge
+                                </span>
+                                <span className="truncate">{guide?.nama}</span>
+                              </div>
+                            </div>
+
+                            <div>
+                              <div className="flex items-center justify-between text-label-md mb-1">
+                                <span className="text-light-outline">Sisa Kuota</span>
+                                <span
+                                  className={`font-semibold tabular-nums ${
+                                    isFull
+                                      ? 'text-error'
+                                      : pkg.sisa_kuota <= 3
+                                        ? 'text-warning'
+                                        : 'text-success'
+                                  }`}
+                                >
+                                  {isFull
+                                    ? '0 kursi tersisa (Penuh)'
+                                    : `${pkg.sisa_kuota} dari ${pkg.kuota_total} kursi`}
+                                </span>
+                              </div>
+                              <div className="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${
+                                    isFull
+                                      ? 'bg-error'
+                                      : pkg.sisa_kuota <= 3
+                                        ? 'bg-light-secondary'
+                                        : 'bg-light-primary'
+                                  }`}
+                                  style={{ width: `${Math.min(100, Math.max(8, usedPct))}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-3">
+                            <div>
+                              <span className="block text-[11px] text-light-outline">
+                                Harga per Wisatawan
+                              </span>
+                              <span className="text-title-md font-extrabold text-light-primary tabular-nums">
+                                {formatRupiah(pkg.harga_satuan)}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={isFull}
+                              onClick={() => navigate({ name: 'package-detail', id: pkg.id })}
+                              className={`px-4 py-2 rounded-md text-label-md font-semibold transition-colors whitespace-nowrap ${
+                                isFull
+                                  ? 'bg-light-surface-container text-light-outline cursor-not-allowed'
+                                  : 'bg-light-primary hover:bg-light-on-primary-container text-light-on-primary'
+                              }`}
+                            >
+                              {isFull ? 'Kuota Penuh' : 'Detail & Pesan'}
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+
+                {/* Pagination Bar */}
+                <div className="pt-4 border-t border-light-outline-variant/60 flex items-center justify-between gap-4">
+                  <span className="text-body-md text-light-on-surface-variant tabular-nums">
+                    Halaman <strong className="text-light-on-surface">{currentPage}</strong> dari{' '}
+                    <strong className="text-light-on-surface">{totalPages}</strong>
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={currentPage <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      className="w-9 h-9 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low disabled:opacity-40 flex items-center justify-center"
+                      aria-label="Halaman sebelumnya"
                     >
-                      <div className="relative aspect-[16/9] bg-light-surface-container-low overflow-hidden">
-                        <SafeImage
-                          src={firstDest?.foto[0]?.url_foto}
-                          alt={pkg.nama_paket}
-                          className={`w-full h-full object-cover ${isFull ? 'grayscale-[40%]' : ''}`}
-                        />
-                        <div className="absolute top-3 left-3 flex items-center gap-2">
-                          <span className="px-2.5 py-1 rounded bg-slate-900/80 text-white text-label-md font-semibold">
-                            {durationLabel}
-                          </span>
-                          <span className="px-2.5 py-1 rounded bg-light-surface-container-lowest/95 text-light-on-surface text-label-md font-semibold">
-                            {city?.nama_kota ?? 'Nusantara'}
-                          </span>
-                        </div>
-                        {isFull && (
-                          <div className="absolute top-3 right-3">
-                            <span className="px-2.5 py-1 rounded bg-error text-on-error text-label-md font-bold">
-                              Penuh
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                        <div className="space-y-3">
-                          <div>
-                            <h3 className="text-title-lg font-bold text-light-on-surface">
-                              {pkg.nama_paket}
-                            </h3>
-                            {pkg.deskripsi && (
-                              <p className="text-body-md text-light-on-surface-variant mt-1 line-clamp-2">
-                                {pkg.deskripsi}
-                              </p>
-                            )}
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2 text-label-md text-light-on-surface-variant">
-                            <div className="flex items-center gap-1.5">
-                              <span className="material-symbols-outlined text-[16px] text-light-primary">
-                                event
-                              </span>
-                              <span className="truncate">
-                                {formatDateId(pkg.tanggal_mulai)} –{' '}
-                                {formatDateId(pkg.tanggal_selesai)}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="material-symbols-outlined text-[16px] text-light-primary">
-                                badge
-                              </span>
-                              <span className="truncate">{guide?.nama}</span>
-                            </div>
-                          </div>
-
-                          <div>
-                            <div className="flex items-center justify-between text-label-md mb-1">
-                              <span className="text-light-outline">Sisa Kuota</span>
-                              <span
-                                className={`font-semibold tabular-nums ${
-                                  isFull
-                                    ? 'text-error'
-                                    : pkg.sisa_kuota <= 3
-                                      ? 'text-warning'
-                                      : 'text-success'
-                                }`}
-                              >
-                                {isFull
-                                  ? '0 kursi tersisa (Penuh)'
-                                  : `${pkg.sisa_kuota} dari ${pkg.kuota_total} kursi`}
-                              </span>
-                            </div>
-                            <div className="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${
-                                  isFull
-                                    ? 'bg-error'
-                                    : pkg.sisa_kuota <= 3
-                                      ? 'bg-light-secondary'
-                                      : 'bg-light-primary'
-                                }`}
-                                style={{ width: `${Math.min(100, Math.max(8, usedPct))}%` }}
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-3">
-                          <div>
-                            <span className="block text-[11px] text-light-outline">
-                              Harga per Wisatawan
-                            </span>
-                            <span className="text-title-md font-extrabold text-light-primary tabular-nums">
-                              {formatRupiah(pkg.harga_satuan)}
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            disabled={isFull}
-                            onClick={() => navigate({ name: 'package-detail', id: pkg.id })}
-                            className={`px-4 py-2 rounded-md text-label-md font-semibold transition-colors whitespace-nowrap ${
-                              isFull
-                                ? 'bg-light-surface-container text-light-outline cursor-not-allowed'
-                                : 'bg-light-primary hover:bg-light-on-primary-container text-light-on-primary'
-                            }`}
-                          >
-                            {isFull ? 'Kuota Penuh' : 'Detail & Pesan'}
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+                      <span className="material-symbols-outlined text-[18px]">chevron_left</span>
+                    </button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => setPage(num)}
+                        className={`w-9 h-9 rounded-lg text-label-md font-bold tabular-nums transition-colors ${
+                          num === currentPage
+                            ? 'bg-light-primary text-light-on-primary'
+                            : 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low'
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      disabled={currentPage >= totalPages}
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      className="w-9 h-9 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low disabled:opacity-40 flex items-center justify-center"
+                      aria-label="Halaman berikutnya"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+                    </button>
+                  </div>
+                </div>
+              </>
             )}
           </div>
         </div>

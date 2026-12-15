@@ -39,7 +39,7 @@ export const PaymentFailedPage: React.FC<PaymentFailedPageProps> = ({ reservatio
               </span>
             </div>
             <h1 className="text-headline-md sm:text-headline-lg font-extrabold text-light-on-surface">
-              Simulasi Pembayaran Gagal
+              Proses Pembayaran Gagal (Simulasi)
             </h1>
             <p className="text-body-md text-light-on-surface-variant">
               Transaksi belum berhasil diproses. Kursi reservasi Anda masih berstatus{' '}

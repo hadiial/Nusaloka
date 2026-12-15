@@ -3,28 +3,115 @@ import { AdminLayout } from '../../components/AdminLayout';
 import { useApp } from '../../context/AppContext';
 import { formatDateId, formatRupiah } from '../../utils/formatters';
 
+const MONTH_LABELS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+] as const;
+
+/**
+ * Ekstrak tahun & indeks bulan (0..11) dari string tanggal secara aman dari pergeseran timezone.
+ * - Tanggal `YYYY-MM-DD` atau datetime tanpa offset dibaca langsung komponen kalendernya.
+ * - ISO timestamp dengan offset/Z (`...T...Z` / `±HH:MM`) dikonversi ke waktu lokal browser.
+ */
+function parseYearMonth(raw?: string): { year: number; month: number } | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  const hasExplicitTimezone = /T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed);
+  if (hasExplicitTimezone) {
+    const dt = new Date(trimmed);
+    if (!Number.isNaN(dt.getTime())) {
+      return { year: dt.getFullYear(), month: dt.getMonth() };
+    }
+  }
+
+  const match = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) {
+    const year = Number(match[1]);
+    const month = Number(match[2]) - 1;
+    if (month >= 0 && month <= 11) {
+      return { year, month };
+    }
+  }
+
+  const fallback = new Date(trimmed);
+  if (!Number.isNaN(fallback.getTime())) {
+    return { year: fallback.getFullYear(), month: fallback.getMonth() };
+  }
+
+  return null;
+}
+
 export const AdminDashboardPage: React.FC = () => {
   const { destinations, packages, reservations, getPackage, navigate } = useApp();
   const [hoveredMonthIdx, setHoveredMonthIdx] = useState<number | null>(null);
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
 
   const pendingCount = reservations.filter((r) => r.status_reservasi === 'pending').length;
   const confirmedRevenue = reservations
     .filter((r) => r.status_reservasi === 'confirmed')
     .reduce((sum, r) => sum + r.total, 0);
 
-  const monthlySeries = useMemo(() => {
-    const base = [
-      { month: 'Jan', count: 14 },
-      { month: 'Feb', count: 19 },
-      { month: 'Mar', count: 24 },
-      { month: 'Apr', count: 22 + reservations.length },
-      { month: 'Mei', count: 31 },
-      { month: 'Jun', count: 28 },
-    ];
-    return base;
-  }, [reservations.length]);
+  const { availableYears, activeYear, monthlySeries, totalReservationsInYear, yTicks, yMax } =
+    useMemo(() => {
+      const currentYear = new Date().getFullYear();
+      const parsedEntries = reservations
+        .map((r) => ({
+          reservation: r,
+          ym: parseYearMonth(r.created_at) ?? parseYearMonth(r.tanggal_kunjungan),
+        }))
+        .filter((item): item is { reservation: (typeof reservations)[number]; ym: { year: number; month: number } } =>
+          item.ym !== null,
+        );
 
-  const maxMonthly = Math.max(...monthlySeries.map((m) => m.count), 1);
+      const yearSet = new Set<number>([currentYear]);
+      parsedEntries.forEach(({ ym }) => yearSet.add(ym.year));
+      const years = Array.from(yearSet).sort((a, b) => b - a);
+
+      const defaultYear = parsedEntries.some(({ ym }) => ym.year === currentYear)
+        ? currentYear
+        : years[0];
+      const targetYear =
+        selectedYear !== null && yearSet.has(selectedYear) ? selectedYear : defaultYear;
+
+      const counts = Array<number>(12).fill(0);
+      parsedEntries.forEach(({ ym }) => {
+        if (ym.year === targetYear) {
+          counts[ym.month] += 1;
+        }
+      });
+
+      const series = MONTH_LABELS.map((month, idx) => ({
+        month,
+        count: counts[idx],
+      }));
+
+      const totalInYear = counts.reduce((sum, n) => sum + n, 0);
+      const rawMax = Math.max(...counts, 0);
+      const step = rawMax <= 4 ? 1 : Math.ceil(rawMax / 4);
+      const scaleMax = step * 4;
+      const ticks = [0, step, step * 2, step * 3, scaleMax];
+
+      return {
+        availableYears: years,
+        activeYear: targetYear,
+        monthlySeries: series,
+        totalReservationsInYear: totalInYear,
+        yTicks: ticks,
+        yMax: scaleMax,
+      };
+    }, [reservations, selectedYear]);
 
   const topPackages = useMemo(() => {
     return packages
@@ -130,67 +217,115 @@ export const AdminDashboardPage: React.FC = () => {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* SVG Line Chart */}
           <div className="lg:col-span-7 bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-5 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-title-md font-bold text-light-on-surface">
                   Tren Reservasi per Bulan
                 </h2>
                 <p className="text-label-md text-light-outline">
-                  Jumlah transaksi pemesanan paket wisata (2026)
+                  Jumlah transaksi pemesanan paket wisata ({activeYear}) · semua status tercatat
                 </p>
               </div>
-              {hoveredMonthIdx !== null && (
-                <span className="px-2.5 py-1 rounded bg-light-primary-container text-light-on-primary-container text-label-md font-bold tabular-nums">
-                  {monthlySeries[hoveredMonthIdx].month}: {monthlySeries[hoveredMonthIdx].count}{' '}
-                  reservasi
-                </span>
-              )}
+              <div className="flex items-center gap-2">
+                {hoveredMonthIdx !== null ? (
+                  <span className="px-2.5 py-1 rounded bg-light-primary-container text-light-on-primary-container text-label-md font-bold tabular-nums">
+                    {monthlySeries[hoveredMonthIdx].month} {activeYear}:{' '}
+                    {monthlySeries[hoveredMonthIdx].count} reservasi
+                  </span>
+                ) : totalReservationsInYear === 0 ? (
+                  <span className="px-2.5 py-1 rounded bg-light-surface-container-low text-light-outline text-label-sm font-medium">
+                    Belum ada transaksi pada {activeYear}
+                  </span>
+                ) : (
+                  <span className="px-2.5 py-1 rounded bg-light-surface-container-low text-light-on-surface-variant text-label-sm font-semibold tabular-nums">
+                    Total {activeYear}: {totalReservationsInYear} reservasi
+                  </span>
+                )}
+                {availableYears.length > 1 && (
+                  <select
+                    aria-label="Pilih tahun tren reservasi"
+                    value={activeYear}
+                    onChange={(e) => {
+                      setSelectedYear(Number(e.target.value));
+                      setHoveredMonthIdx(null);
+                    }}
+                    className="px-2.5 py-1 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-label-md font-semibold text-light-on-surface"
+                  >
+                    {availableYears.map((yr) => (
+                      <option key={yr} value={yr}>
+                        {yr}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
             </div>
 
             <div className="w-full overflow-x-auto">
-              <svg viewBox="0 0 560 210" className="w-full h-52 min-w-[400px]">
-                {[0.25, 0.5, 0.75, 1].map((ratio, i) => {
-                  const y = 170 - ratio * 130;
+              <svg
+                viewBox="0 0 600 220"
+                className="w-full h-56 min-w-[460px]"
+                role="img"
+                aria-label={`Grafik tren reservasi per bulan tahun ${activeYear}`}
+              >
+                {yTicks.map((tickVal) => {
+                  const y = 176 - (tickVal / yMax) * 144;
                   return (
-                    <g key={i}>
+                    <g key={tickVal}>
                       <line
-                        x1="40"
+                        x1="44"
                         y1={y}
-                        x2="530"
+                        x2="578"
                         y2={y}
-                        stroke="#E2E8F0"
-                        strokeDasharray="4 4"
+                        stroke={tickVal === 0 ? '#CBD5E1' : '#E2E8F0'}
+                        strokeDasharray={tickVal === 0 ? undefined : '4 4'}
                       />
                       <text
-                        x="32"
+                        x="36"
                         y={y + 4}
                         textAnchor="end"
-                        className="fill-slate-400 text-[11px]"
+                        className="fill-slate-400 text-[11px] tabular-nums"
                       >
-                        {Math.round(maxMonthly * ratio)}
+                        {tickVal}
                       </text>
                     </g>
                   );
                 })}
 
+                {totalReservationsInYear > 0 && (
+                  <polygon
+                    fill="#0F766E"
+                    fillOpacity="0.08"
+                    points={[
+                      `60,176`,
+                      ...monthlySeries.map((pt, i) => {
+                        const x = 60 + i * 46;
+                        const y = 176 - (pt.count / yMax) * 144;
+                        return `${x},${y}`;
+                      }),
+                      `${60 + (monthlySeries.length - 1) * 46},176`,
+                    ].join(' ')}
+                  />
+                )}
+
                 <polyline
                   fill="none"
                   stroke="#0F766E"
-                  strokeWidth="3"
+                  strokeWidth="2.75"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   points={monthlySeries
                     .map((pt, i) => {
-                      const x = 65 + i * 88;
-                      const y = 170 - (pt.count / maxMonthly) * 130;
+                      const x = 60 + i * 46;
+                      const y = 176 - (pt.count / yMax) * 144;
                       return `${x},${y}`;
                     })
                     .join(' ')}
                 />
 
                 {monthlySeries.map((pt, i) => {
-                  const x = 65 + i * 88;
-                  const y = 170 - (pt.count / maxMonthly) * 130;
+                  const x = 60 + i * 46;
+                  const y = 176 - (pt.count / yMax) * 144;
                   const active = hoveredMonthIdx === i;
                   return (
                     <g
@@ -199,19 +334,22 @@ export const AdminDashboardPage: React.FC = () => {
                       onMouseEnter={() => setHoveredMonthIdx(i)}
                       onMouseLeave={() => setHoveredMonthIdx(null)}
                     >
+                      <circle cx={x} cy={y} r={16} fill="transparent" />
                       <circle
                         cx={x}
                         cy={y}
-                        r={active ? 7 : 5}
-                        fill={active ? '#F59E0B' : '#0F766E'}
+                        r={active ? 6.5 : pt.count > 0 ? 4.5 : 3.5}
+                        fill={active ? '#F59E0B' : pt.count > 0 ? '#0F766E' : '#94A3B8'}
                         stroke="#FFFFFF"
                         strokeWidth="2"
                       />
                       <text
                         x={x}
-                        y="194"
+                        y="200"
                         textAnchor="middle"
-                        className="fill-slate-600 text-[12px] font-semibold"
+                        className={`text-[11px] font-semibold ${
+                          active ? 'fill-teal-700' : 'fill-slate-600'
+                        }`}
                       >
                         {pt.month}
                       </text>

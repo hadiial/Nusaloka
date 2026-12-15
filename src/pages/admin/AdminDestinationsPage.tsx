@@ -141,7 +141,7 @@ export const AdminDestinationsPage: React.FC = () => {
           key: `file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           file,
           previewUrl,
-          keterangan: file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '),
+          keterangan: '',
           sizeLabel: formatBytesLabel(file.size),
         },
       ]);

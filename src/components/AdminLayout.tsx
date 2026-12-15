@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { getInitials } from '../utils/formatters';
 import { BrandMark } from './BrandMark';
+import { LogoutConfirmModal } from './LogoutConfirmModal';
 
 interface AdminLayoutProps {
   title: string;
@@ -15,6 +16,18 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, subtitle, child
   const [masterOpen, setMasterOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleConfirmLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+      setLogoutModalOpen(false);
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   const pendingReservations = reservations.filter((r) => r.status_reservasi === 'pending');
 
@@ -195,7 +208,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, subtitle, child
         </button>
         <button
           type="button"
-          onClick={logout}
+          onClick={() => {
+            setMobileMenuOpen(false);
+            setLogoutModalOpen(true);
+          }}
           className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-label-md text-error hover:bg-error-container/60 transition-colors font-semibold"
         >
           <span className="material-symbols-outlined text-[18px]">logout</span>
@@ -336,6 +352,14 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, subtitle, child
         {/* Page Body */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">{children}</main>
       </div>
+
+      <LogoutConfirmModal
+        open={logoutModalOpen}
+        user={currentUser}
+        loading={loggingOut}
+        onClose={() => setLogoutModalOpen(false)}
+        onConfirm={() => void handleConfirmLogout()}
+      />
     </div>
   );
 };

@@ -2,11 +2,24 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { getInitials } from '../utils/formatters';
 import { BrandMark } from './BrandMark';
+import { LogoutConfirmModal } from './LogoutConfirmModal';
 
 export const PublicNavbar: React.FC = () => {
   const { route, navigate, currentUser, reservations, logout, openProfileModal } =
     useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleConfirmLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+      setLogoutModalOpen(false);
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   const pendingCount =
     currentUser?.role === 'wisatawan'
@@ -23,6 +36,7 @@ export const PublicNavbar: React.FC = () => {
     }`;
 
   return (
+    <>
     <header className="sticky top-0 z-40 bg-light-surface-container-lowest/95 backdrop-blur-md border-b border-light-outline-variant">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand */}
@@ -117,7 +131,7 @@ export const PublicNavbar: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => void logout()}
+                onClick={() => setLogoutModalOpen(true)}
                 className="px-3 py-2 rounded-md border border-light-outline-variant text-label-md text-light-on-surface-variant hover:text-error hover:border-error/40 hover:bg-error-container/40 transition-colors whitespace-nowrap inline-flex items-center gap-1.5"
               >
                 <span className="material-symbols-outlined text-[17px]">logout</span>
@@ -238,8 +252,8 @@ export const PublicNavbar: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    void logout();
                     setMobileOpen(false);
+                    setLogoutModalOpen(true);
                   }}
                   className="px-3 py-1.5 rounded-md border border-error/40 text-error text-label-md font-semibold"
                 >
@@ -274,5 +288,14 @@ export const PublicNavbar: React.FC = () => {
         </div>
       )}
     </header>
+
+    <LogoutConfirmModal
+      open={logoutModalOpen}
+      user={currentUser}
+      loading={loggingOut}
+      onClose={() => setLogoutModalOpen(false)}
+      onConfirm={() => void handleConfirmLogout()}
+    />
+    </>
   );
 };

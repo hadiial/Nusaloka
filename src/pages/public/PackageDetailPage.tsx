@@ -99,26 +99,40 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
       <PublicNavbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Breadcrumb */}
-        <nav className="flex flex-wrap items-center gap-2 text-label-md text-light-outline">
-          <button
-            type="button"
-            onClick={() => navigate({ name: 'home' })}
-            className="hover:text-light-primary"
+        {/* Breadcrumb + Back Button */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2 text-label-md text-light-outline"
           >
-            Beranda
-          </button>
-          <span>/</span>
+            <button
+              type="button"
+              onClick={() => navigate({ name: 'home' })}
+              className="hover:text-light-primary"
+            >
+              Beranda
+            </button>
+            <span>/</span>
+            <button
+              type="button"
+              onClick={() => navigate({ name: 'packages' })}
+              className="hover:text-light-primary"
+            >
+              Paket Wisata
+            </button>
+            <span>/</span>
+            <span className="text-light-on-surface font-semibold">{pkg.nama_paket}</span>
+          </nav>
+
           <button
             type="button"
             onClick={() => navigate({ name: 'packages' })}
-            className="hover:text-light-primary"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low hover:border-light-primary text-label-md font-semibold text-light-on-surface transition-colors whitespace-nowrap"
           >
-            Paket Wisata
+            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span>Kembali</span>
           </button>
-          <span>/</span>
-          <span className="text-light-on-surface font-semibold">{pkg.nama_paket}</span>
-        </nav>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Content */}

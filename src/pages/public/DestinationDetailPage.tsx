@@ -86,26 +86,40 @@ export const DestinationDetailPage: React.FC<DestinationDetailPageProps> = ({
       <PublicNavbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-7">
-        {/* Breadcrumb */}
-        <nav className="flex flex-wrap items-center gap-2 text-label-md text-light-outline">
-          <button
-            type="button"
-            onClick={() => navigate({ name: 'home' })}
-            className="hover:text-light-primary"
+        {/* Breadcrumb + Back Button */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2 text-label-md text-light-outline"
           >
-            Beranda
-          </button>
-          <span>/</span>
+            <button
+              type="button"
+              onClick={() => navigate({ name: 'home' })}
+              className="hover:text-light-primary"
+            >
+              Beranda
+            </button>
+            <span>/</span>
+            <button
+              type="button"
+              onClick={() => navigate({ name: 'destinations' })}
+              className="hover:text-light-primary"
+            >
+              Destinasi
+            </button>
+            <span>/</span>
+            <span className="text-light-on-surface font-semibold">{dest.nama}</span>
+          </nav>
+
           <button
             type="button"
             onClick={() => navigate({ name: 'destinations' })}
-            className="hover:text-light-primary"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low hover:border-light-primary text-label-md font-semibold text-light-on-surface transition-colors whitespace-nowrap"
           >
-            Destinasi
+            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span>Kembali</span>
           </button>
-          <span>/</span>
-          <span className="text-light-on-surface font-semibold">{dest.nama}</span>
-        </nav>
+        </div>
 
         {/* Photo Carousel + Compact Header */}
         <section className="space-y-4">

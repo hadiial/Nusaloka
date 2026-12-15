@@ -17,7 +17,8 @@ export const AdminReservationsPage: React.FC = () => {
 
   const [statusFilter, setStatusFilter] = useState<'Semua' | ReservationStatus>('Semua');
   const [packageFilter, setPackageFilter] = useState('');
-  const [dateFilter, setDateFilter] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string>(reservations[0]?.id ?? '');
   const [cancelTarget, setCancelTarget] = useState<Reservation | null>(null);
@@ -28,7 +29,8 @@ export const AdminReservationsPage: React.FC = () => {
     return reservations.filter((r) => {
       if (statusFilter !== 'Semua' && r.status_reservasi !== statusFilter) return false;
       if (packageFilter && r.paket_wisata_id !== packageFilter) return false;
-      if (dateFilter && r.tanggal_kunjungan !== dateFilter) return false;
+      if (dateFrom && r.tanggal_kunjungan < dateFrom) return false;
+      if (dateTo && r.tanggal_kunjungan > dateTo) return false;
       if (
         q &&
         !String(r.id).includes(q) &&
@@ -39,7 +41,7 @@ export const AdminReservationsPage: React.FC = () => {
       }
       return true;
     });
-  }, [reservations, statusFilter, packageFilter, dateFilter, search]);
+  }, [reservations, statusFilter, packageFilter, dateFrom, dateTo, search]);
 
   const inspected = useMemo(
     () => reservations.find((r) => r.id === selectedId) ?? filtered[0] ?? null,
@@ -78,7 +80,7 @@ export const AdminReservationsPage: React.FC = () => {
     >
       <div className="space-y-6">
         {/* Filter Bar */}
-        <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
           <div>
             <label className="block text-label-sm text-light-outline mb-1">Cari ID / Nama</label>
             <input
@@ -118,13 +120,22 @@ export const AdminReservationsPage: React.FC = () => {
             </select>
           </div>
           <div>
-            <label className="block text-label-sm text-light-outline mb-1">
-              Tanggal Kunjungan
-            </label>
+            <label className="block text-label-sm text-light-outline mb-1">Dari Tanggal</label>
             <input
               type="date"
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
+              value={dateFrom}
+              max={dateTo || undefined}
+              onChange={(e) => setDateFrom(e.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
+            />
+          </div>
+          <div>
+            <label className="block text-label-sm text-light-outline mb-1">Sampai Tanggal</label>
+            <input
+              type="date"
+              value={dateTo}
+              min={dateFrom || undefined}
+              onChange={(e) => setDateTo(e.target.value)}
               className="w-full px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
             />
           </div>
@@ -133,7 +144,8 @@ export const AdminReservationsPage: React.FC = () => {
             onClick={() => {
               setStatusFilter('Semua');
               setPackageFilter('');
-              setDateFilter('');
+              setDateFrom('');
+              setDateTo('');
               setSearch('');
             }}
             className="px-4 py-2 rounded-md border border-light-outline-variant hover:bg-light-surface-container-low text-label-md font-semibold"
@@ -278,7 +290,7 @@ export const AdminReservationsPage: React.FC = () => {
                     onClick={() => setCancelTarget(inspected)}
                     className="px-4 py-2 rounded-md border border-error/40 text-error hover:bg-error-container/40 text-label-md font-semibold disabled:opacity-50"
                   >
-                    Batalkan &amp; Kembalikan Kuota
+                    Batalkan & Kembalikan Kuota
                   </button>
                 )}
               </div>

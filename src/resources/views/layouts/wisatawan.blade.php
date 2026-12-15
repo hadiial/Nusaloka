@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Nusaloka - Wisatawan')</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @else
@@ -14,7 +15,9 @@
     <header class="bg-teal-700 text-white shadow-sm">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
             <div class="flex items-center gap-6">
-                <a href="{{ route('home') }}" class="text-lg font-bold tracking-tight text-white">Nusaloka</a>
+                <a href="{{ route('home') }}" class="inline-flex items-center" aria-label="Nusaloka">
+                    <img src="{{ asset('images/nusaloka-logo-cream.png') }}" alt="Nusaloka" class="h-10 w-auto object-contain">
+                </a>
                 <nav class="flex flex-wrap items-center gap-4 text-sm font-medium">
                     <a href="{{ route('katalog.destinasi.index') }}" class="text-teal-100 hover:text-white">Destinasi</a>
                     <a href="{{ route('katalog.paket.index') }}" class="text-teal-100 hover:text-white">Paket Wisata</a>

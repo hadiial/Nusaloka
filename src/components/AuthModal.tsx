@@ -55,7 +55,7 @@ export const AuthModal: React.FC = () => {
       <div className="bg-light-surface-container-lowest w-full max-w-md rounded-xl border border-light-outline-variant shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-light-outline-variant bg-light-surface-container-low/60">
           <div className="flex items-center gap-2.5">
-            <BrandMark size="sm" />
+            <BrandMark size="sm" variant="teal" />
             <div>
               <h2 id="auth-modal-title" className="text-title-md text-light-on-surface font-bold">
                 Masuk ke Nusaloka

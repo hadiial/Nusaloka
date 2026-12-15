@@ -1,29 +1,39 @@
 import React from 'react';
+import { BRAND_LOGOS } from '../utils/assets';
+
+export type BrandMarkSize = 'sm' | 'md' | 'lg';
+export type BrandMarkVariant = 'teal' | 'cream';
 
 interface BrandMarkProps {
-  size?: 'sm' | 'md' | 'lg';
+  size?: BrandMarkSize;
+  variant?: BrandMarkVariant;
+  className?: string;
 }
 
-export const BrandMark: React.FC<BrandMarkProps> = ({ size = 'md' }) => {
-  const boxClass =
+export const BrandMark: React.FC<BrandMarkProps> = ({
+  size = 'md',
+  variant = 'teal',
+  className = '',
+}) => {
+  const sizeClass =
     size === 'sm'
-      ? 'w-8 h-8 rounded-[9px]'
+      ? 'h-9 w-12'
       : size === 'lg'
-        ? 'w-11 h-11 rounded-[12px]'
-        : 'w-9 h-9 rounded-[10px]';
+        ? 'h-14 w-[75px]'
+        : 'h-12 w-16';
 
-  const iconSize = size === 'sm' ? 'text-[19px]' : size === 'lg' ? 'text-[25px]' : 'text-[21px]';
+  const logoSrc = variant === 'cream' ? BRAND_LOGOS.cream : BRAND_LOGOS.teal;
 
   return (
-    <div
-      className={`${boxClass} bg-[#0F766E] text-white flex items-center justify-center shadow-xs shrink-0`}
+    <span
+      className={`inline-flex items-center justify-center overflow-hidden shrink-0 ${sizeClass} ${className}`}
     >
-      <span
-        className={`material-symbols-outlined ${iconSize}`}
-        style={{ fontVariationSettings: "'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 24" }}
-      >
-        travel_explore
-      </span>
-    </div>
+      <img
+        src={logoSrc}
+        alt="Nusaloka"
+        className="w-full h-full object-cover object-center select-none"
+        draggable={false}
+      />
+    </span>
   );
 };

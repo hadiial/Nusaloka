@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Nusaloka — Katalog Destinasi Wisata &amp; Paket Tur Indonesia</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}" />
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}" />
     <meta
       name="description"
       content="Platform katalog destinasi wisata Indonesia, paket tur terkurasi, reservasi online, dan dashboard pengelola wisata terpadu."

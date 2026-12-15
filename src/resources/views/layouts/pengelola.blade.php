@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Nusaloka - Panel Pengelola')</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @else
@@ -13,9 +14,11 @@
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
     <div class="flex min-h-screen flex-col md:flex-row">
         <aside class="w-full bg-slate-900 text-slate-100 md:w-64 md:shrink-0">
-            <div class="border-b border-slate-800 px-6 py-5">
-                <a href="{{ route('pengelola.dashboard') }}" class="text-lg font-bold tracking-tight text-white">Nusaloka</a>
-                <p class="text-xs text-slate-400">Panel Pengelola</p>
+            <div class="border-b border-slate-800 px-6 py-4">
+                <a href="{{ route('pengelola.dashboard') }}" class="inline-flex items-center" aria-label="Nusaloka">
+                    <img src="{{ asset('images/nusaloka-logo-cream.png') }}" alt="Nusaloka" class="h-11 w-auto object-contain">
+                </a>
+                <p class="mt-1 text-xs text-slate-400">Panel Pengelola</p>
             </div>
 
             <nav class="space-y-1 px-3 py-4 text-sm font-medium">

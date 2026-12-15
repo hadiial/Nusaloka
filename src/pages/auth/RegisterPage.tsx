@@ -97,17 +97,13 @@ export const RegisterPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate({ name: 'home' })}
-            className="inline-flex items-center gap-2.5 bg-white rounded-xl px-3.5 py-2 shadow-md self-start hover:opacity-95 transition-opacity"
+            aria-label="Nusaloka — Kembali ke Beranda"
+            className="inline-flex items-center gap-2.5 bg-white/95 rounded-xl px-3.5 py-1.5 shadow-md self-start hover:opacity-95 transition-opacity"
           >
-            <BrandMark size="md" />
-            <div className="text-left">
-              <div className="text-title-md font-extrabold text-light-primary leading-tight">
-                Nusaloka
-              </div>
-              <div className="text-[11px] font-medium text-light-on-surface-variant leading-tight">
-                Wisata Nusantara
-              </div>
-            </div>
+            <BrandMark size="md" variant="teal" />
+            <span className="border-l border-light-outline-variant pl-2.5 text-[11px] font-semibold uppercase tracking-wide text-light-on-surface-variant leading-tight">
+              Wisata Nusantara
+            </span>
           </button>
 
           <div className="max-w-md space-y-2.5">

@@ -43,17 +43,13 @@ export const PublicNavbar: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate({ name: 'home' })}
+          aria-label="Nusaloka — Beranda"
           className="flex items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md"
         >
-          <BrandMark size="md" />
-          <div className="leading-tight">
-            <span className="block text-title-lg font-extrabold tracking-tight text-light-on-surface">
-              Nusaloka
-            </span>
-            <span className="block text-label-sm uppercase tracking-wider text-light-outline">
-              Wisata Nusantara
-            </span>
-          </div>
+          <BrandMark size="md" variant="teal" />
+          <span className="hidden sm:block border-l border-light-outline-variant pl-2.5 text-label-sm uppercase tracking-wider text-light-outline leading-tight">
+            Wisata Nusantara
+          </span>
         </button>
 
         {/* Desktop Nav */}

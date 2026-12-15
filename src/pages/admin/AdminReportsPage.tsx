@@ -292,7 +292,7 @@ export const AdminReportsPage: React.FC = () => {
             {/* Document Header */}
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b-2 border-light-primary">
               <div className="flex items-center gap-3.5">
-                <BrandMark size="lg" />
+                <BrandMark size="lg" variant="teal" />
                 <div>
                   <h3 className="text-headline-sm font-extrabold text-light-on-surface">
                     Laporan Nusaloka

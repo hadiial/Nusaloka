@@ -64,70 +64,79 @@
                 <h2 class="text-lg font-semibold text-slate-900">Pesan Paket Wisata</h2>
                 <p class="mt-1 text-xs text-slate-500">Total harga dihitung otomatis di server berdasarkan snapshot harga paket.</p>
 
-                @auth
-                    @if (auth()->user()->isWisatawan())
-                        @if ($paket->sisa_kuota > 0)
-                            <form method="POST" action="{{ route('wisatawan.reservasi.store', $paket) }}" class="mt-4 space-y-4">
-                                @csrf
+                @if ($paket->isExpired())
+                    <div class="mt-4 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
+                        <p class="font-semibold">Periode Paket Berakhir</p>
+                        <p class="mt-1">
+                            Periode paket wisata ini berakhir pada {{ $paket->tanggal_selesai->format('d M Y') }} dan tidak dapat dipesan lagi.
+                        </p>
+                    </div>
+                @else
+                    @auth
+                        @if (auth()->user()->isWisatawan())
+                            @if ($paket->sisa_kuota > 0)
+                                <form method="POST" action="{{ route('wisatawan.reservasi.store', $paket) }}" class="mt-4 space-y-4">
+                                    @csrf
 
-                                <div>
-                                    <label for="kuantitas" class="block text-sm font-medium text-slate-700">Jumlah Peserta</label>
-                                    <input
-                                        id="kuantitas"
-                                        type="number"
-                                        name="kuantitas"
-                                        min="1"
-                                        max="{{ $paket->sisa_kuota }}"
-                                        value="{{ old('kuantitas', 1) }}"
-                                        required
-                                        class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
-                                    >
-                                    @error('kuantitas')
-                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                    @enderror
+                                    <div>
+                                        <label for="kuantitas" class="block text-sm font-medium text-slate-700">Jumlah Peserta</label>
+                                        <input
+                                            id="kuantitas"
+                                            type="number"
+                                            name="kuantitas"
+                                            min="1"
+                                            max="{{ $paket->sisa_kuota }}"
+                                            value="{{ old('kuantitas', 1) }}"
+                                            required
+                                            class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+                                        >
+                                        @error('kuantitas')
+                                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+
+                                    <div>
+                                        <label for="tanggal_kunjungan" class="block text-sm font-medium text-slate-700">Tanggal Kunjungan</label>
+                                        <input
+                                            id="tanggal_kunjungan"
+                                            type="date"
+                                            name="tanggal_kunjungan"
+                                            min="{{ $paket->tanggal_mulai->toDateString() }}"
+                                            max="{{ $paket->tanggal_selesai->toDateString() }}"
+                                            value="{{ old('tanggal_kunjungan', $paket->tanggal_mulai->toDateString()) }}"
+                                            required
+                                            class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+                                        >
+                                        @error('tanggal_kunjungan')
+                                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+
+                                    <button type="submit"
+                                            class="w-full rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800">
+                                        Buat Reservasi
+                                    </button>
+                                </form>
+                            @else
+                                <div class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                                    Kuota paket wisata ini sudah habis.
                                 </div>
-
-                                <div>
-                                    <label for="tanggal_kunjungan" class="block text-sm font-medium text-slate-700">Tanggal Kunjungan</label>
-                                    <input
-                                        id="tanggal_kunjungan"
-                                        type="date"
-                                        name="tanggal_kunjungan"
-                                        min="{{ $paket->tanggal_mulai->toDateString() }}"
-                                        max="{{ $paket->tanggal_selesai->toDateString() }}"
-                                        value="{{ old('tanggal_kunjungan', $paket->tanggal_mulai->toDateString()) }}"
-                                        required
-                                        class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
-                                    >
-                                    @error('tanggal_kunjungan')
-                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                    @enderror
-                                </div>
-
-                                <button type="submit"
-                                        class="w-full rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800">
-                                    Buat Reservasi
-                                </button>
-                            </form>
+                            @endif
                         @else
-                            <div class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-                                Kuota paket wisata ini sudah habis.
+                            <div class="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+                                Anda masuk sebagai <strong>pengelola</strong>. Pemesanan paket hanya tersedia untuk akun wisatawan.
                             </div>
                         @endif
                     @else
-                        <div class="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-                            Anda masuk sebagai <strong>pengelola</strong>. Pemesanan paket hanya tersedia untuk akun wisatawan.
+                        <div class="mt-4 space-y-3">
+                            <p class="text-sm text-slate-600">Silakan masuk sebagai wisatawan untuk memesan paket ini.</p>
+                            <a href="{{ route('login') }}"
+                               class="block w-full rounded-lg bg-teal-700 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-teal-800">
+                                Masuk untuk Memesan
+                            </a>
                         </div>
-                    @endif
-                @else
-                    <div class="mt-4 space-y-3">
-                        <p class="text-sm text-slate-600">Silakan masuk sebagai wisatawan untuk memesan paket ini.</p>
-                        <a href="{{ route('login') }}"
-                           class="block w-full rounded-lg bg-teal-700 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-teal-800">
-                            Masuk untuk Memesan
-                        </a>
-                    </div>
-                @endauth
+                    @endauth
+                @endif
             </section>
         </div>
     </div>

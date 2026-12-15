@@ -6,7 +6,12 @@ import { ErrorAlertBanner } from '../../components/ErrorAlertBanner';
 import { TablePagination } from '../../components/TablePagination';
 import { useApp } from '../../context/AppContext';
 import { PackageItineraryStop, TourPackage } from '../../types';
-import { formatDateId, formatDurationFromDates, formatRupiah } from '../../utils/formatters';
+import {
+  formatDateId,
+  formatDurationFromDates,
+  formatRupiah,
+  isPackageExpired,
+} from '../../utils/formatters';
 
 export const AdminPackagesPage: React.FC = () => {
   const {
@@ -534,6 +539,7 @@ export const AdminPackagesPage: React.FC = () => {
                   ) : (
                     paginatedPackages.map((pkg) => {
                       const guide = getGuide(pkg.tour_guide_id);
+                      const expired = isPackageExpired(pkg.tanggal_selesai);
                       const durationLabel = formatDurationFromDates(
                         pkg.tanggal_mulai,
                         pkg.tanggal_selesai,
@@ -550,7 +556,19 @@ export const AdminPackagesPage: React.FC = () => {
                           </td>
                           <td className="py-3.5 px-4 whitespace-nowrap">{guide?.nama ?? '-'}</td>
                           <td className="py-3.5 px-4 whitespace-nowrap tabular-nums">
-                            {formatDateId(pkg.tanggal_mulai)} – {formatDateId(pkg.tanggal_selesai)}
+                            <div>
+                              {formatDateId(pkg.tanggal_mulai)} – {formatDateId(pkg.tanggal_selesai)}
+                            </div>
+                            {expired && (
+                              <div className="mt-1">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-light-surface-container text-light-on-surface-variant text-label-sm font-semibold">
+                                  <span className="material-symbols-outlined text-[13px]">
+                                    event_busy
+                                  </span>
+                                  <span>Periode Berakhir</span>
+                                </span>
+                              </div>
+                            )}
                           </td>
                           <td className="py-3.5 px-4 font-bold text-light-primary tabular-nums whitespace-nowrap">
                             {formatRupiah(pkg.harga_satuan)}

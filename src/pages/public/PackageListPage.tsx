@@ -3,7 +3,12 @@ import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { SafeImage } from '../../components/SafeImage';
 import { useApp } from '../../context/AppContext';
-import { formatDateId, formatDurationFromDates, formatRupiah } from '../../utils/formatters';
+import {
+  formatDateId,
+  formatDurationFromDates,
+  formatRupiah,
+  isPackageExpired,
+} from '../../utils/formatters';
 
 type PackageSort = 'date-asc' | 'price-asc' | 'quota-desc';
 
@@ -39,6 +44,7 @@ export const PackageListPage: React.FC = () => {
     const maxP = maxPrice ? Number(maxPrice) : null;
 
     const list = packages.filter((pkg) => {
+      if (isPackageExpired(pkg.tanggal_selesai)) return false;
       const guide = getGuide(pkg.tour_guide_id);
       const pkgCities = (pkg.destinasi ?? [])
         .map((s) => getDestination(s.tempat_wisata_id))

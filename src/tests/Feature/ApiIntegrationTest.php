@@ -376,4 +376,65 @@ class ApiIntegrationTest extends TestCase
             ->getJson('/api/auth/me')
             ->assertUnauthorized();
     }
+
+    public function test_expired_package_cannot_be_booked_but_remains_stored_and_filterable_by_active_only(): void
+    {
+        $pengelola = $this->createUser('pengelola');
+        $wisatawan = $this->createUser('wisatawan');
+        $tokenWisatawan = $this->loginAndGetToken($wisatawan);
+
+        $today = now()->toDateString();
+        $expiredPaket = $this->createPaketWisata($pengelola, [
+            'nama_paket' => 'Paket Periode Lalu',
+            'tanggal_mulai' => now()->subDays(5)->toDateString(),
+            'tanggal_selesai' => now()->subDay()->toDateString(),
+            'kuota_total' => 10,
+            'sisa_kuota' => 10,
+        ]);
+
+        $endingTodayPaket = $this->createPaketWisata($pengelola, [
+            'nama_paket' => 'Paket Berakhir Hari Ini',
+            'tanggal_mulai' => now()->subDays(2)->toDateString(),
+            'tanggal_selesai' => $today,
+            'kuota_total' => 10,
+            'sisa_kuota' => 10,
+        ]);
+
+        // Default GET /api/paket-wisata tetap mengembalikan seluruh data (untuk histori & panel admin)
+        $this->getJson('/api/paket-wisata')
+            ->assertOk()
+            ->assertJsonCount(2, 'data');
+
+        // Filter active_only=1 menyembunyikan paket kedaluwarsa dan tetap menampilkan paket yang berakhir hari ini
+        $this->getJson('/api/paket-wisata?active_only=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $endingTodayPaket->id);
+
+        // Pemesanan paket kedaluwarsa wajib ditolak (422) tanpa menghapus data atau mengubah kuota
+        $this->withToken($tokenWisatawan)
+            ->postJson('/api/reservasi', [
+                'paket_wisata_id' => $expiredPaket->id,
+                'kuantitas' => 2,
+                'tanggal_kunjungan' => now()->subDays(2)->toDateString(),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['paket_wisata_id']);
+
+        $this->assertDatabaseHas('paket_wisata', ['id' => $expiredPaket->id]);
+        $this->assertDatabaseCount('reservasi', 0);
+        $this->assertSame(10, $expiredPaket->refresh()->sisa_kuota);
+
+        // Paket yang tanggal_selesai-nya sama dengan hari ini masih dapat dipesan
+        $this->withToken($tokenWisatawan)
+            ->postJson('/api/reservasi', [
+                'paket_wisata_id' => $endingTodayPaket->id,
+                'kuantitas' => 2,
+                'tanggal_kunjungan' => $today,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.status_reservasi', 'pending');
+
+        $this->assertSame(8, $endingTodayPaket->refresh()->sisa_kuota);
+    }
 }

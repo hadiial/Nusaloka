@@ -240,4 +240,45 @@ class ReservationTransactionTest extends TestCase
         $this->assertDatabaseCount('pembayaran_simulasi', 0);
         $this->assertSame(7, $paket->sisa_kuota);
     }
+
+    public function test_expired_package_is_rejected_on_web_reservation_and_excluded_from_active_scope(): void
+    {
+        $wisatawan = $this->createUser('wisatawan');
+
+        $expiredPaket = $this->createPaketWisata([
+            'nama_paket' => 'Paket Arsip Lampau',
+            'tanggal_mulai' => now()->subDays(7)->toDateString(),
+            'tanggal_selesai' => now()->subDay()->toDateString(),
+            'kuota_total' => 8,
+            'sisa_kuota' => 8,
+        ]);
+
+        $activePaket = $this->createPaketWisata([
+            'nama_paket' => 'Paket Aktif Berjalan',
+            'tanggal_mulai' => now()->toDateString(),
+            'tanggal_selesai' => now()->addDays(5)->toDateString(),
+            'kuota_total' => 8,
+            'sisa_kuota' => 8,
+        ]);
+
+        // Scope active() menyembunyikan paket kedaluwarsa dan mempertahankan paket aktif
+        $this->assertTrue($expiredPaket->isExpired());
+        $this->assertFalse($activePaket->isExpired());
+        $this->assertSame([$activePaket->id], PaketWisata::active()->pluck('id')->all());
+
+        // Pemesanan paket kedaluwarsa ditolak tanpa mengubah kuota maupun menghapus record paket
+        $response = $this->actingAs($wisatawan)
+            ->from(route('katalog.paket.show', $expiredPaket))
+            ->post(route('wisatawan.reservasi.store', $expiredPaket), [
+                'kuantitas' => 2,
+                'tanggal_kunjungan' => now()->subDays(3)->toDateString(),
+            ]);
+
+        $response->assertRedirect(route('katalog.paket.show', $expiredPaket));
+        $response->assertSessionHasErrors('tanggal_kunjungan');
+
+        $this->assertDatabaseHas('paket_wisata', ['id' => $expiredPaket->id]);
+        $this->assertDatabaseCount('reservasi', 0);
+        $this->assertSame(8, $expiredPaket->refresh()->sisa_kuota);
+    }
 }

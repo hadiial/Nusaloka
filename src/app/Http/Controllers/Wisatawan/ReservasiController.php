@@ -8,6 +8,7 @@ use App\Models\PembayaranSimulasi;
 use App\Models\Reservasi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -47,7 +48,7 @@ class ReservasiController extends Controller
         ]);
 
         $kuantitas = (int) $validated['kuantitas'];
-        $tanggalKunjungan = $validated['tanggal_kunjungan'];
+        $tanggalKunjungan = Carbon::parse($validated['tanggal_kunjungan'])->toDateString();
         $userId = $request->user()->id;
 
         $reservasi = DB::transaction(function () use ($paketWisata, $kuantitas, $tanggalKunjungan, $userId): Reservasi {
@@ -56,8 +57,15 @@ class ReservasiController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            $today = now()->toDateString();
             $mulai = $lockedPaket->tanggal_mulai->toDateString();
             $selesai = $lockedPaket->tanggal_selesai->toDateString();
+
+            if ($selesai < $today) {
+                throw ValidationException::withMessages([
+                    'tanggal_kunjungan' => 'Periode paket wisata ini sudah berakhir dan tidak dapat dipesan lagi.',
+                ]);
+            }
 
             if ($tanggalKunjungan < $mulai || $tanggalKunjungan > $selesai) {
                 throw ValidationException::withMessages([

@@ -1,5 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
+import { ConfirmModal } from '../../components/ConfirmModal';
+import { ErrorAlertBanner } from '../../components/ErrorAlertBanner';
+import { ReservationStatusBadge } from '../../components/ReservationStatusBadge';
+import { TablePagination } from '../../components/TablePagination';
 import { useApp } from '../../context/AppContext';
 import { Reservation, ReservationStatus } from '../../types';
 import { formatDateId, formatDateTimeId, formatRupiah } from '../../utils/formatters';
@@ -54,13 +58,6 @@ export const AdminReservationsPage: React.FC = () => {
     () => reservations.find((r) => r.id === selectedId) ?? paginated[0] ?? filtered[0] ?? null,
     [reservations, selectedId, paginated, filtered],
   );
-
-  const badgeTone = (status: ReservationStatus) =>
-    status === 'confirmed'
-      ? 'bg-success-container text-on-success-container'
-      : status === 'pending'
-        ? 'bg-warning-container text-on-warning-container'
-        : 'bg-error-container text-on-error-container';
 
   const paymentStatusLabel = (res: Reservation) => {
     if (res.pembayaran_simulasi?.status_pembayaran === 'berhasil') return 'Berhasil';
@@ -177,18 +174,10 @@ export const AdminReservationsPage: React.FC = () => {
           </button>
         </div>
 
-        {reservationsError && (
-          <div className="p-3.5 rounded-lg bg-error-container/70 text-on-error-container text-body-md flex items-center justify-between gap-3">
-            <span>{reservationsError}</span>
-            <button
-              type="button"
-              onClick={() => void refreshReservations()}
-              className="px-3 py-1 rounded-md bg-error text-on-error text-label-md font-semibold whitespace-nowrap"
-            >
-              Muat Ulang
-            </button>
-          </div>
-        )}
+        <ErrorAlertBanner
+          message={reservationsError}
+          onRetry={() => void refreshReservations()}
+        />
 
         {/* Table */}
         <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant overflow-hidden">
@@ -255,13 +244,7 @@ export const AdminReservationsPage: React.FC = () => {
                           {formatRupiah(res.total)}
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span
-                            className={`px-2.5 py-0.5 rounded text-label-sm font-bold capitalize ${badgeTone(
-                              res.status_reservasi,
-                            )}`}
-                          >
-                            {res.status_reservasi}
-                          </span>
+                          <ReservationStatusBadge status={res.status_reservasi} />
                         </td>
                         <td
                           className="py-3.5 px-4 text-right whitespace-nowrap space-x-2"
@@ -293,31 +276,13 @@ export const AdminReservationsPage: React.FC = () => {
           </div>
 
           {/* Pagination Footer */}
-          <div className="px-4 py-3 border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between gap-4 text-label-md text-light-on-surface-variant">
-            <span className="tabular-nums">
-              Halaman <strong className="text-light-on-surface">{currentPage}</strong> dari{' '}
-              <strong className="text-light-on-surface">{totalPages}</strong> ({filtered.length}{' '}
-              reservasi)
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={currentPage <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
-              >
-                Sebelumnya
-              </button>
-              <button
-                type="button"
-                disabled={currentPage >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
-              >
-                Berikutnya
-              </button>
-            </div>
-          </div>
+          <TablePagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filtered.length}
+            itemLabel="reservasi"
+            onPageChange={setPage}
+          />
         </div>
 
         {/* 3-Column Detail Inspection Panel */}
@@ -395,13 +360,7 @@ export const AdminReservationsPage: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-label-sm text-light-outline block">Status Reservasi</span>
-                  <span
-                    className={`inline-block mt-0.5 px-2.5 py-0.5 rounded text-label-sm font-bold capitalize ${badgeTone(
-                      inspected.status_reservasi,
-                    )}`}
-                  >
-                    {inspected.status_reservasi}
-                  </span>
+                  <ReservationStatusBadge status={inspected.status_reservasi} className="mt-0.5" />
                 </div>
               </div>
 
@@ -440,39 +399,29 @@ export const AdminReservationsPage: React.FC = () => {
       </div>
 
       {/* Cancel Modal */}
-      {cancelTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/60 p-4">
-          <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="text-title-lg font-bold">Batalkan Reservasi?</h3>
-            <p className="text-body-md text-light-on-surface-variant">
+      <ConfirmModal
+        open={Boolean(cancelTarget)}
+        title="Batalkan Reservasi?"
+        description={
+          cancelTarget ? (
+            <>
               Membatalkan reservasi <strong>#{cancelTarget.id}</strong> milik{' '}
               <strong>
                 {cancelTarget.wisatawan?.nama ?? `Wisatawan #${cancelTarget.wisatawan_id}`}
               </strong>{' '}
               akan secara otomatis mengembalikan <strong>{cancelTarget.kuantitas} kursi</strong> ke
               sisa kuota paket wisata.
-            </p>
-            <div className="flex justify-end gap-3">
-              <button
-                type="button"
-                disabled={processing}
-                onClick={() => setCancelTarget(null)}
-                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
-              >
-                Kembali
-              </button>
-              <button
-                type="button"
-                disabled={processing}
-                onClick={() => void handleCancelConfirm()}
-                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold disabled:opacity-50"
-              >
-                {processing ? 'Membatalkan...' : 'Batalkan & Pulihkan Kuota'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+            </>
+          ) : null
+        }
+        cancelLabel="Kembali"
+        confirmLabel="Batalkan & Pulihkan Kuota"
+        loadingLabel="Membatalkan..."
+        variant="danger"
+        loading={processing}
+        onCancel={() => setCancelTarget(null)}
+        onConfirm={() => void handleCancelConfirm()}
+      />
     </AdminLayout>
   );
 };

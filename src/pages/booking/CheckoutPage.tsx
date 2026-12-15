@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ConfirmModal } from '../../components/ConfirmModal';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { SafeImage } from '../../components/SafeImage';
@@ -327,90 +328,45 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
       </main>
 
       {/* Leave Checkout Confirmation Modal */}
-      {confirmLeaveOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/60 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="leave-checkout-modal-title"
-          onClick={() => setConfirmLeaveOpen(false)}
-        >
-          <div
-            className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant max-w-md w-full p-6 space-y-4 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[22px]">warning</span>
-              </div>
-              <div className="space-y-1">
-                <h3
-                  id="leave-checkout-modal-title"
-                  className="text-title-lg font-bold text-light-on-surface"
-                >
-                  Keluar dari Halaman Pembayaran?
-                </h3>
-                <p className="text-body-md text-light-on-surface-variant leading-relaxed">
-                  Pembayaran untuk reservasi <strong>#{reservation.id}</strong> belum selesai.
-                  Reservasi akan tetap tersimpan dengan status <strong>pending</strong> di Riwayat
-                  Reservasi Anda.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => navigate({ name: 'my-reservations' })}
-                className="px-4 py-2 rounded-md border border-light-outline-variant hover:bg-light-surface-container-low text-label-lg font-semibold text-light-on-surface transition-colors"
-              >
-                Keluar Halaman
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmLeaveOpen(false)}
-                className="px-4 py-2 rounded-md bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-semibold transition-colors"
-              >
-                Lanjutkan Pembayaran
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        open={confirmLeaveOpen}
+        title="Keluar dari Halaman Pembayaran?"
+        description={
+          <>
+            Pembayaran untuk reservasi <strong>#{reservation.id}</strong> belum selesai. Reservasi
+            akan tetap tersimpan dengan status <strong>pending</strong> di Riwayat Reservasi Anda.
+          </>
+        }
+        icon="warning"
+        iconTone="warning"
+        cancelLabel="Keluar Halaman"
+        confirmLabel="Lanjutkan Pembayaran"
+        variant="primary"
+        actionsClassName="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-2"
+        onDismiss={() => setConfirmLeaveOpen(false)}
+        onCancel={() => navigate({ name: 'my-reservations' })}
+        onConfirm={() => setConfirmLeaveOpen(false)}
+      />
 
       {/* Cancel Modal */}
-      {confirmCancelOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/60 p-4">
-          <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="text-title-lg font-bold text-light-on-surface">
-              Batalkan Reservasi Ini?
-            </h3>
-            <p className="text-body-md text-light-on-surface-variant">
-              Reservasi <strong>#{reservation.id}</strong> akan dibatalkan dan{' '}
-              <strong>{reservation.kuantitas} kuota kursi</strong> akan dikembalikan ke paket
-              wisata.
-            </p>
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                disabled={processing}
-                onClick={() => setConfirmCancelOpen(false)}
-                className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
-              >
-                Kembali
-              </button>
-              <button
-                type="button"
-                disabled={processing}
-                onClick={() => void handleCancelConfirm()}
-                className="px-4 py-2 rounded-md bg-error text-on-error text-label-lg font-semibold disabled:opacity-50"
-              >
-                {processing ? 'Membatalkan...' : 'Ya, Batalkan'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        open={confirmCancelOpen}
+        title="Batalkan Reservasi Ini?"
+        description={
+          <>
+            Reservasi <strong>#{reservation.id}</strong> akan dibatalkan dan{' '}
+            <strong>{reservation.kuantitas} kuota kursi</strong> akan dikembalikan ke paket wisata.
+          </>
+        }
+        cancelLabel="Kembali"
+        confirmLabel="Ya, Batalkan"
+        loadingLabel="Membatalkan..."
+        variant="danger"
+        loading={processing}
+        actionsClassName="flex justify-end gap-3 pt-2"
+        onCancel={() => setConfirmCancelOpen(false)}
+        onConfirm={() => void handleCancelConfirm()}
+      />
 
       <PublicFooter />
     </div>

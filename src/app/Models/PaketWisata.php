@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -63,5 +64,15 @@ class PaketWisata extends Model
     public function reservasi(): HasMany
     {
         return $this->hasMany(Reservasi::class, 'paket_wisata_id');
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->tanggal_selesai->toDateString() < now()->toDateString();
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereDate('tanggal_selesai', '>=', now()->toDateString());
     }
 }

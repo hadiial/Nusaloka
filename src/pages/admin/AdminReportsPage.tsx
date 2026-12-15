@@ -5,7 +5,12 @@ import { ReservationStatusBadge } from '../../components/ReservationStatusBadge'
 import { TablePagination } from '../../components/TablePagination';
 import { useApp } from '../../context/AppContext';
 import { ReservationStatus } from '../../types';
-import { formatDateId, formatRupiah } from '../../utils/formatters';
+import {
+  formatDateId,
+  formatRupiah,
+  getTodayDateString,
+  isPackageExpired,
+} from '../../utils/formatters';
 
 export const AdminReportsPage: React.FC = () => {
   const { reservations, packages, getPackage, currentUser, showToast } = useApp();
@@ -54,7 +59,7 @@ export const AdminReportsPage: React.FC = () => {
     }, 200);
   };
 
-  const todayFormatted = formatDateId(new Date().toISOString().slice(0, 10));
+  const todayFormatted = formatDateId(getTodayDateString());
 
   return (
     <AdminLayout
@@ -132,6 +137,7 @@ export const AdminReportsPage: React.FC = () => {
                 {packages.map((pkg) => (
                   <option key={pkg.id} value={pkg.id}>
                     {pkg.nama_paket}
+                    {isPackageExpired(pkg.tanggal_selesai) ? ' (Berakhir)' : ''}
                   </option>
                 ))}
               </select>

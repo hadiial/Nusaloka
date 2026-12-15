@@ -6,7 +6,12 @@ import { ReservationStatusBadge } from '../../components/ReservationStatusBadge'
 import { TablePagination } from '../../components/TablePagination';
 import { useApp } from '../../context/AppContext';
 import { Reservation, ReservationStatus } from '../../types';
-import { formatDateId, formatDateTimeId, formatRupiah } from '../../utils/formatters';
+import {
+  formatDateId,
+  formatDateTimeId,
+  formatRupiah,
+  isPackageExpired,
+} from '../../utils/formatters';
 
 export const AdminReservationsPage: React.FC = () => {
   const {
@@ -128,6 +133,7 @@ export const AdminReservationsPage: React.FC = () => {
               {packages.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.nama_paket}
+                  {isPackageExpired(p.tanggal_selesai) ? ' (Berakhir)' : ''}
                 </option>
               ))}
             </select>

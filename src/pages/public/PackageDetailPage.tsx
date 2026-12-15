@@ -8,6 +8,7 @@ import {
   formatDurationFromDates,
   formatRupiah,
   getInitials,
+  isPackageExpired,
 } from '../../utils/formatters';
 
 interface PackageDetailPageProps {
@@ -60,6 +61,7 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
   const guide = getGuide(pkg.tour_guide_id);
   const coverUrl = firstDest?.foto[0]?.url_foto;
   const durationLabel = formatDurationFromDates(pkg.tanggal_mulai, pkg.tanggal_selesai);
+  const isExpired = isPackageExpired(pkg.tanggal_selesai);
   const exceedsQuota = peopleCount > pkg.sisa_kuota;
   const isSoldOut = pkg.sisa_kuota === 0;
   const estimatedTotal = pkg.harga_satuan * Math.max(1, peopleCount);
@@ -67,6 +69,10 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError('');
+    if (isExpired) {
+      setSubmitError('Periode paket wisata ini sudah berakhir dan tidak dapat dipesan lagi.');
+      return;
+    }
     if (!currentUser) {
       openAuthModal({ name: 'package-detail', id: pkg.id });
       return;
@@ -147,6 +153,12 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
                 <span className="px-3 py-1 rounded-md bg-light-primary text-light-on-primary text-label-md font-semibold">
                   {city?.nama_kota ?? 'Nusantara'}
                 </span>
+                {isExpired && (
+                  <span className="px-3 py-1 rounded-md bg-error text-white text-label-md font-semibold inline-flex items-center gap-1">
+                    <span className="material-symbols-outlined text-[15px]">event_busy</span>
+                    <span>Periode Berakhir</span>
+                  </span>
+                )}
               </div>
             </div>
 
@@ -303,17 +315,45 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
               </div>
               <span
                 className={`px-2.5 py-1 rounded-md text-label-md font-semibold tabular-nums ${
-                  isSoldOut
+                  isExpired || isSoldOut
                     ? 'bg-error-container text-on-error-container'
                     : pkg.sisa_kuota <= 3
                       ? 'bg-warning-container text-on-warning-container'
                       : 'bg-success-container text-on-success-container'
                 }`}
               >
-                {isSoldOut ? 'Kuota Habis' : `Sisa ${pkg.sisa_kuota} kursi`}
+                {isExpired
+                  ? 'Periode Berakhir'
+                  : isSoldOut
+                    ? 'Kuota Habis'
+                    : `Sisa ${pkg.sisa_kuota} kursi`}
               </span>
             </div>
 
+            {isExpired ? (
+              <div className="space-y-4">
+                <div className="flex items-start gap-2.5 p-3.5 rounded-lg bg-error-container text-on-error-container text-body-md">
+                  <span className="material-symbols-outlined text-[20px] mt-0.5 shrink-0">
+                    event_busy
+                  </span>
+                  <div className="space-y-1">
+                    <p className="font-bold">Periode Paket Wisata Sudah Berakhir</p>
+                    <p>
+                      Paket ini berakhir pada <strong>{formatDateId(pkg.tanggal_selesai)}</strong>{' '}
+                      sehingga tidak lagi tersedia di katalog publik dan tidak dapat dipesan.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate({ name: 'packages' })}
+                  className="w-full py-3 px-4 rounded-md bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-semibold transition-colors inline-flex items-center justify-center gap-2"
+                >
+                  <span className="material-symbols-outlined text-[19px]">explore</span>
+                  <span>Lihat Paket Wisata Aktif</span>
+                </button>
+              </div>
+            ) : (
             <form onSubmit={handleBook} className="space-y-4">
               <div>
                 <label className="block text-label-md text-light-on-surface-variant mb-1.5">
@@ -430,6 +470,7 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
                 </button>
               )}
             </form>
+            )}
           </aside>
         </div>
       </main>

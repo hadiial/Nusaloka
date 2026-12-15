@@ -8,6 +8,7 @@ import {
   formatDateRangeId,
   formatRupiah,
   formatShortDurationFromDates,
+  isPackageExpired,
 } from '../../utils/formatters';
 
 interface DestinationDetailPageProps {
@@ -76,8 +77,10 @@ export const DestinationDetailPage: React.FC<DestinationDetailPageProps> = ({
     setActivePhotoIndex((prev) => (prev >= totalPhotos - 1 ? 0 : prev + 1));
   };
 
-  const itineraryMatches = packages.filter((p) =>
-    (p.destinasi ?? []).some((stop) => stop.tempat_wisata_id === dest.id),
+  const itineraryMatches = packages.filter(
+    (p) =>
+      !isPackageExpired(p.tanggal_selesai) &&
+      (p.destinasi ?? []).some((stop) => stop.tempat_wisata_id === dest.id),
   );
   const relatedPackages = itineraryMatches;
 

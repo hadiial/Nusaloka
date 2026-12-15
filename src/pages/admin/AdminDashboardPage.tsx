@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { ReservationStatusBadge } from '../../components/ReservationStatusBadge';
 import { useApp } from '../../context/AppContext';
-import { formatDateId, formatRupiah } from '../../utils/formatters';
+import { formatDateId, formatRupiah, isPackageExpired } from '../../utils/formatters';
 
 const MONTH_LABELS = [
   'Jan',
@@ -128,8 +128,16 @@ export const AdminDashboardPage: React.FC = () => {
 
   const maxBooked = Math.max(...topPackages.map((p) => p.booked), 1);
 
+  const activePackagesCount = useMemo(
+    () => packages.filter((p) => !isPackageExpired(p.tanggal_selesai)).length,
+    [packages],
+  );
+  const expiredPackagesCount = packages.length - activePackagesCount;
+
   const lowQuotaPackages = useMemo(() => {
-    return [...packages]
+    const activeOnly = packages.filter((p) => !isPackageExpired(p.tanggal_selesai));
+    const source = activeOnly.length > 0 ? activeOnly : packages;
+    return [...source]
       .sort(
         (a, b) =>
           a.sisa_kuota / Math.max(1, a.kuota_total) -
@@ -172,7 +180,9 @@ export const AdminDashboardPage: React.FC = () => {
               {packages.length}
             </div>
             <p className="text-label-sm text-light-outline">
-              {packages.filter((p) => p.sisa_kuota > 0).length} tersedia kursi
+              {expiredPackagesCount > 0
+                ? `${activePackagesCount} aktif • ${expiredPackagesCount} berakhir`
+                : `${packages.filter((p) => p.sisa_kuota > 0).length} tersedia kursi`}
             </p>
           </div>
 
@@ -467,6 +477,7 @@ export const AdminDashboardPage: React.FC = () => {
                 const usedPct = Math.round(
                   ((pkg.kuota_total - pkg.sisa_kuota) / Math.max(1, pkg.kuota_total)) * 100,
                 );
+                const expired = isPackageExpired(pkg.tanggal_selesai);
                 const critical = pkg.sisa_kuota <= 3;
                 return (
                   <div
@@ -479,7 +490,9 @@ export const AdminDashboardPage: React.FC = () => {
                           {pkg.nama_paket}
                         </div>
                         <div className="text-label-sm text-light-outline">
-                          Berangkat {formatDateId(pkg.tanggal_mulai)}
+                          {expired
+                            ? `Berakhir ${formatDateId(pkg.tanggal_selesai)}`
+                            : `Berangkat ${formatDateId(pkg.tanggal_mulai)}`}
                         </div>
                       </div>
                       <span

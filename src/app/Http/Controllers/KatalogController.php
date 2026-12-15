@@ -59,7 +59,7 @@ class KatalogController extends Controller
             'kategori',
             'foto',
             'fasilitas',
-            'paketWisata.tourGuide',
+            'paketWisata' => fn ($query) => $query->active()->with('tourGuide'),
         ]);
 
         return view('katalog.destinasi.show', [
@@ -74,6 +74,7 @@ class KatalogController extends Controller
         ]);
 
         $query = PaketWisata::query()
+            ->active()
             ->with(['tourGuide', 'destinasi.kota', 'destinasi.foto'])
             ->orderBy('tanggal_mulai');
 

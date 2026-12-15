@@ -16,6 +16,7 @@ class PaketWisataController extends Controller
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'tour_guide_id' => ['nullable', 'integer', 'exists:tour_guide,id'],
+            'active_only' => ['nullable', 'boolean'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
@@ -28,6 +29,10 @@ class PaketWisataController extends Controller
         ])
             ->withCount('reservasi')
             ->latest();
+
+        if ($request->boolean('active_only')) {
+            $query->active();
+        }
 
         if (! empty($validated['tour_guide_id'])) {
             $query->where('tour_guide_id', $validated['tour_guide_id']);

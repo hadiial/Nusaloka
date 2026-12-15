@@ -8,6 +8,7 @@ import {
   formatDateRangeId,
   formatRupiah,
   formatShortDurationFromDates,
+  isPackageExpired,
 } from '../../utils/formatters';
 
 interface HorizontalShowcaseProps {
@@ -149,7 +150,8 @@ export const HomePage: React.FC = () => {
   const featuredDestinations = [...destinations].sort(
     (a, b) => (b.rating ?? 0) - (a.rating ?? 0),
   );
-  const latestPackages = packages;
+  const activePackages = packages.filter((pkg) => !isPackageExpired(pkg.tanggal_selesai));
+  const latestPackages = activePackages;
   const hasMoreDestinations = featuredDestinations.length > 3;
   const hasMorePackages = latestPackages.length > 3;
 
@@ -285,7 +287,7 @@ export const HomePage: React.FC = () => {
               const catDestIds = new Set(
                 destinations.filter((d) => d.kategori_id === cat.id).map((d) => d.id),
               );
-              const pkgCount = packages.filter((p) =>
+              const pkgCount = activePackages.filter((p) =>
                 (p.destinasi ?? []).some((stop) => catDestIds.has(stop.tempat_wisata_id)),
               ).length;
               const fallbackCount = pkgCount > 0 ? pkgCount : catDestIds.size;
@@ -445,10 +447,23 @@ export const HomePage: React.FC = () => {
             </button>
           </div>
 
-          <HorizontalShowcase
-            itemsCount={latestPackages.length}
-            ariaLabel="Paket Wisata Terbaru"
-          >
+          {latestPackages.length === 0 ? (
+            <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-10 text-center space-y-2">
+              <span className="material-symbols-outlined text-4xl text-light-outline">
+                event_busy
+              </span>
+              <h3 className="text-title-md font-bold text-light-on-surface">
+                Belum ada paket wisata aktif saat ini
+              </h3>
+              <p className="text-body-md text-light-on-surface-variant">
+                Jadwal keberangkatan paket wisata terbaru akan segera tersedia.
+              </p>
+            </div>
+          ) : (
+            <HorizontalShowcase
+              itemsCount={latestPackages.length}
+              ariaLabel="Paket Wisata Terbaru"
+            >
             {latestPackages.map((pkg) => {
               const guide = getGuide(pkg.tour_guide_id);
               const firstDest = (pkg.destinasi ?? [])[0]
@@ -580,7 +595,8 @@ export const HomePage: React.FC = () => {
                 </article>
               );
             })}
-          </HorizontalShowcase>
+            </HorizontalShowcase>
+          )}
         </section>
       </main>
 

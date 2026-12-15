@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
+import { CancelFormConfirmModal } from '../../components/CancelFormConfirmModal';
 import { useApp } from '../../context/AppContext';
 
 type MasterTab = 'kota' | 'kategori' | 'fasilitas' | 'tour-guide';
@@ -40,7 +41,10 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
   } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const [modalOpen, setModalOpen] = useState(false);
+  const [cancelFormConfirmOpen, setCancelFormConfirmOpen] = useState(false);
   const [editId, setEditId] = useState<string | undefined>(undefined);
   const [deleteConfirm, setDeleteConfirm] = useState<{
     id: string;
@@ -68,6 +72,7 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
       nameLabel: string;
       namePlaceholder: string;
       nameFieldKey: string;
+      itemUnit: string;
     }
   > = {
     kota: {
@@ -80,6 +85,7 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
       nameLabel: 'Nama Kota *',
       namePlaceholder: 'Contoh: Labuan Bajo',
       nameFieldKey: 'nama_kota',
+      itemUnit: 'kota',
     },
     kategori: {
       headerTitle: 'Data Master: Kategori',
@@ -91,6 +97,7 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
       nameLabel: 'Nama Kategori *',
       namePlaceholder: 'Contoh: Wisata Bahari',
       nameFieldKey: 'nama_kategori',
+      itemUnit: 'kategori',
     },
     fasilitas: {
       headerTitle: 'Data Master: Fasilitas',
@@ -102,6 +109,7 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
       nameLabel: 'Nama Fasilitas *',
       namePlaceholder: 'Contoh: Area Parkir Luas',
       nameFieldKey: 'nama_fasilitas',
+      itemUnit: 'fasilitas',
     },
     'tour-guide': {
       headerTitle: 'Data Master: Tour Guide',
@@ -113,8 +121,13 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
       nameLabel: 'Nama Tour Guide *',
       namePlaceholder: 'Contoh: Raka Pratama',
       nameFieldKey: 'nama',
+      itemUnit: 'tour guide',
     },
   };
+
+  useEffect(() => {
+    setPage(1);
+  }, [tab]);
 
   const openAdd = () => {
     setEditId(undefined);
@@ -156,6 +169,21 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
     setFormError(null);
     setFieldErrors({});
     setModalOpen(true);
+  };
+
+  const handleRequestCancelModal = () => {
+    if (submitting) return;
+    setCancelFormConfirmOpen(true);
+  };
+
+  const handleConfirmCancelModal = () => {
+    setCancelFormConfirmOpen(false);
+    setModalOpen(false);
+    setEditId(undefined);
+    setNameInput('');
+    setKontakInput('');
+    setFormError(null);
+    setFieldErrors({});
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -248,6 +276,35 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
 
   const meta = tabMeta[tab];
 
+  const activeTotalItems =
+    tab === 'kota'
+      ? filteredCities.length
+      : tab === 'kategori'
+        ? filteredCategories.length
+        : tab === 'fasilitas'
+          ? filteredFacilities.length
+          : filteredGuides.length;
+
+  const totalPages = Math.max(1, Math.ceil(activeTotalItems / pageSize));
+  const currentPage = Math.min(page, totalPages);
+
+  const paginatedCities = filteredCities.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
+  const paginatedCategories = filteredCategories.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
+  const paginatedFacilities = filteredFacilities.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
+  const paginatedGuides = filteredGuides.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
+
   const activeError =
     tab === 'kota'
       ? citiesError
@@ -294,7 +351,10 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(1);
+              }}
               placeholder={meta.searchPlaceholder}
               className="w-full pl-10 pr-3.5 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"
             />
@@ -346,7 +406,7 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
                     </td>
                   </tr>
                 ) : (
-                  filteredCities.map((c) => {
+                  paginatedCities.map((c) => {
                     const usage =
                       c.tempat_wisata_count ??
                       destinations.filter((d) => d.kota_id === c.id).length;
@@ -427,7 +487,7 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
                     </td>
                   </tr>
                 ) : (
-                  filteredCategories.map((cat) => {
+                  paginatedCategories.map((cat) => {
                     const usage =
                       cat.tempat_wisata_count ??
                       destinations.filter((d) => d.kategori_id === cat.id).length;
@@ -508,7 +568,7 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
                     </td>
                   </tr>
                 ) : (
-                  filteredFacilities.map((fac) => {
+                  paginatedFacilities.map((fac) => {
                     const usage =
                       fac.tempat_wisata_count ??
                       destinations.filter((d) => (d.fasilitas_ids ?? []).includes(fac.id)).length;
@@ -590,7 +650,7 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
                     </td>
                   </tr>
                 ) : (
-                  filteredGuides.map((g) => {
+                  paginatedGuides.map((g) => {
                     const usage =
                       g.paket_wisata_count ??
                       packages.filter((p) => p.tour_guide_id === g.id).length;
@@ -643,6 +703,46 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
               </tbody>
             </table>
           )}
+        </div>
+
+        {/* Pagination Footer */}
+        <div className="px-5 sm:px-6 py-3.5 border-t border-light-outline-variant bg-light-surface-container-low/50 flex flex-wrap items-center justify-between gap-3 text-label-md text-light-on-surface-variant">
+          <span className="tabular-nums">
+            Halaman {currentPage} dari {totalPages} ({activeTotalItems} {meta.itemUnit})
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={currentPage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+            >
+              Sebelumnya
+            </button>
+            {totalPages > 1 &&
+              Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
+                <button
+                  key={pageNum}
+                  type="button"
+                  onClick={() => setPage(pageNum)}
+                  className={`min-w-[34px] px-2.5 py-1.5 rounded border text-label-md font-semibold tabular-nums transition-colors ${
+                    pageNum === currentPage
+                      ? 'border-light-primary bg-light-primary text-light-on-primary'
+                      : 'border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-light-on-surface'
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              ))}
+            <button
+              type="button"
+              disabled={currentPage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+            >
+              Berikutnya
+            </button>
+          </div>
         </div>
       </div>
 
@@ -709,7 +809,7 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
                 <button
                   type="button"
                   disabled={submitting}
-                  onClick={() => setModalOpen(false)}
+                  onClick={handleRequestCancelModal}
                   className="px-4 py-2 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
                 >
                   Batal
@@ -726,6 +826,22 @@ export const AdminMasterDataPage: React.FC<AdminMasterDataPageProps> = ({ tab })
           </div>
         </div>
       )}
+
+      <CancelFormConfirmModal
+        open={cancelFormConfirmOpen}
+        mode={editId ? 'edit' : 'create'}
+        entityLabel={
+          tab === 'kota'
+            ? 'Kota'
+            : tab === 'kategori'
+              ? 'Kategori'
+              : tab === 'fasilitas'
+                ? 'Fasilitas'
+                : 'Tour Guide'
+        }
+        onContinueEditing={() => setCancelFormConfirmOpen(false)}
+        onConfirmCancel={handleConfirmCancelModal}
+      />
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (

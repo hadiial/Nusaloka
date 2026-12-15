@@ -12,6 +12,9 @@ export const AdminReportsPage: React.FC = () => {
   const [toDate, setToDate] = useState('2026-12-31');
   const [packageFilter, setPackageFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<'Semua' | ReservationStatus>('Semua');
+  const [page, setPage] = useState(1);
+
+  const pageSize = 10;
 
   const filtered = useMemo(() => {
     return reservations.filter((r) => {
@@ -22,6 +25,10 @@ export const AdminReportsPage: React.FC = () => {
       return true;
     });
   }, [reservations, fromDate, toDate, packageFilter, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const confirmedList = filtered.filter((r) => r.status_reservasi === 'confirmed');
   const pendingCount = filtered.filter((r) => r.status_reservasi === 'pending').length;
@@ -95,7 +102,10 @@ export const AdminReportsPage: React.FC = () => {
               <input
                 type="date"
                 value={fromDate}
-                onChange={(e) => setFromDate(e.target.value)}
+                onChange={(e) => {
+                  setFromDate(e.target.value);
+                  setPage(1);
+                }}
                 className="w-full px-3.5 py-2 rounded-md border border-light-outline-variant text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary"
               />
             </div>
@@ -106,7 +116,10 @@ export const AdminReportsPage: React.FC = () => {
               <input
                 type="date"
                 value={toDate}
-                onChange={(e) => setToDate(e.target.value)}
+                onChange={(e) => {
+                  setToDate(e.target.value);
+                  setPage(1);
+                }}
                 className="w-full px-3.5 py-2 rounded-md border border-light-outline-variant text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary"
               />
             </div>
@@ -114,7 +127,10 @@ export const AdminReportsPage: React.FC = () => {
               <label className="block text-label-sm text-light-outline mb-1.5">Paket Wisata</label>
               <select
                 value={packageFilter}
-                onChange={(e) => setPackageFilter(e.target.value)}
+                onChange={(e) => {
+                  setPackageFilter(e.target.value);
+                  setPage(1);
+                }}
                 className="w-full px-3.5 py-2 rounded-md border border-light-outline-variant text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary"
               >
                 <option value="">Semua Paket Wisata</option>
@@ -131,7 +147,10 @@ export const AdminReportsPage: React.FC = () => {
               </label>
               <select
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as 'Semua' | ReservationStatus)}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value as 'Semua' | ReservationStatus);
+                  setPage(1);
+                }}
                 className="w-full px-3.5 py-2 rounded-md border border-light-outline-variant text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary"
               >
                 <option value="Semua">Semua Status</option>
@@ -209,14 +228,14 @@ export const AdminReportsPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-light-outline-variant/70 text-body-md">
-                {filtered.length === 0 ? (
+                {paginated.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-10 text-center text-light-outline">
                       Tidak ada data reservasi pada periode dan filter yang dipilih.
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((res) => {
+                  paginated.map((res) => {
                     const pkg = getPackage(res.paket_wisata_id);
                     return (
                       <tr key={res.id} className="hover:bg-light-surface-container-low/30">
@@ -254,6 +273,32 @@ export const AdminReportsPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+
+          <div className="px-6 py-3 border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between gap-4 text-label-md text-light-on-surface-variant">
+            <span className="tabular-nums">
+              Halaman <strong className="text-light-on-surface">{currentPage}</strong> dari{' '}
+              <strong className="text-light-on-surface">{totalPages}</strong> ({filtered.length}{' '}
+              data)
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
+              >
+                Sebelumnya
+              </button>
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
+              >
+                Berikutnya
+              </button>
+            </div>
+          </div>
         </section>
 
         {/* Pratinjau Dokumen Cetak / PDF */}
@@ -275,7 +320,7 @@ export const AdminReportsPage: React.FC = () => {
                     Laporan Nusaloka
                   </h3>
                   <p className="text-body-md text-light-on-surface-variant">
-                    Portal Katalog Destinasi &amp; Reservasi Paket Wisata Nusantara
+                    Portal Katalog Destinasi & Reservasi Paket Wisata Nusantara
                   </p>
                 </div>
               </div>

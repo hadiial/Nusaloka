@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
+import { CancelFormConfirmModal } from '../../components/CancelFormConfirmModal';
 import { useApp } from '../../context/AppContext';
 import { PackageItineraryStop, TourPackage } from '../../types';
 import { formatDateId, formatDurationFromDates, formatRupiah } from '../../utils/formatters';
@@ -19,7 +20,11 @@ export const AdminPackagesPage: React.FC = () => {
     deletePackage,
   } = useApp();
 
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [cancelFormConfirmOpen, setCancelFormConfirmOpen] = useState(false);
   const [editing, setEditing] = useState<TourPackage | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TourPackage | null>(null);
 
@@ -39,6 +44,13 @@ export const AdminPackagesPage: React.FC = () => {
   const [formError, setFormError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
+  const totalPages = Math.max(1, Math.ceil(packages.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedPackages = packages.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
+
   const openCreate = () => {
     setEditing(null);
     setIsFormOpen(true);
@@ -49,10 +61,8 @@ export const AdminPackagesPage: React.FC = () => {
     setHargaSatuan('500000');
     setKuotaTotal('15');
     setDeskripsi('');
-    setDestinasiList(
-      destinations[0] ? [{ tempat_wisata_id: destinations[0].id, urutan: 1 }] : [],
-    );
-    setNewStopDestId(destinations[1]?.id ?? destinations[0]?.id ?? '');
+    setDestinasiList([]);
+    setNewStopDestId('');
     setFormError('');
     setFieldErrors({});
   };
@@ -73,7 +83,20 @@ export const AdminPackagesPage: React.FC = () => {
         urutan: idx + 1,
       })),
     );
-    setNewStopDestId(destinations[0]?.id ?? '');
+    setNewStopDestId('');
+    setFormError('');
+    setFieldErrors({});
+  };
+
+  const handleRequestCancelForm = () => {
+    if (submitting) return;
+    setCancelFormConfirmOpen(true);
+  };
+
+  const handleConfirmCancelForm = () => {
+    setCancelFormConfirmOpen(false);
+    setIsFormOpen(false);
+    setEditing(null);
     setFormError('');
     setFieldErrors({});
   };
@@ -89,6 +112,7 @@ export const AdminPackagesPage: React.FC = () => {
       ...prev,
       { tempat_wisata_id: newStopDestId, urutan: prev.length + 1 },
     ]);
+    setNewStopDestId('');
   };
 
   const moveStop = (index: number, direction: -1 | 1) => {
@@ -180,8 +204,9 @@ export const AdminPackagesPage: React.FC = () => {
             </h2>
             <button
               type="button"
-              onClick={() => setIsFormOpen(false)}
-              className="text-label-lg text-light-outline hover:text-light-on-surface"
+              disabled={submitting}
+              onClick={handleRequestCancelForm}
+              className="text-label-lg text-light-outline hover:text-light-on-surface disabled:opacity-50"
             >
               ✕ Batal
             </button>
@@ -346,37 +371,6 @@ export const AdminPackagesPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                <div className="sm:col-span-9">
-                  <label className="block text-label-sm text-light-outline mb-1">
-                    Pilih Destinasi Wisata
-                  </label>
-                  <select
-                    value={newStopDestId}
-                    onChange={(e) => setNewStopDestId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-body-md"
-                  >
-                    <option value="">-- Pilih Destinasi --</option>
-                    {destinations.map((d) => {
-                      const city = getCity(d.kota_id);
-                      return (
-                        <option key={d.id} value={d.id}>
-                          {d.nama}
-                          {city ? ` (${city.nama_kota})` : ''}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </div>
-                <button
-                  type="button"
-                  onClick={addStop}
-                  className="sm:col-span-3 px-4 py-2 rounded-md bg-light-primary text-light-on-primary text-label-md font-semibold"
-                >
-                  + Tambah ke Rute
-                </button>
-              </div>
-
               {destinasiList.length > 0 && (
                 <div className="space-y-2">
                   {destinasiList.map((stop, idx) => {
@@ -435,13 +429,49 @@ export const AdminPackagesPage: React.FC = () => {
                   })}
                 </div>
               )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div className="sm:col-span-9">
+                  <label className="block text-label-sm text-light-outline mb-1">
+                    Pilih Destinasi Wisata
+                  </label>
+                  <select
+                    value={newStopDestId}
+                    onChange={(e) => setNewStopDestId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-body-md"
+                  >
+                    <option value="">-- Pilih Destinasi --</option>
+                    {destinations
+                      .filter(
+                        (d) => !destinasiList.some((stop) => stop.tempat_wisata_id === d.id),
+                      )
+                      .map((d) => {
+                        const city = getCity(d.kota_id);
+                        return (
+                          <option key={d.id} value={d.id}>
+                            {d.nama}
+                            {city ? ` (${city.nama_kota})` : ''}
+                          </option>
+                        );
+                      })}
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  disabled={!newStopDestId}
+                  onClick={addStop}
+                  className="sm:col-span-3 px-4 py-2 rounded-md bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-md font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  + Tambah ke Rute
+                </button>
+              </div>
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t border-light-outline-variant">
               <button
                 type="button"
                 disabled={submitting}
-                onClick={() => setIsFormOpen(false)}
+                onClick={handleRequestCancelForm}
                 className="px-4 py-2.5 rounded-md border border-light-outline-variant text-label-lg font-semibold disabled:opacity-50"
               >
                 Batal
@@ -503,14 +533,14 @@ export const AdminPackagesPage: React.FC = () => {
                         Memuat data paket wisata dari server...
                       </td>
                     </tr>
-                  ) : packages.length === 0 ? (
+                  ) : paginatedPackages.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-10 text-center text-light-outline">
                         Belum ada data paket wisata.
                       </td>
                     </tr>
                   ) : (
-                    packages.map((pkg) => {
+                    paginatedPackages.map((pkg) => {
                       const guide = getGuide(pkg.tour_guide_id);
                       const durationLabel = formatDurationFromDates(
                         pkg.tanggal_mulai,
@@ -570,9 +600,43 @@ export const AdminPackagesPage: React.FC = () => {
                 </tbody>
               </table>
             </div>
+
+            <div className="px-4 py-3 border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between gap-4 text-label-md text-light-on-surface-variant">
+              <span className="tabular-nums">
+                Halaman <strong className="text-light-on-surface">{currentPage}</strong> dari{' '}
+                <strong className="text-light-on-surface">{totalPages}</strong> ({packages.length}{' '}
+                paket wisata)
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
+                >
+                  Sebelumnya
+                </button>
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
+                >
+                  Berikutnya
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
+
+      <CancelFormConfirmModal
+        open={cancelFormConfirmOpen}
+        mode={editing ? 'edit' : 'create'}
+        entityLabel="Paket Wisata"
+        onContinueEditing={() => setCancelFormConfirmOpen(false)}
+        onConfirmCancel={handleConfirmCancelForm}
+      />
 
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/60 p-4">

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Nusaloka')</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <style>
         *, *::before, *::after { box-sizing: border-box; }
         body {
@@ -159,7 +160,9 @@
 <body>
     <header>
         <div class="nav-inner">
-            <a href="{{ route('home') }}" class="brand">Nusaloka</a>
+            <a href="{{ route('home') }}" class="brand" aria-label="Nusaloka" style="display:inline-flex;align-items:center;">
+                <img src="{{ asset('images/nusaloka-logo-teal.png') }}" alt="Nusaloka" style="height:40px;width:auto;object-fit:contain;">
+            </a>
             <nav class="nav-actions">
                 @auth
                     <a href="{{ auth()->user()->isPengelola() ? route('pengelola.profil.edit') : route('wisatawan.profil.edit') }}" class="nav-link">Profil</a>

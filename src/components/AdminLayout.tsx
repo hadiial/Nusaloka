@@ -49,10 +49,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, subtitle, child
     <div className="flex flex-col h-full">
       {/* Brand */}
       <div className="h-16 px-5 border-b border-light-outline-variant flex items-center gap-2.5 shrink-0">
-        <BrandMark size="md" />
-        <div className="leading-tight">
-          <div className="text-title-md font-extrabold text-light-on-surface">Nusaloka</div>
-          <div className="text-[11px] font-medium text-light-outline">Panel Pengelola</div>
+        <BrandMark size="md" variant="teal" />
+        <div className="border-l border-light-outline-variant pl-2.5 leading-tight">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-light-outline">
+            Panel Pengelola
+          </div>
         </div>
       </div>
 

@@ -10,9 +10,8 @@ export const PublicFooter: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-2 space-y-3">
-            <div className="flex items-center gap-2.5">
-              <BrandMark size="md" />
-              <div className="text-title-lg font-extrabold text-white">Nusaloka</div>
+            <div className="flex items-center">
+              <BrandMark size="lg" variant="cream" />
             </div>
             <p className="text-body-md text-slate-300 max-w-sm">
               Portal katalog destinasi wisata dan pemesanan paket tur regional terpercaya di

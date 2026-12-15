@@ -57,6 +57,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
     : '';
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('Transfer Bank');
+  const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
   const [processing, setProcessing] = useState(false);
 
@@ -79,6 +80,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
       </div>
     );
   }
+
+  const handleBackClick = () => {
+    if (reservation.status_reservasi === 'pending') {
+      setConfirmLeaveOpen(true);
+      return;
+    }
+    navigate({ name: 'my-reservations' });
+  };
 
   const handlePayNow = async () => {
     setProcessing(true);
@@ -122,20 +131,37 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
       <PublicNavbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div>
-          <nav className="flex items-center gap-2 text-label-md text-light-outline mb-2">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex flex-wrap items-center gap-2 text-label-md text-light-outline"
+            >
+              <button
+                type="button"
+                onClick={handleBackClick}
+                className="hover:text-light-primary"
+              >
+                Riwayat Reservasi
+              </button>
+              <span>/</span>
+              <span className="text-light-on-surface font-semibold">
+                Konfirmasi & Pembayaran
+              </span>
+            </nav>
+
             <button
               type="button"
-              onClick={() => navigate({ name: 'my-reservations' })}
-              className="hover:text-light-primary"
+              onClick={handleBackClick}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low hover:border-light-primary text-label-md font-semibold text-light-on-surface transition-colors whitespace-nowrap"
             >
-              Riwayat Reservasi
+              <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+              <span>Kembali</span>
             </button>
-            <span>/</span>
-            <span className="text-light-on-surface font-semibold">Konfirmasi &amp; Pembayaran</span>
-          </nav>
+          </div>
+
           <h1 className="text-headline-lg-mobile sm:text-headline-lg font-extrabold text-light-on-surface">
-            Konfirmasi Reservasi &amp; Pembayaran
+            Konfirmasi Reservasi & Pembayaran
           </h1>
         </div>
 
@@ -223,8 +249,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
               <div className="text-body-md">
                 <strong className="block font-bold">Mode Simulasi Pembayaran</strong>
                 <span>
-                  Ini hanya simulasi, tidak ada transaksi uang sungguhan. Pilih metode di bawah dan
-                  klik Bayar Sekarang untuk mengonfirmasi reservasi.
+                  Pilih metode di bawah dan klik Bayar Sekarang untuk mengonfirmasi reservasi.
                 </span>
               </div>
             </div>
@@ -267,18 +292,6 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
               </div>
             </div>
 
-            <div>
-              <label className="block text-label-md text-light-on-surface-variant mb-1.5">
-                Nominal Pembayaran (Read-only)
-              </label>
-              <input
-                type="text"
-                readOnly
-                value={formatRupiah(reservation.total)}
-                className="w-full px-4 py-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-low text-title-md font-bold text-light-on-surface tabular-nums"
-              />
-            </div>
-
             <div className="space-y-3 pt-2">
               <button
                 type="button"
@@ -312,6 +325,58 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ reservationId }) => 
           </section>
         </div>
       </main>
+
+      {/* Leave Checkout Confirmation Modal */}
+      {confirmLeaveOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="leave-checkout-modal-title"
+          onClick={() => setConfirmLeaveOpen(false)}
+        >
+          <div
+            className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant max-w-md w-full p-6 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[22px]">warning</span>
+              </div>
+              <div className="space-y-1">
+                <h3
+                  id="leave-checkout-modal-title"
+                  className="text-title-lg font-bold text-light-on-surface"
+                >
+                  Keluar dari Halaman Pembayaran?
+                </h3>
+                <p className="text-body-md text-light-on-surface-variant leading-relaxed">
+                  Pembayaran untuk reservasi <strong>#{reservation.id}</strong> belum selesai.
+                  Reservasi akan tetap tersimpan dengan status <strong>pending</strong> di Riwayat
+                  Reservasi Anda.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => navigate({ name: 'my-reservations' })}
+                className="px-4 py-2 rounded-md border border-light-outline-variant hover:bg-light-surface-container-low text-label-lg font-semibold text-light-on-surface transition-colors"
+              >
+                Keluar Halaman
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmLeaveOpen(false)}
+                className="px-4 py-2 rounded-md bg-light-primary hover:bg-light-on-primary-container text-light-on-primary text-label-lg font-semibold transition-colors"
+              >
+                Lanjutkan Pembayaran
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Cancel Modal */}
       {confirmCancelOpen && (

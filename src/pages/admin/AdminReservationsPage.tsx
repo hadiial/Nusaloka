@@ -20,9 +20,12 @@ export const AdminReservationsPage: React.FC = () => {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string>(reservations[0]?.id ?? '');
   const [cancelTarget, setCancelTarget] = useState<Reservation | null>(null);
   const [processing, setProcessing] = useState(false);
+
+  const pageSize = 10;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -43,9 +46,13 @@ export const AdminReservationsPage: React.FC = () => {
     });
   }, [reservations, statusFilter, packageFilter, dateFrom, dateTo, search]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
   const inspected = useMemo(
-    () => reservations.find((r) => r.id === selectedId) ?? filtered[0] ?? null,
-    [reservations, selectedId, filtered],
+    () => reservations.find((r) => r.id === selectedId) ?? paginated[0] ?? filtered[0] ?? null,
+    [reservations, selectedId, paginated, filtered],
   );
 
   const badgeTone = (status: ReservationStatus) =>
@@ -86,7 +93,10 @@ export const AdminReservationsPage: React.FC = () => {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               placeholder="ID atau nama wisatawan..."
               className="w-full px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
             />
@@ -95,7 +105,10 @@ export const AdminReservationsPage: React.FC = () => {
             <label className="block text-label-sm text-light-outline mb-1">Status</label>
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as 'Semua' | ReservationStatus)}
+              onChange={(e) => {
+                setStatusFilter(e.target.value as 'Semua' | ReservationStatus);
+                setPage(1);
+              }}
               className="w-full px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
             >
               <option value="Semua">Semua Status</option>
@@ -108,7 +121,10 @@ export const AdminReservationsPage: React.FC = () => {
             <label className="block text-label-sm text-light-outline mb-1">Paket Wisata</label>
             <select
               value={packageFilter}
-              onChange={(e) => setPackageFilter(e.target.value)}
+              onChange={(e) => {
+                setPackageFilter(e.target.value);
+                setPage(1);
+              }}
               className="w-full px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
             >
               <option value="">Semua Paket</option>
@@ -125,7 +141,10 @@ export const AdminReservationsPage: React.FC = () => {
               type="date"
               value={dateFrom}
               max={dateTo || undefined}
-              onChange={(e) => setDateFrom(e.target.value)}
+              onChange={(e) => {
+                setDateFrom(e.target.value);
+                setPage(1);
+              }}
               className="w-full px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
             />
           </div>
@@ -135,7 +154,10 @@ export const AdminReservationsPage: React.FC = () => {
               type="date"
               value={dateTo}
               min={dateFrom || undefined}
-              onChange={(e) => setDateTo(e.target.value)}
+              onChange={(e) => {
+                setDateTo(e.target.value);
+                setPage(1);
+              }}
               className="w-full px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
             />
           </div>
@@ -147,6 +169,7 @@ export const AdminReservationsPage: React.FC = () => {
               setDateFrom('');
               setDateTo('');
               setSearch('');
+              setPage(1);
             }}
             className="px-4 py-2 rounded-md border border-light-outline-variant hover:bg-light-surface-container-low text-label-md font-semibold"
           >
@@ -190,14 +213,14 @@ export const AdminReservationsPage: React.FC = () => {
                       Memuat data reservasi dari server...
                     </td>
                   </tr>
-                ) : filtered.length === 0 ? (
+                ) : paginated.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-10 text-center text-light-outline">
                       Tidak ada data reservasi yang cocok.
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((res) => {
+                  paginated.map((res) => {
                     const pkg = getPackage(res.paket_wisata_id);
                     const isSelected = inspected?.id === res.id;
                     return (
@@ -267,6 +290,33 @@ export const AdminReservationsPage: React.FC = () => {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Pagination Footer */}
+          <div className="px-4 py-3 border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between gap-4 text-label-md text-light-on-surface-variant">
+            <span className="tabular-nums">
+              Halaman <strong className="text-light-on-surface">{currentPage}</strong> dari{' '}
+              <strong className="text-light-on-surface">{totalPages}</strong> ({filtered.length}{' '}
+              reservasi)
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
+              >
+                Sebelumnya
+              </button>
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-50"
+              >
+                Berikutnya
+              </button>
+            </div>
           </div>
         </div>
 

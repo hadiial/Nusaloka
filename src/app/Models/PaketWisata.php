@@ -36,8 +36,8 @@ class PaketWisata extends Model
             'harga_satuan' => 'decimal:2',
             'kuota_total' => 'integer',
             'sisa_kuota' => 'integer',
-            'tanggal_mulai' => 'date',
-            'tanggal_selesai' => 'date',
+            'tanggal_mulai' => 'date:Y-m-d',
+            'tanggal_selesai' => 'date:Y-m-d',
         ];
     }
 

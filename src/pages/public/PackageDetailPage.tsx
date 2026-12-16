@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { SafeImage } from '../../components/SafeImage';
@@ -9,6 +9,7 @@ import {
   formatRupiah,
   getInitials,
   isPackageExpired,
+  normalizeCalendarDate,
 } from '../../utils/formatters';
 
 interface PackageDetailPageProps {
@@ -33,6 +34,19 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
   const [peopleCount, setPeopleCount] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+
+  useEffect(() => {
+    if (!pkg) return;
+    const minDate = normalizeCalendarDate(pkg.tanggal_mulai);
+    const maxDate = normalizeCalendarDate(pkg.tanggal_selesai);
+    setVisitDate((prev) => {
+      const current = normalizeCalendarDate(prev);
+      if (!current || current < minDate || current > maxDate) {
+        return minDate;
+      }
+      return current;
+    });
+  }, [pkg?.id, pkg?.tanggal_mulai, pkg?.tanggal_selesai]);
 
   if (!pkg) {
     return (
@@ -77,6 +91,15 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
       openAuthModal({ name: 'package-detail', id: pkg.id });
       return;
     }
+    const minDate = normalizeCalendarDate(pkg.tanggal_mulai);
+    const maxDate = normalizeCalendarDate(pkg.tanggal_selesai);
+    const selectedDate = normalizeCalendarDate(visitDate || minDate);
+
+    if (!selectedDate || selectedDate < minDate || selectedDate > maxDate) {
+      setSubmitError(`Tanggal kunjungan harus berada di antara ${minDate} dan ${maxDate}.`);
+      return;
+    }
+
     if (exceedsQuota || isSoldOut) {
       setSubmitError(
         `Jumlah peserta melebihi sisa kuota tersedia (${pkg.sisa_kuota} kursi).`,
@@ -87,7 +110,7 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
     try {
       const res = await createReservation({
         paket_wisata_id: pkg.id,
-        tanggal_kunjungan: visitDate || pkg.tanggal_mulai,
+        tanggal_kunjungan: selectedDate,
         kuantitas: peopleCount,
       });
       if (!res.ok || !res.reservation) {
@@ -364,7 +387,11 @@ export const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId 
                   value={visitDate}
                   min={pkg.tanggal_mulai}
                   max={pkg.tanggal_selesai}
-                  onChange={(e) => setVisitDate(e.target.value)}
+                  required
+                  onChange={(e) => {
+                    setVisitDate(e.target.value);
+                    setSubmitError('');
+                  }}
                   className="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary"
                 />
                 <p className="text-[11px] text-light-outline mt-1">

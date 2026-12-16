@@ -7,6 +7,7 @@ import {
   resolveMediaUrl,
   setAuthToken,
 } from '../utils/api';
+import { normalizeCalendarDate } from '../utils/formatters';
 import {
   AppRoute,
   Category,
@@ -512,8 +513,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     harga_satuan: Number(raw.harga_satuan ?? 0),
     kuota_total: Number(raw.kuota_total ?? 0),
     sisa_kuota: Number(raw.sisa_kuota ?? 0),
-    tanggal_mulai: String(raw.tanggal_mulai ?? '').slice(0, 10),
-    tanggal_selesai: String(raw.tanggal_selesai ?? '').slice(0, 10),
+    tanggal_mulai: normalizeCalendarDate(raw.tanggal_mulai),
+    tanggal_selesai: normalizeCalendarDate(raw.tanggal_selesai),
     destinasi: (raw.destinasi ?? [])
       .map((d, idx) => ({
         tempat_wisata_id: String(d.id),
@@ -529,7 +530,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     wisatawan_id: String(raw.wisatawan_id),
     paket_wisata_id: String(raw.paket_wisata_id),
     kuantitas: Number(raw.kuantitas ?? 0),
-    tanggal_kunjungan: String(raw.tanggal_kunjungan ?? '').slice(0, 10),
+    tanggal_kunjungan: normalizeCalendarDate(raw.tanggal_kunjungan),
     harga_satuan: Number(raw.harga_satuan ?? 0),
     total: Number(raw.total ?? 0),
     status_reservasi: raw.status_reservasi,

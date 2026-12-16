@@ -43,8 +43,8 @@ export const AdminDestinationsPage: React.FC = () => {
 
   // Form state (hanya kolom yang ada di tabel tempat_wisata, foto_tempat_wisata, tempat_wisata_fasilitas)
   const [nama, setNama] = useState('');
-  const [kotaId, setKotaId] = useState(cities[0]?.id ?? '');
-  const [kategoriId, setKategoriId] = useState(categories[0]?.id ?? '');
+  const [kotaId, setKotaId] = useState('');
+  const [kategoriId, setKategoriId] = useState('');
   const [htm, setHtm] = useState('0');
   const [rating, setRating] = useState('');
   const [alamat, setAlamat] = useState('');
@@ -70,8 +70,8 @@ export const AdminDestinationsPage: React.FC = () => {
     setEditing(null);
     setIsCreating(true);
     setNama('');
-    setKotaId(cities[0]?.id ?? '');
-    setKategoriId(categories[0]?.id ?? '');
+    setKotaId('');
+    setKategoriId('');
     setHtm('0');
     setRating('');
     setAlamat('');

@@ -38,11 +38,11 @@ export const AdminPackagesPage: React.FC = () => {
 
   // Form state (hanya kolom yang ada di paket_wisata & paket_wisata_destinasi)
   const [namaPaket, setNamaPaket] = useState('');
-  const [tourGuideId, setTourGuideId] = useState(guides[0]?.id ?? '');
+  const [tourGuideId, setTourGuideId] = useState('');
   const [tanggalMulai, setTanggalMulai] = useState('');
   const [tanggalSelesai, setTanggalSelesai] = useState('');
-  const [hargaSatuan, setHargaSatuan] = useState('500000');
-  const [kuotaTotal, setKuotaTotal] = useState('15');
+  const [hargaSatuan, setHargaSatuan] = useState('');
+  const [kuotaTotal, setKuotaTotal] = useState('');
   const [deskripsi, setDeskripsi] = useState('');
   const [destinasiList, setDestinasiList] = useState<PackageItineraryStop[]>([]);
   const [newStopDestId, setNewStopDestId] = useState('');
@@ -63,11 +63,11 @@ export const AdminPackagesPage: React.FC = () => {
     setEditing(null);
     setIsFormOpen(true);
     setNamaPaket('');
-    setTourGuideId(guides[0]?.id ?? '');
-    setTanggalMulai('2026-12-20');
-    setTanggalSelesai('2026-12-22');
-    setHargaSatuan('500000');
-    setKuotaTotal('15');
+    setTourGuideId('');
+    setTanggalMulai('');
+    setTanggalSelesai('');
+    setHargaSatuan('');
+    setKuotaTotal('');
     setDeskripsi('');
     setDestinasiList([]);
     setNewStopDestId('');

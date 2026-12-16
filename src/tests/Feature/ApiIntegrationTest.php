@@ -437,4 +437,52 @@ class ApiIntegrationTest extends TestCase
 
         $this->assertSame(8, $endingTodayPaket->refresh()->sisa_kuota);
     }
+
+    public function test_package_dates_serialize_as_calendar_dates_without_timezone_shift_and_allow_start_middle_end_bookings(): void
+    {
+        $pengelola = $this->createUser('pengelola');
+        $wisatawan = $this->createUser('wisatawan');
+        $tokenWisatawan = $this->loginAndGetToken($wisatawan);
+
+        $paket = $this->createPaketWisata($pengelola, [
+            'nama_paket' => 'Wisata Bromo 3H2M',
+            'tanggal_mulai' => '2026-12-17',
+            'tanggal_selesai' => '2026-12-19',
+            'kuota_total' => 10,
+            'sisa_kuota' => 10,
+        ]);
+
+        // JSON API wajib mengembalikan YYYY-MM-DD murni tanpa pergeseran UTC (-1 hari)
+        $this->getJson("/api/paket-wisata/{$paket->id}")
+            ->assertOk()
+            ->assertJsonPath('data.tanggal_mulai', '2026-12-17')
+            ->assertJsonPath('data.tanggal_selesai', '2026-12-19');
+
+        // Tanggal awal (2026-12-17), tanggal tengah (2026-12-18), dan tanggal akhir (2026-12-19) harus valid
+        foreach (['2026-12-17', '2026-12-18', '2026-12-19'] as $validDate) {
+            $this->withToken($tokenWisatawan)
+                ->postJson('/api/reservasi', [
+                    'paket_wisata_id' => $paket->id,
+                    'kuantitas' => 1,
+                    'tanggal_kunjungan' => $validDate,
+                ])
+                ->assertCreated()
+                ->assertJsonPath('data.tanggal_kunjungan', $validDate);
+        }
+
+        // Tanggal sebelum tanggal_mulai (2026-12-16) dan sesudah tanggal_selesai (2026-12-20) ditolak dengan pesan akurat
+        foreach (['2026-12-16', '2026-12-20'] as $outOfRangeDate) {
+            $this->withToken($tokenWisatawan)
+                ->postJson('/api/reservasi', [
+                    'paket_wisata_id' => $paket->id,
+                    'kuantitas' => 1,
+                    'tanggal_kunjungan' => $outOfRangeDate,
+                ])
+                ->assertUnprocessable()
+                ->assertJsonPath(
+                    'errors.tanggal_kunjungan.0',
+                    'Tanggal kunjungan harus berada di antara 2026-12-17 dan 2026-12-19.'
+                );
+        }
+    }
 }

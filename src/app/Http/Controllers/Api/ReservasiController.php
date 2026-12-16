@@ -91,7 +91,9 @@ class ReservasiController extends Controller
 
         $wisatawanId = (int) $request->user()->id;
         $kuantitas = (int) $validated['kuantitas'];
-        $tanggalKunjungan = Carbon::parse($validated['tanggal_kunjungan'])->toDateString();
+        $tanggalKunjungan = Carbon::parse($validated['tanggal_kunjungan'])
+            ->timezone(config('app.timezone'))
+            ->toDateString();
         $paketId = (int) $validated['paket_wisata_id'];
 
         $reservasi = DB::transaction(function () use ($paketId, $kuantitas, $tanggalKunjungan, $wisatawanId): Reservasi {

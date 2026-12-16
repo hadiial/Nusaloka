@@ -30,7 +30,7 @@ class Reservasi extends Model
     {
         return [
             'kuantitas' => 'integer',
-            'tanggal_kunjungan' => 'date',
+            'tanggal_kunjungan' => 'date:Y-m-d',
             'harga_satuan' => 'decimal:2',
             'total' => 'decimal:2',
         ];

@@ -2,6 +2,9 @@ import React from 'react';
 import { useApp } from '../context/AppContext';
 import { BrandMark } from './BrandMark';
 
+const APP_VERSION =
+  (import.meta.env.VITE_APP_VERSION as string | undefined)?.trim() || 'v1.0.0';
+
 export const PublicFooter: React.FC = () => {
   const { navigate } = useApp();
 
@@ -80,7 +83,7 @@ export const PublicFooter: React.FC = () => {
         </div>
 
         <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-label-md text-slate-400">
-          <p>© 2026 Nusaloka. Hak cipta dilindungi undang-undang.</p>
+          <p>© 2026 Nusaloka ({APP_VERSION})</p>
           <div className="flex items-center gap-4">
             <span>Bahasa Indonesia · IDR (Rp)</span>
           </div>

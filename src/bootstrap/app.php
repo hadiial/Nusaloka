@@ -16,7 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias([
+	$middleware->trustProxies(at: '*');
+
+	$middleware->alias([
             'role' => EnsureUserHasRole::class,
             'api.auth' => RequireApiAuth::class,
         ]);

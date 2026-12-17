@@ -1,0 +1,6 @@
+{
+  "name": "Nusaloka — Wisata Nusantara",
+  "description": "Platform katalog destinasi wisata Indonesia, paket tur terkurasi, reservasi online, dan dashboard pengelola wisata terpadu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

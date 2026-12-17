@@ -1,0 +1,754 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nusaloka — Kelola Paket Wisata</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d4cd30a9b58b5eff===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-teal': '#0F766E',
+        'brand-amber': '#F59E0B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'light-primary': '#0F766E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CCFBF1',
+        'light-on-primary-container': '#115E59',
+        'light-secondary': '#F59E0B',
+        'light-on-secondary': '#2A1700',
+        'light-secondary-container': '#FEF3C7',
+        'light-on-secondary-container': '#78350F',
+        'light-tertiary': '#0284C7',
+        'light-on-tertiary': '#131313',
+        'light-tertiary-container': '#E0F2FE',
+        'light-on-tertiary-container': '#075985',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0F172A',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#5EEAD4',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex bg-light-surface">
+
+    <!-- Left Admin Sidebar -->
+    <aside id="admin-sidebar" class="hidden lg:flex lg:w-64 shrink-0 min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant flex-col justify-between">
+      <div class="flex flex-col gap-6 p-4">
+        <!-- Brand Mark -->
+        <a href="../beranda-katalog/BerandaKatalog.html" class="flex items-center gap-2.5 px-2 py-1">
+          <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">travel_explore</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-primary leading-none">Nusaloka</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant leading-none mt-1">Panel Pengelola</span>
+          </div>
+        </a>
+
+        <!-- Navigation Menu -->
+        <nav aria-label="Menu Admin Pengelola" class="flex flex-col gap-1">
+          <a href="../admin-dashboard/AdminDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="../admin-destinasi/KelolaDestinasi.html" class="flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">landscape</span>
+            <span>Destinasi Wisata</span>
+          </a>
+
+          <a href="#paket" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">luggage</span>
+            <span>Paket Wisata</span>
+          </a>
+
+          <a href="#reservasi" onclick="showToast('Membuka modul Reservasi &amp; Pembayaran')" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+              <span>Reservasi &amp; Pembayaran</span>
+            </span>
+          </a>
+
+          <!-- Data Master Group -->
+          <div class="pt-3 mt-2 border-t border-light-outline-variant flex flex-col gap-1">
+            <button type="button" onclick="toggleSubmenu()" aria-expanded="true" class="flex items-center justify-between gap-2 px-3 py-2 rounded-DEFAULT text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low">
+              <span class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">database</span>
+                <span>Data Master</span>
+              </span>
+              <span id="master-chevron" class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">expand_less</span>
+            </button>
+
+            <div id="master-submenu" class="flex flex-col gap-0.5 pl-9">
+              <a href="#kota" onclick="showToast('Membuka Data Master: Kota')" class="px-3 py-1.5 rounded-DEFAULT font-body text-body-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface">Kota</a>
+              <a href="#kategori" onclick="showToast('Membuka Data Master: Kategori')" class="px-3 py-1.5 rounded-DEFAULT font-body text-body-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface">Kategori</a>
+              <a href="#fasilitas" onclick="showToast('Membuka Data Master: Fasilitas')" class="px-3 py-1.5 rounded-DEFAULT font-body text-body-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface">Fasilitas</a>
+              <a href="#tour-guide" onclick="showToast('Membuka Data Master: Tour Guide')" class="px-3 py-1.5 rounded-DEFAULT font-body text-body-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface">Tour Guide</a>
+            </div>
+          </div>
+
+          <a href="#laporan" onclick="showToast('Membuka modul Laporan')" class="mt-1 flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+            <span>Laporan</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Logout -->
+      <div class="p-4 border-t border-light-outline-variant">
+        <a href="../auth-login/Login.html" class="flex items-center gap-3 px-3 py-2.5 rounded-DEFAULT text-on-error-container hover:bg-error-container font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Admin Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Bar with Admin Profile -->
+      <header class="sticky top-0 z-30 h-16 bg-light-surface-container-lowest border-b border-light-outline-variant px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Buka menu sidebar admin" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-light-surface-container-low text-light-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col">
+            <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface leading-tight">Kelola Paket Wisata</h1>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant hidden sm:inline">Atur paket tur, jadwal keberangkatan, pemandu, dan urutan destinasi</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="showToast('3 reservasi baru menunggu verifikasi pembayaran')" aria-label="Notifikasi" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm tabular-nums">3</span>
+          </button>
+
+          <div class="flex items-center gap-2.5 pl-3 border-l border-light-outline-variant">
+            <div class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0">AR</div>
+            <div class="hidden sm:flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface leading-tight">Arif Rahmawan</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant leading-tight">Pengelola (Admin)</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Mobile Sidebar Drawer -->
+      <div id="mobile-admin-drawer" class="hidden lg:hidden bg-light-surface-container-lowest border-b border-light-outline-variant px-4 py-4">
+        <nav class="flex flex-col gap-2">
+          <a href="../admin-dashboard/AdminDashboard.html" class="px-3 py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-md">Dashboard</a>
+          <a href="../admin-destinasi/KelolaDestinasi.html" class="px-3 py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-md">Destinasi Wisata</a>
+          <a href="#paket" class="px-3 py-2 rounded-DEFAULT bg-light-primary-container text-light-on-primary-container font-label text-label-md">Paket Wisata</a>
+          <a href="#reservasi" class="px-3 py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-md">Reservasi &amp; Pembayaran</a>
+          <a href="#master" class="px-3 py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-md">Data Master (Kota, Kategori, Fasilitas, Tour Guide)</a>
+          <a href="#laporan" class="px-3 py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-md">Laporan</a>
+          <a href="../auth-login/Login.html" class="px-3 py-2 rounded-DEFAULT text-on-error-container bg-error-container font-label text-label-md">Logout</a>
+        </nav>
+      </div>
+
+      <!-- Main Content -->
+      <main id="paket" class="flex-1 p-4 sm:p-6 flex flex-col gap-6">
+
+        <!-- Section 1: Package Data Table -->
+        <section class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant shadow-sm overflow-hidden flex flex-col">
+          <div class="px-5 py-4 border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-col">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Daftar Paket Wisata</h2>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Total 14 paket wisata aktif dan terjadwal</span>
+            </div>
+            <button type="button" onclick="resetFormForCreate()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary hover:opacity-95 font-label text-label-lg shadow-sm shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span>Tambah Paket</span>
+            </button>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                  <th class="px-3 py-3 font-label text-label-md text-light-on-surface-variant">Nama Paket</th>
+                  <th class="px-3 py-3 font-label text-label-md text-light-on-surface-variant">Tour Guide</th>
+                  <th class="px-3 py-3 font-label text-label-md text-light-on-surface-variant">Tanggal Mulai – Selesai</th>
+                  <th class="px-3 py-3 font-label text-label-md text-light-on-surface-variant">Harga Satuan</th>
+                  <th class="px-3 py-3 font-label text-label-md text-light-on-surface-variant">Kuota Total</th>
+                  <th class="px-3 py-3 font-label text-label-md text-light-on-surface-variant">Sisa Kuota</th>
+                  <th class="px-3 py-3 font-label text-label-md text-light-on-surface-variant text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr>
+                  <td class="px-3 py-3.5">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface whitespace-nowrap">Pulau Padar &amp; Komodo 3H2M</span>
+                  </td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface whitespace-nowrap">Raka Pratama</td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap">12 Jul – 14 Jul 2026</td>
+                  <td class="px-3 py-3.5 font-label text-label-md text-light-primary tabular-nums whitespace-nowrap">Rp 3.450.000</td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface tabular-nums whitespace-nowrap">12 orang</td>
+                  <td class="px-3 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">4 tersisa</span>
+                  </td>
+                  <td class="px-3 py-3.5 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" onclick="editPackage('Pulau Padar &amp; Komodo 3H2M', 'Raka Pratama', '3450000', '12', '4', '2026-07-12', '2026-07-14')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-DEFAULT border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">
+                        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">edit</span>
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" onclick="openDeleteModal('Pulau Padar &amp; Komodo 3H2M')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-DEFAULT bg-error-container text-on-error-container hover:opacity-90 font-label text-label-md">
+                        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+                        <span>Hapus</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td class="px-3 py-3.5">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface whitespace-nowrap">Sunrise Bromo &amp; Malang 2H1M</span>
+                  </td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface whitespace-nowrap">Budi Santoso</td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap">18 Jul – 19 Jul 2026</td>
+                  <td class="px-3 py-3.5 font-label text-label-md text-light-primary tabular-nums whitespace-nowrap">Rp 1.250.000</td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface tabular-nums whitespace-nowrap">15 orang</td>
+                  <td class="px-3 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">9 tersisa</span>
+                  </td>
+                  <td class="px-3 py-3.5 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" onclick="editPackage('Sunrise Bromo &amp; Malang 2H1M', 'Budi Santoso', '1250000', '15', '9', '2026-07-18', '2026-07-19')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-DEFAULT border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">
+                        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">edit</span>
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" onclick="openDeleteModal('Sunrise Bromo &amp; Malang 2H1M')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-DEFAULT bg-error-container text-on-error-container hover:opacity-90 font-label text-label-md">
+                        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+                        <span>Hapus</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td class="px-3 py-3.5">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface whitespace-nowrap">Terumbu Karang Wakatobi 4H3M</span>
+                  </td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface whitespace-nowrap">Sari Wulandari</td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap">24 Jul – 27 Jul 2026</td>
+                  <td class="px-3 py-3.5 font-label text-label-md text-light-primary tabular-nums whitespace-nowrap">Rp 4.100.000</td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface tabular-nums whitespace-nowrap">10 orang</td>
+                  <td class="px-3 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">2 tersisa</span>
+                  </td>
+                  <td class="px-3 py-3.5 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" onclick="editPackage('Terumbu Karang Wakatobi 4H3M', 'Sari Wulandari', '4100000', '10', '2', '2026-07-24', '2026-07-27')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-DEFAULT border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">
+                        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">edit</span>
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" onclick="openDeleteModal('Terumbu Karang Wakatobi 4H3M')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-DEFAULT bg-error-container text-on-error-container hover:opacity-90 font-label text-label-md">
+                        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+                        <span>Hapus</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td class="px-3 py-3.5">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface whitespace-nowrap">Retret Alam Ubud 3H2M</span>
+                  </td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface whitespace-nowrap">Made Wijaya</td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap">01 Agu – 03 Agu 2026</td>
+                  <td class="px-3 py-3.5 font-label text-label-md text-light-primary tabular-nums whitespace-nowrap">Rp 2.350.000</td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface tabular-nums whitespace-nowrap">12 orang</td>
+                  <td class="px-3 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm tabular-nums">0 (Penuh)</span>
+                  </td>
+                  <td class="px-3 py-3.5 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" onclick="editPackage('Retret Alam Ubud 3H2M', 'Made Wijaya', '2350000', '12', '0', '2026-08-01', '2026-08-03')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-DEFAULT border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">
+                        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">edit</span>
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" onclick="openDeleteModal('Retret Alam Ubud 3H2M')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-DEFAULT bg-error-container text-on-error-container hover:opacity-90 font-label text-label-md">
+                        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+                        <span>Hapus</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td class="px-3 py-3.5">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface whitespace-nowrap">Eksplorasi Raja Ampat 5H4M</span>
+                  </td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface whitespace-nowrap">Yohanis Kambu</td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap">10 Agu – 14 Agu 2026</td>
+                  <td class="px-3 py-3.5 font-label text-label-md text-light-primary tabular-nums whitespace-nowrap">Rp 6.800.000</td>
+                  <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface tabular-nums whitespace-nowrap">12 orang</td>
+                  <td class="px-3 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">3 tersisa</span>
+                  </td>
+                  <td class="px-3 py-3.5 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" onclick="editPackage('Eksplorasi Raja Ampat 5H4M', 'Yohanis Kambu', '6800000', '12', '3', '2026-08-10', '2026-08-14')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-DEFAULT border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">
+                        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">edit</span>
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" onclick="openDeleteModal('Eksplorasi Raja Ampat 5H4M')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-DEFAULT bg-error-container text-on-error-container hover:opacity-90 font-label text-label-md">
+                        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+                        <span>Hapus</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 2: Create / Edit Package Form -->
+        <section id="form-section" class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-col">
+              <h2 id="form-title" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Edit Paket: Pulau Padar &amp; Komodo 3H2M</h2>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Atur detail paket wisata, kuota peserta, jadwal, dan urutan destinasi</span>
+            </div>
+            <span id="form-mode-badge" class="inline-flex items-center px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Mode Edit</span>
+          </div>
+
+          <form onsubmit="handleSavePackage(event)" class="p-5 sm:p-6 flex flex-col gap-6">
+
+            <!-- Package Details Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="flex flex-col gap-1.5 md:col-span-2">
+                <label for="pkg-nama" class="font-label text-label-md text-light-on-surface">Nama Paket Wisata <span class="text-on-error-container">*</span></label>
+                <input id="pkg-nama" type="text" required value="Pulau Padar &amp; Komodo 3H2M" placeholder="Contoh: Pulau Padar &amp; Komodo 3H2M" class="w-full px-3.5 py-2.5 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="pkg-guide" class="font-label text-label-md text-light-on-surface">Tour Guide <span class="text-on-error-container">*</span></label>
+                <select id="pkg-guide" required class="w-full px-3.5 py-2.5 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+                  <option value="Raka Pratama" selected>Raka Pratama</option>
+                  <option value="Budi Santoso">Budi Santoso</option>
+                  <option value="Sari Wulandari">Sari Wulandari</option>
+                  <option value="Made Wijaya">Made Wijaya</option>
+                  <option value="Yohanis Kambu">Yohanis Kambu</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="pkg-harga" class="font-label text-label-md text-light-on-surface">Harga Satuan per Orang <span class="text-on-error-container">*</span></label>
+                <div class="relative">
+                  <span class="font-label text-label-md text-light-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">Rp</span>
+                  <input id="pkg-harga" type="number" min="0" step="10000" required value="3450000" class="w-full pl-11 pr-3.5 py-2.5 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md tabular-nums focus:border-light-primary focus:ring-light-primary">
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="pkg-kuota" class="font-label text-label-md text-light-on-surface">Kuota Total (Orang) <span class="text-on-error-container">*</span></label>
+                <input id="pkg-kuota" type="number" min="1" required value="12" class="w-full px-3.5 py-2.5 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md tabular-nums focus:border-light-primary focus:ring-light-primary">
+              </div>
+
+              <div id="sisa-kuota-wrapper" class="flex flex-col gap-1.5">
+                <label for="pkg-sisa" class="font-label text-label-md text-light-on-surface">Sisa Kuota (Read-only)</label>
+                <input id="pkg-sisa" type="text" readonly value="4 orang tersisa" aria-describedby="sisa-kuota-help" class="w-full px-3.5 py-2.5 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant font-body text-body-md tabular-nums cursor-not-allowed">
+                <span id="sisa-kuota-help" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Dihitung otomatis dari reservasi terkonfirmasi</span>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="pkg-mulai" class="font-label text-label-md text-light-on-surface">Tanggal Mulai <span class="text-on-error-container">*</span></label>
+                <input id="pkg-mulai" type="date" required value="2026-07-12" class="w-full px-3.5 py-2.5 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md tabular-nums focus:border-light-primary focus:ring-light-primary">
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="pkg-selesai" class="font-label text-label-md text-light-on-surface">Tanggal Selesai <span class="text-on-error-container">*</span></label>
+                <input id="pkg-selesai" type="date" required value="2026-07-14" class="w-full px-3.5 py-2.5 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md tabular-nums focus:border-light-primary focus:ring-light-primary">
+              </div>
+
+              <div class="flex flex-col gap-1.5 md:col-span-2 lg:col-span-3">
+                <label for="pkg-deskripsi" class="font-label text-label-md text-light-on-surface">Deskripsi Paket <span class="text-on-error-container">*</span></label>
+                <textarea id="pkg-deskripsi" rows="3" required placeholder="Jelaskan fasilitas paket, akomodasi kapal, serta pengalaman utama yang didapatkan wisatawan..." class="w-full px-3.5 py-2.5 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">Pelayaran 3 hari 2 malam menggunakan kapal phinisi di kawasan Taman Nasional Komodo, sudah termasuk makan 6x, perlengkapan snorkeling, dokumentasi drone, dan pemandu bersertifikat.</textarea>
+              </div>
+            </div>
+
+            <!-- Sortable Drag-and-Drop Destination Picker -->
+            <div class="flex flex-col gap-3 pt-4 border-t border-light-outline-variant">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Urutan Destinasi dalam Paket</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Seret kartu atau gunakan tombol panah untuk mengatur urutan kunjungan (1, 2, 3...)</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <select id="add-dest-select" aria-label="Pilih destinasi untuk ditambahkan" class="px-3 py-2 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+                    <option value="Taman Laut Wakatobi|Wakatobi|../../images/dest_wakatobi.jpg">Taman Laut Wakatobi (Wakatobi)</option>
+                    <option value="Gunung Bromo Tengger|Malang|../../images/dest_bromo_jatim.jpg">Gunung Bromo Tengger (Malang)</option>
+                    <option value="Candi Borobudur|Magelang|../../images/dest_borobudur.jpg">Candi Borobudur (Magelang)</option>
+                  </select>
+                  <button type="button" onclick="addDestinationToItinerary()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-DEFAULT bg-light-primary-container text-light-on-primary-container hover:opacity-90 font-label text-label-md shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                    <span>Tambah</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Sortable List -->
+              <ul id="sortable-destinations" class="flex flex-col gap-2.5" aria-label="Daftar urutan destinasi">
+                <li draggable="true" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-md border border-light-outline-variant bg-light-surface-container-low cursor-grab active:cursor-grabbing">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant shrink-0" aria-hidden="true">drag_indicator</span>
+                    <span class="order-badge inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums shrink-0">Urutan 1</span>
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5I-1367TDqp1TWR0v4PhLyLWA7TeGpP6iW6Zj0_-ZdTnvB2TagsLylHiUIJUSfHQnxlwwDetDuxmAxg775XUhH02PeghAc2pn4q1_SvRG4Lm1aVG4n58q0kWNNjc8cggS8pUpR6F-cMADV8rkAfcKyrTwlkcyyCrM3PjjUbsfPYzX_nCz2vuFWRn9MOcyxxtviJrSCyJELs5tUDL2sYAPxG7oko6j_-qacmpQ1X5ux3Lvd5MrJvr6NQ" alt="Pulau Padar" class="w-14 h-10 object-cover rounded-DEFAULT border border-light-outline-variant shrink-0" data-stitch-original-src="6c66cd764375ad6f===../../images/dest_labuan_bajo.jpg">
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-label text-label-md text-light-on-surface">Puncak Pulau Padar</span>
+                      <span class="font-label text-label-sm text-light-on-surface-variant">Labuan Bajo</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-end gap-1 shrink-0">
+                    <button type="button" onclick="moveItem(this, -1)" aria-label="Geser ke atas" class="p-1.5 rounded-DEFAULT hover:bg-light-surface-container text-light-on-surface-variant">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
+                    </button>
+                    <button type="button" onclick="moveItem(this, 1)" aria-label="Geser ke bawah" class="p-1.5 rounded-DEFAULT hover:bg-light-surface-container text-light-on-surface-variant">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_downward</span>
+                    </button>
+                    <button type="button" onclick="removeItem(this)" aria-label="Hapus dari urutan" class="p-1.5 rounded-DEFAULT hover:bg-error-container text-on-error-container">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+                    </button>
+                  </div>
+                </li>
+
+                <li draggable="true" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-md border border-light-outline-variant bg-light-surface-container-low cursor-grab active:cursor-grabbing">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant shrink-0" aria-hidden="true">drag_indicator</span>
+                    <span class="order-badge inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums shrink-0">Urutan 2</span>
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBhnPra-nhYlFbpADjAqEMfIGUxwIFgY3glBzdH-PJV4xdiAFPiEoK0efXBdERmRRJ_LkUm1EHg2ydaNtondMJaklv1qmAyf0NhuGtyHIDusCbX2ECzFz7VcuavNqA-psxcohCn8FhpzOq9g9jihoeDR7c7iOvjzT_0m9mtJ4PiVxH-WDaXzEl5Ho1RLnm9MUdiCscPF4uFVWbDpvbDPJExW-NFabjUznLbQnuxTM4T1cQzltaPWY2hRw" alt="Pink Beach" class="w-14 h-10 object-cover rounded-DEFAULT border border-light-outline-variant shrink-0" data-stitch-original-src="e86b4f9b0a8ae56f===../../images/komodo_pink_beach.jpg">
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-label text-label-md text-light-on-surface">Pink Beach Komodo</span>
+                      <span class="font-label text-label-sm text-light-on-surface-variant">Labuan Bajo</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-end gap-1 shrink-0">
+                    <button type="button" onclick="moveItem(this, -1)" aria-label="Geser ke atas" class="p-1.5 rounded-DEFAULT hover:bg-light-surface-container text-light-on-surface-variant">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
+                    </button>
+                    <button type="button" onclick="moveItem(this, 1)" aria-label="Geser ke bawah" class="p-1.5 rounded-DEFAULT hover:bg-light-surface-container text-light-on-surface-variant">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_downward</span>
+                    </button>
+                    <button type="button" onclick="removeItem(this)" aria-label="Hapus dari urutan" class="p-1.5 rounded-DEFAULT hover:bg-error-container text-on-error-container">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+                    </button>
+                  </div>
+                </li>
+
+                <li draggable="true" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-md border border-light-outline-variant bg-light-surface-container-low cursor-grab active:cursor-grabbing">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant shrink-0" aria-hidden="true">drag_indicator</span>
+                    <span class="order-badge inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums shrink-0">Urutan 3</span>
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDiOgJzyxjhKKwQzOuwT4U3ft-EXa8WHL2xmFbqHDJqnBwwkx3fnFToFR-1zcbWhibwGesRlVlgEDuncmOYq5gTjml1Gfxe9hzavb9BppfxNV9VQoIFcF3WU0SKBb_rg6_dLsgLPnya_CFgZmWhY7Xxin5w83zi5eCRe49jLscIMldxCbkL1qWThzwyTzucF4kmSsmH-CyignEpUER8D5kTM9cIm2ZIf6M_8aspjfuLyt7bAeCATeFocg" alt="Pulau Komodo &amp; Teluk Phinisi" class="w-14 h-10 object-cover rounded-DEFAULT border border-light-outline-variant shrink-0" data-stitch-original-src="18e2a435cfb78e7a===../../images/komodo_pinisi_bay.jpg">
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-label text-label-md text-light-on-surface">Pulau Komodo &amp; Manta Point</span>
+                      <span class="font-label text-label-sm text-light-on-surface-variant">Labuan Bajo</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-end gap-1 shrink-0">
+                    <button type="button" onclick="moveItem(this, -1)" aria-label="Geser ke atas" class="p-1.5 rounded-DEFAULT hover:bg-light-surface-container text-light-on-surface-variant">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
+                    </button>
+                    <button type="button" onclick="moveItem(this, 1)" aria-label="Geser ke bawah" class="p-1.5 rounded-DEFAULT hover:bg-light-surface-container text-light-on-surface-variant">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_downward</span>
+                    </button>
+                    <button type="button" onclick="removeItem(this)" aria-label="Hapus dari urutan" class="p-1.5 rounded-DEFAULT hover:bg-error-container text-on-error-container">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+                    </button>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Form Footer Actions -->
+            <div class="pt-4 border-t border-light-outline-variant flex flex-wrap items-center justify-end gap-3">
+              <button type="button" onclick="resetFormForCreate()" class="px-4 py-2.5 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg">
+                Reset Formulir
+              </button>
+              <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary hover:opacity-95 font-label text-label-lg shadow-sm">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+                <span>Simpan Paket</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-light-scrim/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="w-full max-w-md bg-light-surface-container-lowest rounded-md border border-light-outline-variant shadow-lg overflow-hidden flex flex-col">
+        <div class="p-5 flex items-start gap-4">
+          <div class="w-10 h-10 rounded-full bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">warning</span>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <h3 id="delete-modal-title" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Hapus Paket Wisata?</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Anda yakin ingin menghapus <strong id="delete-target-name" class="font-label text-light-on-surface">Pulau Padar &amp; Komodo 3H2M</strong>? Paket tidak akan tersedia lagi untuk reservasi baru.
+            </p>
+          </div>
+        </div>
+        <div class="px-5 py-3.5 bg-light-surface-container-low border-t border-light-outline-variant flex items-center justify-end gap-3">
+          <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-md">
+            Batal
+          </button>
+          <button type="button" onclick="confirmDeletePackage()" class="px-4 py-2 rounded-DEFAULT bg-error text-on-error hover:opacity-95 font-label text-label-md">
+            Ya, Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-light-inverse-surface text-light-inverse-on-surface px-4 py-3 rounded-md shadow-lg border border-light-outline/30 flex items-center gap-3" role="status" aria-live="polite">
+      <span class="material-symbols-outlined text-light-inverse-primary shrink-0" aria-hidden="true">check_circle</span>
+      <span id="toast-message" class="font-body text-body-md">Pesan notifikasi</span>
+    </div>
+
+  </div>
+
+  <script>
+    function toggleMobileSidebar() {
+      var drawer = document.getElementById('mobile-admin-drawer');
+      if (drawer) drawer.classList.toggle('hidden');
+    }
+
+    function toggleSubmenu() {
+      var submenu = document.getElementById('master-submenu');
+      var chevron = document.getElementById('master-chevron');
+      if (!submenu || !chevron) return;
+      submenu.classList.toggle('hidden');
+      chevron.textContent = submenu.classList.contains('hidden') ? 'expand_more' : 'expand_less';
+    }
+
+    function updateOrderBadges() {
+      var items = document.querySelectorAll('#sortable-destinations li');
+      items.forEach(function (li, idx) {
+        var badge = li.querySelector('.order-badge');
+        if (badge) badge.textContent = 'Urutan ' + (idx + 1);
+      });
+    }
+
+    function moveItem(btn, direction) {
+      var li = btn.closest('li');
+      var list = document.getElementById('sortable-destinations');
+      if (!li || !list) return;
+      if (direction === -1 && li.previousElementSibling) {
+        list.insertBefore(li, li.previousElementSibling);
+      } else if (direction === 1 && li.nextElementSibling) {
+        list.insertBefore(li.nextElementSibling, li);
+      }
+      updateOrderBadges();
+    }
+
+    function removeItem(btn) {
+      var li = btn.closest('li');
+      if (li) li.remove();
+      updateOrderBadges();
+    }
+
+    function addDestinationToItinerary() {
+      var select = document.getElementById('add-dest-select');
+      var parts = select.value.split('|');
+      var list = document.getElementById('sortable-destinations');
+      var count = list.children.length + 1;
+      var li = document.createElement('li');
+      li.setAttribute('draggable', 'true');
+      li.className = 'flex items-center justify-between gap-3 p-3 rounded-md border border-light-outline-variant bg-light-surface-container-low cursor-grab active:cursor-grabbing';
+      li.innerHTML =
+        '<div class="flex items-center gap-3 min-w-0">' +
+          '<span class="material-symbols-outlined text-title-lg text-light-on-surface-variant shrink-0" aria-hidden="true">drag_indicator</span>' +
+          '<span class="order-badge inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums shrink-0">Urutan ' + count + '</span>' +
+          '<img src="' + parts[2] + '" alt="' + parts[0] + '" class="w-14 h-10 object-cover rounded-DEFAULT border border-light-outline-variant shrink-0">' +
+          '<div class="flex flex-col min-w-0">' +
+            '<span class="font-label text-label-lg text-light-on-surface truncate">' + parts[0] + '</span>' +
+            '<span class="font-label text-label-sm text-light-on-surface-variant truncate">' + parts[1] + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="flex items-center gap-1 shrink-0">' +
+          '<button type="button" onclick="moveItem(this, -1)" aria-label="Geser ke atas" class="p-1.5 rounded-DEFAULT hover:bg-light-surface-container text-light-on-surface-variant"><span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span></button>' +
+          '<button type="button" onclick="moveItem(this, 1)" aria-label="Geser ke bawah" class="p-1.5 rounded-DEFAULT hover:bg-light-surface-container text-light-on-surface-variant"><span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_downward</span></button>' +
+          '<button type="button" onclick="removeItem(this)" aria-label="Hapus dari urutan" class="p-1.5 rounded-DEFAULT hover:bg-error-container text-on-error-container"><span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span></button>' +
+        '</div>';
+      list.appendChild(li);
+      updateOrderBadges();
+    }
+
+    function editPackage(nama, guide, harga, kuota, sisa, mulai, selesai) {
+      document.getElementById('form-title').textContent = 'Edit Paket: ' + nama;
+      document.getElementById('form-mode-badge').textContent = 'Mode Edit';
+      document.getElementById('pkg-nama').value = nama;
+      document.getElementById('pkg-guide').value = guide;
+      document.getElementById('pkg-harga').value = harga;
+      document.getElementById('pkg-kuota').value = kuota;
+      document.getElementById('pkg-sisa').value = sisa + ' orang tersisa';
+      document.getElementById('pkg-mulai').value = mulai;
+      document.getElementById('pkg-selesai').value = selesai;
+      document.getElementById('sisa-kuota-wrapper').classList.remove('hidden');
+      document.getElementById('form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetFormForCreate() {
+      document.getElementById('form-title').textContent = 'Tambah Paket Wisata Baru';
+      document.getElementById('form-mode-badge').textContent = 'Mode Tambah';
+      document.getElementById('pkg-nama').value = '';
+      document.getElementById('pkg-harga').value = '';
+      document.getElementById('pkg-kuota').value = '12';
+      document.getElementById('pkg-mulai').value = '';
+      document.getElementById('pkg-selesai').value = '';
+      document.getElementById('pkg-deskripsi').value = '';
+      document.getElementById('sisa-kuota-wrapper').classList.add('hidden');
+      document.getElementById('form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function handleSavePackage(event) {
+      event.preventDefault();
+      var nama = document.getElementById('pkg-nama').value || 'Paket Wisata';
+      showToast('Paket "' + nama + '" berhasil disimpan.');
+    }
+
+    function openDeleteModal(nama) {
+      document.getElementById('delete-target-name').textContent = nama;
+      document.getElementById('delete-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('delete-modal').classList.add('hidden');
+    }
+
+    function confirmDeletePackage() {
+      var nama = document.getElementById('delete-target-name').textContent;
+      closeDeleteModal();
+      showToast('Paket "' + nama + '" telah dihapus.');
+    }
+
+    var toastTimer = null;
+    function showToast(msg) {
+      var toast = document.getElementById('toast');
+      var text = document.getElementById('toast-message');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+  </script>
+
+
+</body></html>

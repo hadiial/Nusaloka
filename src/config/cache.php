@@ -19,6 +19,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Dedicated API Token Cache Store
+    |--------------------------------------------------------------------------
+    |
+    | Menyimpan token Bearer API pada store terpisah agar tidak ikut terhapus
+    | ketika perintah `php artisan cache:clear` atau `optimize:clear` dijalankan
+    | pada default cache store.
+    |
+    */
+
+    'api_token_store' => env('API_TOKEN_CACHE_STORE', 'api_tokens'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Cache Stores
     |--------------------------------------------------------------------------
     |
@@ -51,6 +64,12 @@ return [
             'driver' => 'file',
             'path' => storage_path('framework/cache/data'),
             'lock_path' => storage_path('framework/cache/locks'),
+        ],
+
+        'api_tokens' => [
+            'driver' => 'file',
+            'path' => storage_path('framework/api-tokens'),
+            'lock_path' => storage_path('framework/api-tokens-locks'),
         ],
 
         'storage' => [
